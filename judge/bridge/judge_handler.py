@@ -55,11 +55,14 @@ class JudgeHandler(ZlibPacketHandler):
             'internal-error': self.on_internal_error,
             'submission-terminated': self.on_submission_terminated,
             'submission-acknowledged': self.on_submission_acknowledged,
+            'custom-run-result': self.on_custom_run_result,
+            'custom-run-compile-error': self.on_custom_run_compile_error,
             'ping-response': self.on_ping_response,
             'executors': self.on_executors,
             'handshake': self.on_handshake,
         }
         self._working = False
+        self._custom_run = False
         self._no_response_job = None
         self.executors = {}
         self.storages = set()
@@ -91,16 +94,31 @@ class JudgeHandler(ZlibPacketHandler):
     def on_disconnect(self):
         self._stop_ping.set()
         if self._working:
-            logger.error('Judge %s disconnected while handling submission %s', self.name, self._working)
+            logger.error('Judge %s disconnected while handling %s %s', self.name,
+                         'custom run' if self._custom_run else 'submission', self._working)
         self.judges.remove(self)
         if self.name is not None:
             self._disconnected()
         logger.info('Judge disconnected from: %s with name %s', self.client_address, self.name)
 
         json_log.info(self._make_json_log(action='disconnect', info='judge disconnected'))
-        if self._working:
+        if self._working and not self._custom_run:
             Submission.objects.filter(id=self._working).update(status='IE', result='IE', error='')
             json_log.error(self._make_json_log(sub=self._working, action='close', info='IE due to shutdown on grading'))
+        elif self._working:
+            from judge.views.run_code import store_custom_run_result
+            run_id = self._working
+            self._working = False
+            self._custom_run = False
+            store_custom_run_result(run_id, {
+                'status': 'IE',
+                'stdout': '',
+                'compile_output': '',
+                'time': None,
+                'memory': None,
+                'exit_code': None,
+                'error': 'Judge disconnected while running',
+            })
 
     def _authenticate(self, id, key):
         try:
@@ -262,6 +280,23 @@ class JudgeHandler(ZlibPacketHandler):
             },
         })
 
+    def submit_custom_run(self, run_id, language, source, stdin, expected_output, time_limit, memory_limit):
+        self._working = run_id
+        self._custom_run = True
+        self._no_response_job = threading.Timer(20, self._kill_if_no_response)
+        packet = {
+            'name': 'custom-run-request',
+            'run-id': run_id,
+            'language': language,
+            'source': source,
+            'stdin': stdin,
+            'time-limit': time_limit,
+            'memory-limit': memory_limit,
+        }
+        if expected_output is not None:
+            packet['expected-output'] = expected_output
+        self.send(packet)
+
     def _kill_if_no_response(self):
         logger.error('Judge failed to acknowledge submission: %s: %s', self.name, self._working)
         self.close()
@@ -301,6 +336,49 @@ class JudgeHandler(ZlibPacketHandler):
 
     def abort(self):
         self.send({'name': 'terminate-submission'})
+
+    def abort_custom_run(self, run_id):
+        self.send({'name': 'terminate-custom-run', 'run-id': run_id})
+
+    def _finish_custom_run(self, run_id):
+        """Release the judge and cancel the no-response timer after a custom run ends."""
+        if self._no_response_job:
+            self._no_response_job.cancel()
+            self._no_response_job = None
+        self._working = False
+        self._custom_run = False
+        self.judges.on_custom_run_free(self, run_id)
+
+    def on_custom_run_result(self, packet):
+        from judge.views.run_code import store_custom_run_result
+
+        run_id = packet['run-id']
+        logger.info('%s: custom run result for: %s (%s)', self.name, run_id, packet['status'])
+        self._finish_custom_run(run_id)
+        store_custom_run_result(run_id, {
+            'status': packet['status'],
+            'stdout': packet.get('stdout', ''),
+            'compile_output': '',
+            'time': packet.get('time'),
+            'memory': packet.get('memory'),
+            'exit_code': packet.get('exit-code'),
+            'feedback': packet.get('feedback', ''),
+        })
+
+    def on_custom_run_compile_error(self, packet):
+        from judge.views.run_code import store_custom_run_result
+
+        run_id = packet['run-id']
+        logger.info('%s: custom run failed to compile: %s', self.name, run_id)
+        self._finish_custom_run(run_id)
+        store_custom_run_result(run_id, {
+            'status': 'CE',
+            'stdout': '',
+            'compile_output': packet.get('log', ''),
+            'time': None,
+            'memory': None,
+            'exit_code': None,
+        })
 
     def get_current_submission(self):
         return self._working or None

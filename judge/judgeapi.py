@@ -2,6 +2,7 @@ import json
 import logging
 import socket
 import struct
+import uuid
 import zlib
 
 from django.conf import settings
@@ -116,6 +117,34 @@ def judge_submission(submission, rejudge=False, batch_rejudge=False, judge_id=No
 
 def disconnect_judge(judge, force=False):
     judge_request({'name': 'disconnect-judge', 'judge-id': judge.name, 'force': force}, reply=False)
+
+
+def custom_run_request(source_code, language, stdin='', expected_output=None):
+    """Send a custom run to the bridge. Returns the run id, or None on failure.
+
+    The result is delivered asynchronously via the Django cache under the
+    key 'custom_run:<run_id>' — see judge.views.run_code.poll_custom_run.
+    """
+    run_id = uuid.uuid4().hex
+    packet = {
+        'name': 'custom-run-request',
+        'run-id': run_id,
+        'language': language.key,
+        'source': source_code,
+        'stdin': stdin,
+        'time-limit': settings.RUN_CODE_TIME_LIMIT,
+        'memory-limit': settings.RUN_CODE_MEMORY_LIMIT,
+    }
+    if expected_output is not None:
+        packet['expected-output'] = expected_output
+    try:
+        response = judge_request(packet)
+    except BaseException:
+        logger.exception('Failed to send custom run request')
+        return None
+    if not response or response.get('name') != 'custom-run-received' or response.get('run-id') != run_id:
+        return None
+    return run_id
 
 
 def update_disable_judge(judge):

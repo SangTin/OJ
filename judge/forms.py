@@ -388,7 +388,7 @@ class ProblemCustomTestForm(ModelForm):
         super(ProblemCustomTestForm, self).__init__(*args, **kwargs)
         self.fields['language'].empty_label = None
         self.fields['language'].label_from_instance = attrgetter('display_name')
-        self.fields['language'].queryset = Language.objects.filter(judge0__isnull=False).distinct()
+        self.fields['language'].queryset = Language.objects.all()
 
     class Meta:
         model = Submission

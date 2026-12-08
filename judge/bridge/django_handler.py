@@ -16,6 +16,8 @@ class DjangoHandler(ZlibPacketHandler):
 
         self.handlers = {
             'submission-request': self.on_submission,
+            'custom-run-request': self.on_custom_run,
+            'terminate-custom-run': self.on_custom_run_termination,
             'terminate-submission': self.on_termination,
             'disconnect-judge': self.on_disconnect_request,
             'disable-judge': self.on_disable_judge,
@@ -51,6 +53,25 @@ class DjangoHandler(ZlibPacketHandler):
 
     def on_termination(self, data):
         return {'name': 'submission-received', 'judge-aborted': self.judges.abort(data['submission-id'])}
+
+    def on_custom_run(self, data):
+        run_id = data['run-id']
+        queued = self.judges.custom_run(
+            run_id,
+            data['language'],
+            data['source'],
+            data.get('stdin', ''),
+            data.get('expected-output'),
+            data.get('time-limit', 5),
+            data.get('memory-limit', 262144),
+        )
+        if not queued:
+            return {'name': 'custom-run-rejected', 'run-id': run_id}
+        return {'name': 'custom-run-received', 'run-id': run_id}
+
+    def on_custom_run_termination(self, data):
+        return {'name': 'custom-run-received', 'run-id': data['run-id'],
+                'judge-aborted': self.judges.abort_custom_run(data['run-id'])}
 
     def on_disconnect_request(self, data):
         judge_id = data['judge-id']

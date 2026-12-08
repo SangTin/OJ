@@ -51,6 +51,7 @@ class JudgeList(object):
         self.judges = set()
         self.node_map = {}
         self.submission_map = {}
+        self.custom_run_map = {}  # run-id -> judge
         self.lock = RLock()
         self.min_tier = None
 
@@ -170,7 +171,8 @@ class JudgeList(object):
     def on_judge_free(self, judge, submission):
         logger.info('Judge available after grading %d: %s', submission, judge.name)
         with self.lock:
-            del self.submission_map[submission]
+            self.custom_run_map.pop(submission, None)
+            self.submission_map.pop(submission, None)
             judge._working = False
             self._handle_free_judge(judge)
 
@@ -239,3 +241,55 @@ class JudgeList(object):
                 logger.info('Queued submission: %d', id)
                 if self.queue.is_long_queue():
                     on_long_queue.delay(self.queue.counts)
+
+    def custom_run(self, run_id, language, source, stdin, expected_output, time_limit, memory_limit):
+        """Queue a custom run on any free judge that supports the language.
+
+        Custom runs yield to submissions: a run is only started when a judge
+        is free *now*; otherwise the caller gets `False` and the site should
+        tell the user to retry. This keeps run code from ever delaying
+        contest submissions.
+        """
+        with self.lock:
+            if run_id in self.custom_run_map:
+                return False
+            if len(self.custom_run_map) >= self._custom_run_queue_limit():
+                logger.warning('Custom run %s rejected: too many runs in flight', run_id)
+                return False
+
+            candidates = [
+                judge for judge in self.current_tier_judges()
+                if not judge.is_disabled and language in judge.executors
+            ]
+            available = [judge for judge in candidates if not judge.working]
+            if not available:
+                logger.info('No free judge for custom run %s', run_id)
+                return False
+
+            judge = min(available, key=lambda judge: (judge.load, random()))
+            logger.info('Dispatched custom run %s to: %s', run_id, judge.name)
+            try:
+                judge.submit_custom_run(run_id, language, source, stdin, expected_output, time_limit, memory_limit)
+            except Exception:
+                logger.exception('Failed to dispatch custom run %s to %s', run_id, judge.name)
+                return False
+            self.custom_run_map[run_id] = judge
+            return True
+
+    @staticmethod
+    def _custom_run_queue_limit():
+        from django.conf import settings as dj_settings
+        return getattr(dj_settings, 'RUN_CODE_QUEUE_LIMIT', 20)
+
+    def abort_custom_run(self, run_id):
+        with self.lock:
+            judge = self.custom_run_map.pop(run_id, None)
+        if judge is None:
+            return False
+        judge.abort_custom_run(run_id)
+        return True
+
+    def on_custom_run_free(self, judge, run_id):
+        with self.lock:
+            self.custom_run_map.pop(run_id, None)
+            judge._working = False

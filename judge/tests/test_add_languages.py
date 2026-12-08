@@ -9,7 +9,7 @@ from judge.models.tests.util import create_problem
 
 
 class AddLanguagesCommandTestCase(TestCase):
-    fixtures = ['judge0_languages.json', 'language_small.json']
+    fixtures = ['language_small.json']
 
     @classmethod
     def setUpTestData(cls):
@@ -59,7 +59,7 @@ class AddLanguagesCommandTestCase(TestCase):
 
 
 class UpdateRuntimesTestCase(TestCase):
-    fixtures = ['judge0_languages.json', 'language_small.json']
+    fixtures = ['language_small.json']
 
     def test_logs_executors_without_language(self):
         handler = JudgeHandler.__new__(JudgeHandler)

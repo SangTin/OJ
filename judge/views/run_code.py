@@ -1,21 +1,40 @@
-import base64
 import logging
 import os
+import time
 import zipfile
 
-import requests as http_requests
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
 from django.http import JsonResponse
 from django.views.generic import View
 
+from judge.judgeapi import custom_run_request
 from judge.models import Language, Problem
 from judge.models.problem_data import ProblemData, ProblemTestCase, problem_data_storage
 
 logger = logging.getLogger(__name__)
 
 MAX_SAMPLE_SIZE = 64 * 1024  # 64KB limit for sample file reads
+
+# Judge0 status ids, kept for frontend compatibility.
+JUDGE0_STATUS = {
+    'AC': (3, 'Accepted'),
+    'WA': (4, 'Wrong Answer'),
+    'TLE': (5, 'Time Limit Exceeded'),
+    'MLE': (5, 'Time Limit Exceeded'),
+    'OLE': (5, 'Time Limit Exceeded'),
+    'RTE': (12, 'Runtime Error (NZEC)'),
+    'IR': (12, 'Runtime Error (NZEC)'),
+    'CE': (6, 'Compilation Error'),
+    'IE': (13, 'Internal Error'),
+    'AB': (13, 'Internal Error'),
+}
+
+
+def _judge0_status(dmoj_status, exit_code=None):
+    id_, desc = JUDGE0_STATUS.get(dmoj_status, (13, 'Internal Error'))
+    return {'id': id_, 'description': desc}
 
 
 def check_rate_limit(user_id):
@@ -30,48 +49,40 @@ def check_rate_limit(user_id):
     return count <= settings.RUN_CODE_MAX_REQUESTS
 
 
+CUSTOM_RUN_CACHE_KEY = 'custom_run:%s'
+
+
+def store_custom_run_result(run_id, result):
+    """Called by the bridge when a custom run finishes (any thread)."""
+    cache.set(CUSTOM_RUN_CACHE_KEY % run_id, result, settings.RUN_CODE_RESULT_TTL)
+
+
+def run_custom(source_code, language, stdin='', expected_output=None):
+    """Run code on the DMOJ judge via the bridge. Blocks until the result
+    arrives in cache or times out. Raises RuntimeError on dispatch failure."""
+    run_id = custom_run_request(source_code, language, stdin, expected_output)
+    if run_id is None:
+        raise RuntimeError('Judge is not available')
+
+    key = CUSTOM_RUN_CACHE_KEY % run_id
+    deadline = time.monotonic() + settings.RUN_CODE_WAIT_TIMEOUT
+    while time.monotonic() < deadline:
+        result = cache.get(key)
+        if result is not None:
+            cache.delete(key)
+            # Exit code comes from the judge (parsed from process feedback);
+            # fall back to Judge0 semantics only when it is missing.
+            if result.get('exit_code') is None:
+                result['exit_code'] = 0 if result['status'] == 'AC' else 1
+            result['status'] = _judge0_status(result['status'], result.get('exit_code'))
+            return result
+        time.sleep(0.25)
+    raise RuntimeError('Timed out waiting for the judge')
+
+
 def call_judge0(source_code, language, stdin='', expected_output=None):
-    """Run code via Judge0. Returns parsed JSON response."""
-    if not settings.JUDGE0_API_URL:
-        raise RuntimeError('Judge0 is not configured')
-
-    safe_source = base64.b64encode(source_code.encode('utf-8')).decode('utf-8')
-    safe_stdin = base64.b64encode(stdin.encode('utf-8')).decode('utf-8') if stdin else ''
-
-    payload = {
-        'source_code': safe_source,
-        'language_id': language.judge0.id,
-        'stdin': safe_stdin,
-    }
-    if expected_output is not None:
-        payload['expected_output'] = base64.b64encode(expected_output.encode('utf-8')).decode('utf-8')
-
-    resp = http_requests.post(
-        '%s/submissions?base64_encoded=true&wait=true' % settings.JUDGE0_API_URL,
-        headers={
-            'X-Auth-Token': settings.JUDGE0_AUTH_TOKEN,
-            'Content-Type': 'application/json',
-        },
-        json=payload,
-        timeout=30,
-    )
-    resp.raise_for_status()
-    data = resp.json()
-
-    def decode(field):
-        val = data.get(field)
-        if val:
-            return base64.b64decode(val).decode('utf-8', errors='replace')
-        return ''
-
-    return {
-        'status': data.get('status', {}),
-        'stdout': decode('stdout'),
-        'compile_output': decode('compile_output'),
-        'time': data.get('time'),
-        'memory': data.get('memory'),
-        'exit_code': data.get('exit_code'),
-    }
+    """Legacy name kept so existing call sites keep working."""
+    return run_custom(source_code, language, stdin, expected_output)
 
 
 # --- Sample data reading ---
@@ -191,15 +202,12 @@ class ProblemRunCodeView(LoginRequiredMixin, View):
         except Language.DoesNotExist:
             return JsonResponse({'error': 'Invalid language'}, status=400)
 
-        if not hasattr(language, 'judge0') or not language.judge0:
-            return JsonResponse({'error': 'This language is not supported for Run Code'}, status=400)
-
         try:
             if mode == 'sample':
                 return self._run_samples(source_code, language, prob)
             else:
                 custom_input = request.POST.get('input', '')
-                result = call_judge0(source_code, language, custom_input)
+                result = run_custom(source_code, language, custom_input)
                 return JsonResponse({'results': [result]})
         except Exception as e:
             logger.error('Run code failed for problem %s: %s', problem, e)
@@ -214,7 +222,7 @@ class ProblemRunCodeView(LoginRequiredMixin, View):
         for sample in samples:
             stdin = sample.get('input', '')
             expected = sample.get('output')
-            result = call_judge0(source_code, language, stdin, expected)
+            result = run_custom(source_code, language, stdin, expected)
             result['input'] = stdin
             results.append(result)
 
