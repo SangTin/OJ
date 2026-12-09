@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 import time
 import zipfile
 
@@ -51,6 +52,8 @@ def check_rate_limit(user_id):
 
 CUSTOM_RUN_CACHE_KEY = 'custom_run:%s'
 
+ANSI_RE = re.compile(r'\x1b\[[0-9;]*[A-Za-z]')
+
 
 def store_custom_run_result(run_id, result):
     """Called by the bridge when a custom run finishes (any thread)."""
@@ -80,6 +83,9 @@ def run_custom(source_code, language, stdin='', expected_output=None):
             stderr = result.get('stderr') or ''
             if stderr and not result.get('compile_output'):
                 result['compile_output'] = stderr
+            # g++ colors its diagnostics; the site renders plain text.
+            if result.get('compile_output'):
+                result['compile_output'] = ANSI_RE.sub('', result['compile_output'])
             return result
         time.sleep(0.25)
     raise RuntimeError('Timed out waiting for the judge')
