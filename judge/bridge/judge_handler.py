@@ -552,6 +552,11 @@ class JudgeHandler(ZlibPacketHandler):
     def on_compile_message(self, packet):
         logger.info('%s: Submission generated compiler messages: %s', self.name, packet['submission-id'])
 
+        # Custom runs have no Submission row (id is 0); their compile
+        # messages ride along in the result packet instead.
+        if self._custom_run:
+            return
+
         if Submission.objects.filter(id=packet['submission-id']).update(error=packet['log']):
             event.post('sub_%s' % Submission.get_id_secret(packet['submission-id']), {'type': 'compile-message'})
             json_log.info(self._make_json_log(packet, action='compile-message', log=packet['log']))
