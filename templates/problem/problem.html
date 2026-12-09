@@ -246,8 +246,9 @@
                 }
 
                 var $compileErr = $('#run-compile-error');
-                if (r.compile_output) {
-                    $('#run-compile-display').text(r.compile_output);
+                var errText = r.compile_output || r.stderr || '';
+                if (errText) {
+                    $('#run-compile-display').text(errText);
                     $compileErr.css('display', 'table-row');
                 } else {
                     $compileErr.hide();

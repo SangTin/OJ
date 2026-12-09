@@ -75,6 +75,11 @@ def run_custom(source_code, language, stdin='', expected_output=None):
             if result.get('exit_code') is None:
                 result['exit_code'] = 0 if result['status'] == 'AC' else 1
             result['status'] = _judge0_status(result['status'], result.get('exit_code'))
+            # stderr carries the runtime-error detail (exception, signal);
+            # surface it in compile_output so both frontends show it.
+            stderr = result.get('stderr') or ''
+            if stderr and not result.get('compile_output'):
+                result['compile_output'] = stderr
             return result
         time.sleep(0.25)
     raise RuntimeError('Timed out waiting for the judge')

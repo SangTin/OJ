@@ -358,6 +358,7 @@ class JudgeHandler(ZlibPacketHandler):
         store_custom_run_result(run_id, {
             'status': packet['status'],
             'stdout': packet.get('stdout', ''),
+            'stderr': packet.get('stderr', ''),
             'compile_output': '',
             'time': packet.get('time'),
             'memory': packet.get('memory'),
