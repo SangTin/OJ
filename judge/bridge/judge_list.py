@@ -154,6 +154,7 @@ class JudgeList(object):
                     del self.submission_map[sub]
                 except KeyError:
                     pass
+                self.custom_run_map.pop(sub, None)
             self.judges.discard(judge)
             self._update_min_tier()
 
@@ -293,3 +294,4 @@ class JudgeList(object):
         with self.lock:
             self.custom_run_map.pop(run_id, None)
             judge._working = False
+            self._handle_free_judge(judge)
