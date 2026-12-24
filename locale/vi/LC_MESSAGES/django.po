@@ -3392,6 +3392,22 @@ msgstr "tắt trình chấm"
 msgid "Whether this judge should be removed from judging queue."
 msgstr "Máy chấm này có bị xóa khỏi hàng đợi chấm hay không."
 
+#: judge/models/runtime.py
+msgid "grade submissions"
+msgstr "chấm bài nộp"
+
+#: judge/models/runtime.py
+msgid "Whether this judge grades submissions. It needs the test data of the problems."
+msgstr "Máy này có chấm bài nộp hay không. Máy cần có dữ liệu test của các bài."
+
+#: judge/models/runtime.py
+msgid "run code"
+msgstr "chạy code"
+
+#: judge/models/runtime.py
+msgid "Whether this judge handles the Run button. Judges that only run code are used first."
+msgstr "Máy này có nhận lượt chạy code khi bấm nút Chạy hay không. Máy chỉ chạy code được dùng trước."
+
 #: judge/models/runtime.py:143
 msgid "judge tier"
 msgstr "cấp bậc máy chấm"

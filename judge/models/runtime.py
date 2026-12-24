@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 
-from judge.judgeapi import disconnect_judge, update_disable_judge
+from judge.judgeapi import disconnect_judge, update_disable_judge, update_judge_roles
 
 __all__ = ['Language', 'RuntimeVersion', 'Judge']
 
@@ -140,6 +140,12 @@ class Judge(models.Model):
                                                  'even if its key is correct.'))
     is_disabled = models.BooleanField(verbose_name=_('disable judge'), default=False,
                                       help_text=_('Whether this judge should be removed from judging queue.'))
+    grades_submissions = models.BooleanField(verbose_name=_('grade submissions'), default=True,
+                                             help_text=_('Whether this judge grades submissions. '
+                                                         'It needs the test data of the problems.'))
+    runs_code = models.BooleanField(verbose_name=_('run code'), default=True,
+                                    help_text=_('Whether this judge handles the Run button. '
+                                                'Judges that only run code are used first.'))
     tier = models.PositiveIntegerField(verbose_name=_('judge tier'), default=1,
                                        help_text=_('The tier of this judge. Only online judges of the minimum tier '
                                                    'will be used. This is used for high-availability.'))
@@ -167,6 +173,9 @@ class Judge(models.Model):
         self.save(update_fields=['is_disabled'])
 
     toggle_disabled.alters_data = True
+
+    def update_roles(self):
+        update_judge_roles(self)
 
     @classmethod
     def runtime_versions(cls):

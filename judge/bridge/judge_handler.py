@@ -71,6 +71,8 @@ class JudgeHandler(ZlibPacketHandler):
         self.load = 1e100
         self.name = None
         self.is_disabled = False
+        self.grades_submissions = True
+        self.runs_code = True
         self.tier = None
         self.batch_id = None
         self.in_batch = False
@@ -137,6 +139,8 @@ class JudgeHandler(ZlibPacketHandler):
 
         # Cache judge tier for use by JudgeList
         self.tier = judge.tier
+        self.grades_submissions = judge.grades_submissions
+        self.runs_code = judge.runs_code
 
         return True
 
@@ -200,7 +204,7 @@ class JudgeHandler(ZlibPacketHandler):
         self._connected()
 
     def can_judge(self, storage, executor, judge_id=None):
-        return storage in self.storages and executor in self.executors and \
+        return self.grades_submissions and storage in self.storages and executor in self.executors and \
             ((not judge_id and not self.is_disabled) or self.name == judge_id)
 
     @property

@@ -478,7 +478,9 @@ class Problem(models.Model):
     def usable_languages(self):
         from judge.models.runtime import Judge
         return self.allowed_languages.filter(
-            judges__in=Judge.objects.filter(online=True, storages__contains=[self.effective_storage]),
+            judges__in=Judge.objects.filter(
+                online=True, grades_submissions=True, storages__contains=[self.effective_storage],
+            ),
         ).distinct()
 
     def translated_name(self, language):

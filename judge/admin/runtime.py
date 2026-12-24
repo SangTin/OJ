@@ -1,4 +1,5 @@
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import TextField
 from django.forms import ModelForm, TextInput
 from django.http import HttpResponseRedirect
@@ -72,12 +73,14 @@ class JudgeAdmin(VersionAdmin):
     readonly_fields = ('created', 'online', 'start_time', 'ping', 'load', 'last_ip', 'runtimes', 'storages',
                        'is_disabled')
     fieldsets = (
-        (None, {'fields': ('name', 'auth_key', 'is_blocked', 'is_disabled', 'tier')}),
+        (None, {'fields': ('name', 'auth_key', 'is_blocked', 'is_disabled', 'grades_submissions', 'runs_code',
+                           'tier')}),
         (_('Description'), {'fields': ('description',)}),
         (_('Information'), {'fields': ('created', 'online', 'last_ip', 'start_time', 'ping', 'load')}),
         (_('Capabilities'), {'fields': ('runtimes',)}),
     )
-    list_display = ('name', 'online', 'is_disabled', 'tier', 'start_time', 'ping', 'load', 'last_ip')
+    list_display = ('name', 'online', 'is_disabled', 'grades_submissions', 'runs_code', 'tier', 'start_time', 'ping',
+                    'load', 'last_ip')
     ordering = ['-online', 'name']
     formfield_overrides = {
         TextField: {'widget': AdminMartorWidget},
@@ -88,6 +91,11 @@ class JudgeAdmin(VersionAdmin):
                  path('<int:id>/terminate/', self.terminate_view, name='judge_judge_terminate'),
                  path('<int:id>/disable/', self.disable_view, name='judge_judge_disable')] +
                 super(JudgeAdmin, self).get_urls())
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if obj.online and {'grades_submissions', 'runs_code'} & set(form.changed_data):
+            transaction.on_commit(obj.update_roles, robust=True)
 
     def disconnect_judge(self, id, force=False):
         judge = get_object_or_404(Judge, id=id)

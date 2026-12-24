@@ -309,7 +309,7 @@ class ProblemSubmitMixin:
         if self.object.is_editable_by(self.request.user):
             form.fields['judge'].choices = tuple(
                 Judge.objects.filter(
-                    online=True, storages__contains=[self.object.effective_storage],
+                    online=True, grades_submissions=True, storages__contains=[self.object.effective_storage],
                 ).values_list('name', 'name'),
             )
         else:
@@ -483,6 +483,7 @@ class ProblemDetail(ProblemMixin, ProblemClarificationsMixin, SolvedProblemMixin
 
         context['available_judges'] = Judge.objects.filter(
             online=True,
+            grades_submissions=True,
             storages__contains=[self.object.effective_storage],
         )
         context['show_languages'] = self.object.allowed_languages.count() != Language.objects.count()

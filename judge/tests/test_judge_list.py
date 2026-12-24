@@ -2,7 +2,7 @@ from django.test import SimpleTestCase
 
 from judge.bridge.judge_handler import SubmissionUnavailable
 from judge.bridge.judge_list import JudgeList
-from judge.judge_priority import DEFAULT_PRIORITY
+from judge.judge_priority import DEFAULT_PRIORITY, REJUDGE_PRIORITY
 
 
 class MockJudge:
@@ -11,6 +11,8 @@ class MockJudge:
         self.tier = 0
         self.load = 0
         self.is_disabled = False
+        self.grades_submissions = True
+        self.runs_code = True
         self.storages = {'storage'}
         self.executors = {'lang'}
         self.submissions = []
@@ -22,7 +24,7 @@ class MockJudge:
         return bool(self._working)
 
     def can_judge(self, storage, executor, judge_id=None):
-        return storage in self.storages and executor in self.executors and \
+        return self.grades_submissions and storage in self.storages and executor in self.executors and \
             ((not judge_id and not self.is_disabled) or self.name == judge_id)
 
     def get_current_submission(self):
@@ -157,3 +159,89 @@ class JudgeListCustomRunTestCase(SimpleTestCase):
         self.assertEqual(list(self.judges.node_map), [1])
         replacement, = self.register('judge')
         self.assertEqual(replacement.submissions, [1])
+
+
+class JudgeListRolesTestCase(SimpleTestCase):
+    def setUp(self):
+        self.judges = JudgeList()
+
+    def register(self, name, grades=True, runs=True, tier=0, load=0):
+        judge = MockJudge(name)
+        judge.grades_submissions, judge.runs_code, judge.tier, judge.load = grades, runs, tier, load
+        self.judges.register(judge)
+        return judge
+
+    def submit(self, id, priority=DEFAULT_PRIORITY):
+        self.judges.judge(id, 'problem', 'storage', 'lang', 'source', None, priority)
+
+    def run_code(self, run_id):
+        return self.judges.custom_run(run_id, 'lang', 'source', '', None, 1, 1)
+
+    def test_one_judge_can_do_both(self):
+        judge = self.register('both')
+        self.submit(1)
+        self.assertEqual(judge.submissions, [1])
+        self.judges.on_judge_free(judge, 1)
+        self.assertTrue(self.run_code('run'))
+
+    def test_judge_that_only_runs_code_gets_no_submission(self):
+        judge = self.register('runner', grades=False)
+        self.submit(1)
+        self.assertEqual(judge.submissions, [])
+        self.assertTrue(self.run_code('run'))
+        self.judges.on_custom_run_free(judge, 'run')
+        self.assertEqual(judge.submissions, [])
+        self.assertEqual(self.register('grader').submissions, [1])
+
+    def test_judge_that_only_grades_gets_no_run(self):
+        judge = self.register('grader', runs=False)
+        self.assertFalse(self.run_code('run'))
+        self.submit(1)
+        self.assertEqual(judge.submissions, [1])
+
+    def test_runs_go_to_dedicated_judges_first(self):
+        grader = self.register('grader')
+        runner = self.register('runner', grades=False, load=5)
+        self.assertTrue(self.run_code('a'))
+        self.assertEqual(runner._working, 'a')
+        self.assertFalse(grader.working)
+        self.assertTrue(self.run_code('b'))
+        self.assertEqual(grader._working, 'b')
+
+    def test_tiers_are_separate_for_each_role(self):
+        grader = self.register('grader', runs=False, tier=2)
+        runner = self.register('runner', grades=False, tier=1)
+        self.submit(1)
+        self.assertEqual(grader.submissions, [1])
+        self.assertTrue(self.run_code('run'))
+        self.assertEqual(runner._working, 'run')
+
+    def test_busy_runner_does_not_hold_back_rejudges(self):
+        grader = self.register('grader')
+        self.register('runner', grades=False)
+        self.submit(1)
+        self.submit(2, REJUDGE_PRIORITY)
+        self.assertTrue(self.run_code('run'))
+        self.judges.on_judge_free(grader, 1)
+        self.assertEqual(grader.submissions, [1, 2])
+
+    def test_turning_grading_on_starts_the_queue(self):
+        judge = self.register('judge', grades=False)
+        self.submit(1)
+        self.judges.update_judge_roles('judge', True, True)
+        self.assertEqual(judge.submissions, [1])
+
+    def test_turning_grading_off_keeps_the_current_submission(self):
+        judge = self.register('judge')
+        self.submit(1)
+        self.submit(2)
+        self.judges.update_judge_roles('judge', False, True)
+        self.assertEqual(self.judges.submission_map, {1: judge})
+        self.judges.on_judge_free(judge, 1)
+        self.assertEqual(judge.submissions, [1])
+        self.assertTrue(self.run_code('run'))
+
+    def test_turning_runs_off(self):
+        self.register('judge')
+        self.judges.update_judge_roles('judge', True, False)
+        self.assertFalse(self.run_code('run'))

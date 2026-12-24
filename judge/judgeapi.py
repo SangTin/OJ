@@ -151,6 +151,11 @@ def update_disable_judge(judge):
     judge_request({'name': 'disable-judge', 'judge-id': judge.name, 'is-disabled': judge.is_disabled})
 
 
+def update_judge_roles(judge):
+    judge_request({'name': 'judge-roles', 'judge-id': judge.name, 'grades-submissions': judge.grades_submissions,
+                   'runs-code': judge.runs_code}, reply=False)
+
+
 def abort_submission(submission):
     from .models import Submission
     # We only want to try to abort a submission if it's still grading, otherwise this can lead to fully graded

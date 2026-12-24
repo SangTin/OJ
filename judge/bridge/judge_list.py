@@ -57,7 +57,7 @@ class JudgeList(object):
 
     def _handle_free_judge(self, judge):
         with self.lock:
-            if judge.tier > self.min_tier:
+            if not judge.grades_submissions or self.min_tier is None or judge.tier > self.min_tier:
                 return
 
             node = self.queue.first
@@ -95,7 +95,8 @@ class JudgeList(object):
             old = self.min_tier
             try:
                 self.min_tier = min(judge.tier for judge in self.judges
-                                    if judge.tier is not None and not judge.is_disabled)
+                                    if judge.tier is not None and not judge.is_disabled and
+                                    judge.grades_submissions)
             except ValueError:
                 self.min_tier = None
 
@@ -115,7 +116,8 @@ class JudgeList(object):
                         self._handle_free_judge(judge)
 
     def current_tier_judges(self):
-        return [judge for judge in self.judges if judge.tier == self.min_tier and not judge.is_disabled]
+        return [judge for judge in self.judges if judge.tier == self.min_tier and not judge.is_disabled and
+                judge.grades_submissions]
 
     def should_reserve_judge(self):
         judges = self.current_tier_judges()
@@ -145,6 +147,17 @@ class JudgeList(object):
                 if judge.name == judge_id:
                     judge.is_disabled = is_disabled
             self._update_min_tier()
+
+    def update_judge_roles(self, judge_id, grades_submissions, runs_code):
+        with self.lock:
+            for judge in self.judges:
+                if judge.name == judge_id:
+                    judge.grades_submissions = grades_submissions
+                    judge.runs_code = runs_code
+            self._update_min_tier()
+            for judge in self.current_tier_judges():
+                if not judge.working:
+                    self._handle_free_judge(judge)
 
     def remove(self, judge):
         with self.lock:
@@ -258,16 +271,16 @@ class JudgeList(object):
                 logger.warning('Custom run %s rejected: too many runs in flight', run_id)
                 return False
 
-            candidates = [
-                judge for judge in self.current_tier_judges()
-                if not judge.is_disabled and language in judge.executors
-            ]
-            available = [judge for judge in candidates if not judge.working]
+            runners = [judge for judge in self.judges if judge.runs_code and not judge.is_disabled]
+            tier = min((judge.tier for judge in runners), default=None)
+            available = [judge for judge in runners
+                         if judge.tier == tier and language in judge.executors and not judge.working]
             if not available:
                 logger.info('No free judge for custom run %s', run_id)
                 return False
 
-            judge = min(available, key=lambda judge: (judge.load, random()))
+            # Keep the judges that grade submissions free for as long as possible.
+            judge = min(available, key=lambda judge: (judge.grades_submissions, judge.load, random()))
             logger.info('Dispatched custom run %s to: %s', run_id, judge.name)
             try:
                 judge.submit_custom_run(run_id, language, source, stdin, expected_output, time_limit, memory_limit)
