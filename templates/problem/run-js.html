@@ -1,14 +1,17 @@
 {# Run Code / Custom input controls — shared by the problem page and the submit page.
    Expects the markup from problem/submit-form.html (#run-code-btn, #use-custom-input,
-   #run-code-output, ...) and a form with #id_source / #id_language. #}
-{% if request.user.is_authenticated and form %}
+   #run-code-output, ...) and a form with #id_source / #id_language.
+   The exam room switches problems without a reload: it sets data-url on #run-code-btn
+   and calls resetRunPanel(). #}
+{% if request.user.is_authenticated and (form or room) %}
 <script type="text/javascript">
     $(function() {
-        var runCodeUrl = '{% if problem %}{{ url("problem_run_code", problem.code) }}{% else %}{{ url("problem_custom_test") }}{% endif %}';
+        var runCodeUrl = '{% if problem %}{{ url("problem_run_code", problem.code) }}{% elif not room %}{{ url("problem_custom_test") }}{% endif %}';
         var csrfToken = '{{ csrf_token }}';
         var testResults = [];
         var lastRunTime = 0;
         var RUN_COOLDOWN = 5000;
+        var panelVersion = 0;
 
         function getSourceCode() {
             if (window.ace_source) return window.ace_source.getValue();
@@ -90,13 +93,23 @@
             showTestDetail(0);
             $('#run-test-tabs .run-tab').eq(0).addClass('active');
             $('#run-code-results').show();
+            {% if room %}$('#run-code-output')[0].scrollIntoView({block: 'nearest'});{% endif %}
         }
 
         $('#use-custom-input').change(function() {
             $('#run-custom-input-area').toggle(this.checked);
         });
 
+        window.resetRunPanel = function() {
+            panelVersion++;
+            $('#run-custom-input').val('');
+            $('#use-custom-input').prop('checked', false).trigger('change');
+            $('#run-code-output, #run-code-results, #run-inline-msg').hide();
+            $('#run-code-btn').prop('disabled', false);
+        };
+
         function runRequest(postData, isSample, $btn) {
+            var version = panelVersion;
             $('#run-code-output').show();
             $('#run-code-loading').show();
             $('#run-error-msg').hide();
@@ -104,11 +117,12 @@
 
             $.ajax({
                 type: 'POST',
-                url: runCodeUrl,
+                url: $btn.attr('data-url') || runCodeUrl,
                 data: postData,
                 dataType: 'json',
                 timeout: 45000,
                 success: function(resp) {
+                    if (version !== panelVersion) return;
                     $('#run-code-loading').hide();
                     if (resp.no_samples) {
                         $('#use-custom-input').prop('checked', true).trigger('change');
@@ -120,6 +134,7 @@
                     $btn.prop('disabled', false);
                 },
                 error: function(xhr) {
+                    if (version !== panelVersion) return;
                     $('#run-code-loading').hide();
                     var msg;
                     try { msg = JSON.parse(xhr.responseText).error; } catch(e) {}

@@ -179,7 +179,7 @@
     <script>
         window.notificationConfig = {
             channel: 'notification_{{ NOTIFICATION_SECRET }}',
-            cacheKey: 'notif_cache_notification_{{ NOTIFICATION_SECRET }}',
+            cacheKey: 'notif_cache_notification_{{ NOTIFICATION_SECRET }}{% if quiet_exam %}_exam_{{ quiet_exam }}{% endif %}'{% if quiet_exam %}, quiet: true{% endif %},
             clearCache: function () { try { localStorage.removeItem(this.cacheKey); } catch (e) {} },
             ajaxUrl: '{{ url("notification_ajax") }}',
             markReadUrl: '{{ url("notification_mark_read") }}',
@@ -281,6 +281,7 @@
     {{ misc_config.analytics|safe }}
     {% endif %}
 
+    {% if proctor_presence %}{% include "proctor/presence.html" %}{% endif %}
     {# Don't run userscript since it may be malicious #}
     {% if request.user.is_authenticated and request.profile.user_script and not request.user.is_impersonate and not tfa_in_progress and not ignore_user_script %}
     <script type="text/javascript">{{ request.profile.user_script | safe }}</script>
@@ -513,7 +514,7 @@
             {{ render_django(misc_config.top_notification) }}
             {% endif %}
             {% if request.user.is_authenticated %}
-            <div class="alert alert-warning unread-notification-banner{% if not UNREAD_NOTIFICATION_COUNT %} hidden{% endif %}">
+            <div class="alert alert-warning unread-notification-banner{% if quiet_exam or not UNREAD_NOTIFICATION_COUNT %} hidden{% endif %}">
                 <i class="fa fa-bell" style="color:#e6a817;"></i>
                 <span>{{ _('You have unread notifications.') }}</span>
                 <a href="#" class="banner-open-notifications">{{ _('View') }}</a>

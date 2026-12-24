@@ -161,7 +161,21 @@
 {% endmacro %}
 
 {% macro contest_join(contest, request, finished_contests) %}
-    {% if request.in_contest and contest.key == request.participation.contest.key %}
+    {% if contest.id in exam_finished %}
+        <td>{{ _('Finished at %(time)s', time=exam_finished[contest.id]|date('H:i')) }}</td>
+    {% elif request.in_contest and contest.id == request.participation.contest_id and request.participation.is_proctored %}
+        <td>
+            <a class="button" href="{{ url('contest_workspace', contest.key) }}">{{ _('Back to the exam room') if exam_locked else _('Enter exam room') }}</a>
+            {% if not exam_locked %}
+                <form action="{{ url('contest_leave', contest.key) }}" method="post">
+                    {% csrf_token %}
+                    <button class="button">{{ _('Leave contest') }}</button>
+                </form>
+            {% endif %}
+        </td>
+    {% elif exam_locked %}
+        <td></td>
+    {% elif request.in_contest and contest.key == request.participation.contest.key %}
         <td><span>Already joined</span></td>
     {% else %}
         <td>
@@ -287,7 +301,7 @@
                         <td>
                             {{ user_count(contest, request.user) }}
                         </td>
-                        {% if not contest.require_registration or contest.can_register %}
+                        {% if contest.id in exam_finished or not contest.require_registration or contest.can_register %}
                             {{ contest_join(contest, request, finished_contests) }}
                         {% else %}
                             {{ contest_register(contest, request) }}

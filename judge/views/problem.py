@@ -38,6 +38,7 @@ from judge.utils.opengraph import generate_opengraph
 from judge.utils.pdfoid import PDF_RENDERING_ENABLED, render_pdf
 from judge.utils.problems import hot_problems, user_attempted_ids, \
     user_completed_ids
+from judge.utils.proctoring import SubmissionRejected, check_proctored_submission
 from judge.utils.strings import safe_float_or_none, safe_int_or_none
 from judge.utils.tickets import own_ticket_filter
 from judge.utils.views import QueryStringSortMixin, SingleObjectFormView, TitleMixin, add_file_response, generic_message
@@ -350,57 +351,57 @@ class ProblemSubmitMixin:
         if not form.is_valid():
             return None, form  # Return None to indicate validation failure
 
-        # Validation checks
+        try:
+            self.check_submission(request, form)
+        except SubmissionRejected as error:
+            if error.status == 429:
+                return HttpResponse(format_html('<h1>{0}</h1>', error.message), status=429), None
+            return generic_message(request, error.title, error.message, status=error.status), None
+
+        submission = self.create_submission(request, form)
+        return HttpResponseRedirect(reverse('submission_status', args=(submission.id,))), None
+
+    def check_submission(self, request, form):
+        participation = request.profile.current_contest
+        if participation is not None and participation.is_proctored:
+            check_proctored_submission(request, participation, self.object, form)
+
         if (
             not request.user.has_perm('judge.spam_submission') and
             Submission.objects.filter(user=request.profile, rejudged_date__isnull=True)
                               .exclude(status__in=['D', 'IE', 'CE', 'AB']).count() >= settings.DMOJ_SUBMISSION_LIMIT
         ):
-            return HttpResponse(format_html('<h1>{0}</h1>', _('You submitted too many submissions.')), status=429), None
+            raise SubmissionRejected(None, _('You submitted too many submissions.'), 429)
 
         if not self.object.allowed_languages.filter(id=form.cleaned_data['language'].id).exists():
             raise PermissionDenied()
 
         if not request.user.is_superuser and self.object.banned_users.filter(id=request.profile.id).exists():
-            return generic_message(request, _('Banned from submitting'),
-                                   _('You have been declared persona non grata for this problem. '
-                                     'You are permanently barred from submitting to this problem.')), None
+            raise SubmissionRejected(_('Banned from submitting'),
+                                     _('You have been declared persona non grata for this problem. '
+                                       'You are permanently barred from submitting to this problem.'))
 
         # Must check for zero and not None. None means infinite submissions remaining.
         if self.remaining_submission_count == 0:
-            return generic_message(request, _('Too many submissions'),
-                                   _('You have exceeded the submission limit for this problem.')), None
+            raise SubmissionRejected(_('Too many submissions'),
+                                     _('You have exceeded the submission limit for this problem.'))
 
-        # Organization credit check
         if settings.VNOJ_ENABLE_ORGANIZATION_CREDIT_LIMITATION:
-            # check if the problem belongs to any organization
-            organization = None
-            if self.object.is_organization_private:
-                organization = self.object.organization
+            self.check_organization_credit(request)
 
-            if organization is None:
-                # check if the contest belongs to any organization
-                if self.contest_problem is not None:
-                    contest_object = request.profile.current_contest.contest
+    def check_organization_credit(self, request):
+        organization = self.object.organization if self.object.is_organization_private else None
+        if organization is None and self.contest_problem is not None:
+            contest = request.profile.current_contest.contest
+            if contest.is_organization_private:
+                organization = contest.organization
 
-                    if contest_object.is_organization_private:
-                        organization = contest_object.organization
+        if organization is not None and not organization.has_credit_left():
+            raise SubmissionRejected(_('No credit'),
+                                     _('The organization %s has no credit left to execute this submission. '
+                                       'Ask the organization to buy more credit.') % organization.name)
 
-            # check if org have credit to execute this submission
-            if organization is not None:
-                if not organization.has_credit_left():
-                    org_name = organization.name
-                    return generic_message(
-                        request,
-                        _('No credit'),
-                        _(
-                            'The organization %s has no credit left to execute this submission. '
-                            'Ask the organization to buy more credit.',
-                        )
-                        % org_name,
-                    ), None
-
-        # Create submission
+    def create_submission(self, request, form):
         with transaction.atomic():
             new_submission = form.save(commit=False)
 
@@ -446,7 +447,7 @@ class ProblemSubmitMixin:
                 new_submission.problem.code,
             )
 
-        return HttpResponseRedirect(reverse('submission_status', args=(new_submission.id,))), None
+        return new_submission
 
 
 class ProblemDetail(ProblemMixin, ProblemClarificationsMixin, SolvedProblemMixin, ProblemSubmitMixin,

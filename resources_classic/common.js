@@ -243,6 +243,7 @@ window.notification_template = {
 window.notification_timeout = 5000;
 
 window.notify = function (type, title, data, timeout) {
+    if (Number(localStorage.getItem('proctor_quiet_until')) > Date.now() || document.getElementById('exam-room')) return;
     if (localStorage[type + '_notification'] != 'true') return;
     var template = window[type + '_notification_template'] || window.notification_template;
     var data = (typeof data !== 'undefined' ? $.extend({}, template, data) : template);

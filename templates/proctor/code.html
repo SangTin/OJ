@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block js_media %}
+    <script defer src="{{ static('proctor/code.js') }}"></script>
+{% endblock %}
+{% block body %}
+    <h2>{{ contest.name }}</h2>
+    {% if not contest.proctor_enabled or not contest.proctor_require_code %}
+        <p>{{ _('The room code requirement is off for the class.') }}</p>
+    {% endif %}
+    <div id="room-code" data-url="{{ url('contest_proctor_code_data', contest.key) }}"
+         style="font-size: min(20vw, 38vh); font-variant-numeric: tabular-nums; text-align: center" aria-live="polite"></div>
+    <progress max="60000" style="width: 100%" aria-label="{{ _('Time remaining') }}"></progress>
+    <form method="post" action="{{ url('contest_proctor_code_rotate', contest.key) }}">
+        {% csrf_token %}
+        <button class="button">{{ _('Change the key') }}</button>
+    </form>
+{% endblock %}

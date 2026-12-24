@@ -7,7 +7,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.files.storage import default_storage
 from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, \
-    HttpResponseRedirect
+    HttpResponseRedirect, JsonResponse
 from django.views.decorators.http import require_POST
 
 from judge.models import Submission
@@ -105,6 +105,8 @@ def static_uploader(static_file):
 
 
 def csrf_failure(request: HttpRequest, reason=''):
+    if request.resolver_match and request.resolver_match.url_name in ('contest_proctor_sync', 'contest_proctor_submit'):
+        return JsonResponse({'error': 'csrf'}, status=403)
     # Redirect to the same page in case of CSRF failure
     # So that we can turn on cloudflare DDOS protection without
     # showing the CSRF failure page to user

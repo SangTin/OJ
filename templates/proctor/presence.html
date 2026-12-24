@@ -1,0 +1,4 @@
+<script type="application/json" id="proctor-presence">{{ dict(proctor_presence, token='%s'|format(csrf_token))|tojson }}</script>
+<script src="{{ static('proctor/core.js') }}"></script>
+<script src="{{ static('proctor/presence.js') }}"></script>
+<script src="{{ static('proctor/guard.js') }}"></script>

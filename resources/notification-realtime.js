@@ -5,6 +5,10 @@ $(function () {
     var $badge = $('#notification-nav .notification-badge');
 
     function showToast(data) {
+        if (cfg.quiet || document.getElementById('exam-room')) return;
+        try {
+            if (Number(localStorage.getItem('proctor_quiet_until')) > Date.now()) return;
+        } catch (e) {}
         var $toast = $('<div>').addClass('notification-toast');
         $('<div>').addClass('notification-toast-title').text(data.title).appendTo($toast);
         if (data.body) {
@@ -22,6 +26,7 @@ $(function () {
     }
 
     function handleNotificationEvent(data) {
+        if (cfg.quiet) return;
         cfg.clearCache();
         var count = (parseInt($badge.text(), 10) || 0) + 1;
         $badge.text(count).removeClass('hidden');

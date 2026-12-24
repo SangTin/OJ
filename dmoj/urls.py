@@ -13,8 +13,9 @@ from judge import mcp, mcp_auth
 from judge.feed import AtomBlogFeed, AtomCommentFeed, AtomProblemFeed, BlogFeed, CommentFeed, ProblemFeed
 from judge.sitemap import sitemaps
 from judge.views import TitledTemplateView, api, blog, comment, contests, customtest, language, license, mailgun, \
-    notification, organization, preview, problem, problem_download, problem_manage, ranked_submission, register, \
-    stats, status, submission, tag, tasks, ticket, two_factor, user, widgets
+    notification, organization, preview, problem, problem_download, problem_manage, proctoring, \
+    proctoring_monitor, ranked_submission, register, stats, status, submission, tag, tasks, ticket, two_factor, user, \
+    widgets
 from judge.views.account_approval import AccountApprovalAction, PendingAccountList
 from judge.views.magazine import MagazinePage
 from judge.views.misc_config import MiscConfigEdit
@@ -272,6 +273,25 @@ urlpatterns = [
 
     path('contest/<str:contest>', include([
         path('', contests.ContestDetail.as_view(), name='contest_view'),
+        path('/proctor', proctoring.workspace, name='contest_workspace'),
+        path('/proctor/finish', proctoring.finish, name='contest_proctor_finish'),
+        path('/proctor/code', proctoring_monitor.Code.as_view(), name='contest_proctor_code'),
+        path('/proctor/code/data', proctoring_monitor.CodeData.as_view(), name='contest_proctor_code_data'),
+        path('/proctor/code/rotate', proctoring_monitor.Rotate.as_view(), name='contest_proctor_code_rotate'),
+        path('/proctor/monitor/<int:participation>/reopen', proctoring_monitor.Reopen.as_view(),
+             name='contest_proctor_reopen'),
+        path('/proctor/monitor', proctoring_monitor.Monitor.as_view(), name='contest_proctor_monitor'),
+        path('/proctor/monitor/data', proctoring_monitor.Data.as_view(), name='contest_proctor_monitor_data'),
+        path('/proctor/monitor/settings', proctoring_monitor.Settings.as_view(),
+             name='contest_proctor_monitor_settings'),
+        path('/proctor/monitor/<int:participation>', proctoring_monitor.Detail.as_view(),
+             name='contest_proctor_detail'),
+        path('/proctor/monitor/<int:participation>/playback/<str:problem>', proctoring_monitor.Playback.as_view(),
+             name='contest_proctor_playback'),
+        path('/proctor/result/<int:submission>', proctoring.Result.as_view(), name='contest_proctor_result'),
+        path('/proctor/start', proctoring.start, name='contest_proctor_start'),
+        path('/proctor/sync', proctoring.sync, name='contest_proctor_sync'),
+        path('/proctor/submit/<str:problem>', proctoring.Submit.as_view(), name='contest_proctor_submit'),
         path('/comments', contests.ContestComments.as_view(), name='contest_comments'),
         path('/all', contests.ContestAllProblems.as_view(), name='contest_all_problems'),
         path('/edit', contests.EditContest.as_view(), name='contest_edit'),
