@@ -1,5 +1,6 @@
 from datetime import timedelta, timezone as tz
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
@@ -97,30 +98,62 @@ class JoinDeadlineTest(TestCase):
                     setattr(contest, key, value)
                 contest.clean()
 
-    def test_teacher_sets_the_time_limit(self):
+    def edit(self, **values):
         self.client.force_login(self.author)
-        url = reverse('contest_edit', args=['exam'])
-        for name in ('time_limit', 'full_time_limit'):
-            self.assertContains(self.client.get(url), 'name="%s"' % name)
-        self.assertContains(self.client.get(url), '<option value="True" selected>')
-        start = timezone.localtime(self.start)
         data = {
-            'key': 'exam', 'name': self.contest.name, 'description': 'Exam',
-            'start_time': start.strftime('%Y-%m-%d %H:%M:%S'),
-            'end_time': (start + timedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S'),
+            'key': 'exam', 'name': self.contest.name, 'description': 'Exam', 'start_time': self.local(0),
             'scoreboard_visibility': self.contest.scoreboard_visibility, 'format_name': self.contest.format_name,
             'frozen_last_minutes': 0, 'contest_problems-TOTAL_FORMS': 0, 'contest_problems-INITIAL_FORMS': 0,
         }
+        response = self.client.post(reverse('contest_edit', args=['exam']), {**data, **values})
+        self.contest.refresh_from_db()
+        return response
+
+    def local(self, minutes):
+        value = self.start + timedelta(minutes=minutes)
+        return value.astimezone(ZoneInfo(self.author.profile.timezone)).strftime('%Y-%m-%d %H:%M:%S')
+
+    def test_edit_form_shows_the_entry_deadline(self):
+        self.client.force_login(self.author)
+        page = self.client.get(reverse('contest_edit', args=['exam']))
+        form = page.context['form']
+        self.assertEqual(form.fields['join_until'].initial, self.start + timedelta(minutes=30))
+        self.assertEqual([value for value, label in form.fields['full_time_limit'].widget.choices], [False, True])
+        self.assertInHTML('<option value="True" selected>Always the full time limit</option>', page.content.decode())
+
+    def test_end_time_follows_from_the_entry_deadline(self):
+        # A stale end time is ignored.
+        response = self.edit(full_time_limit='True', join_until=self.local(40), time_limit='00:45:00',
+                             end_time=self.local(5))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.contest.end_time, self.start + timedelta(minutes=85))
+        self.assertEqual(self.contest.join_deadline, self.start + timedelta(minutes=40))
+
+    def test_end_time_is_used_without_the_option(self):
+        for time_limit, expected in (('00:45:00', timedelta(minutes=45)), ('', None)):
+            with self.subTest(time_limit=time_limit):
+                response = self.edit(full_time_limit='False', end_time=self.local(120), time_limit=time_limit,
+                                     join_until=self.local(40))
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(self.contest.end_time, self.start + timedelta(minutes=120))
+                self.assertEqual(self.contest.time_limit, expected)
+                self.assertIsNone(self.contest.join_deadline)
+
+    def test_edit_form_rejects_incomplete_times(self):
+        full = {'full_time_limit': 'True', 'time_limit': '00:30:00', 'join_until': self.local(40)}
         cases = (
-            (dict(time_limit='00:45:00', full_time_limit='True'), 302, (timedelta(minutes=45), True)),
-            (dict(time_limit='45', full_time_limit='True'), 200, (timedelta(minutes=45), True)),
-            (dict(time_limit='02:00:00', full_time_limit='True'), 200, (timedelta(minutes=45), True)),
-            (dict(time_limit='', full_time_limit='True'), 200, (timedelta(minutes=45), True)),
-            (dict(time_limit='00:45:00', full_time_limit='False'), 302, (timedelta(minutes=45), False)),
-            (dict(time_limit=''), 302, (None, False)),
+            ({**full, 'join_until': ''}, 'join_until'),
+            ({**full, 'join_until': '', 'end_time': 'soon'}, 'join_until'),
+            ({**full, 'join_until': 'soon'}, 'join_until'),
+            ({**full, 'join_until': self.local(0)}, 'join_until'),
+            ({**full, 'time_limit': ''}, '__all__'),
+            ({**full, 'time_limit': '45'}, 'time_limit'),
+            ({'full_time_limit': 'False', 'end_time': ''}, 'end_time'),
+            ({'end_time': ''}, 'end_time'),
         )
-        for values, status, expected in cases:
+        for values, field in cases:
             with self.subTest(values=values):
-                self.assertEqual(self.client.post(url, {**data, **values}).status_code, status)
-                self.contest.refresh_from_db()
-                self.assertEqual((self.contest.time_limit, self.contest.full_time_limit), expected)
+                response = self.edit(**values)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(list(response.context['form'].errors), [field])
+                self.assertEqual(self.contest.end_time, self.start + timedelta(minutes=60))

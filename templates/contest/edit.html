@@ -291,6 +291,29 @@
             }
             $format.on('change', toggleFrozen);
             toggleFrozen();
+
+            var $fullTime = $('#id_full_time_limit');
+            function toggleEnd() {
+                var full = $fullTime.val() === 'True';
+                $('#id_end_time').closest('tr').toggle(!full).toggleClass('required', !full);
+                $('#id_join_until').closest('tr').toggle(full).toggleClass('required', full);
+                $('#id_time_limit').closest('tr').toggleClass('required', full);
+            }
+            $fullTime.on('change', toggleEnd);
+            toggleEnd();
+
+            var $proctored = $('#id_proctor_enabled');
+            function toggleProctoring() {
+                $proctored.closest('tr').nextAll().toggle($proctored.prop('checked'));
+            }
+            $proctored.on('change', toggleProctoring);
+            toggleProctoring();
+
+            // The browser cannot point at a missing value inside a closed section.
+            $('.contest-section').each(function () {
+                var section = this;
+                section.addEventListener('invalid', function () { section.open = true; }, true);
+            });
         });
     </script>
     {{ form.media.js }}
@@ -350,6 +373,29 @@
     {{ form.media.css }}
     <link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">
     <style>
+        .contest-section {
+            margin-bottom: 8px;
+        }
+
+        .contest-section > summary {
+            cursor: pointer;
+        }
+
+        .contest-section > table {
+            width: 100%;
+            margin-top: 8px;
+            table-layout: fixed;
+        }
+
+        .contest-section input {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .contest-section th {
+            width: 130px;
+        }
+
         .contestant-import-actions {
             margin-top: 6px;
         }
@@ -497,7 +543,16 @@
         {% if contest_problem_formset.non_form_errors() %}
             {{ contest_problem_formset.non_form_errors() }}
         {% endif %}
-        <table class="django-as-table">{{ form.as_table() }}</table>
+        {{ form.non_field_errors() }}
+        {% for section in form.sections() %}
+            <details class="contest-section"{% if section.open %} open{% endif %}>
+                <summary>
+                    <b>{{ section.title }}</b>
+                    {% if section.changed %}<span class="grayed">({{ section.changed|join(', ') }})</span>{% endif %}
+                </summary>
+                <table class="django-as-table">{{ section.table }}</table>
+            </details>
+        {% endfor %}
         <hr>
         <center>
             <h3> {{ _('Problems') }} </h3>

@@ -10823,8 +10823,29 @@ msgstr "Luôn đủ giới hạn thời gian"
 msgid "Time for late entrants"
 msgstr "Thời gian của người vào trễ"
 
-msgid "With the full time limit, set the end time to when the last user finishes. Users can no longer join once less than the time limit remains."
-msgstr "Nếu chọn luôn đủ giới hạn thời gian, hãy đặt thời gian kết thúc là lúc người cuối cùng làm xong. Hệ thống ngừng nhận người vào thi khi thời gian còn lại không đủ một lượt làm bài."
+msgid "With the full time limit, you set the last time to join instead of the end time."
+msgstr "Nếu chọn luôn đủ giới hạn thời gian, bạn đặt hạn vào thi thay cho thời gian kết thúc."
+
+msgid "General information"
+msgstr "Thông tin chung"
+
+msgid "Schedule"
+msgstr "Thời gian"
+
+msgid "Participants and access"
+msgstr "Thí sinh và quyền vào thi"
+
+msgid "Scoreboard and display"
+msgstr "Bảng điểm và hiển thị"
+
+msgid "Accept entries until"
+msgstr "Nhận vào thi đến"
+
+msgid "Everyone who joins by this time gets the full time limit. The contest then ends automatically when the last user has had the full time."
+msgstr "Ai vào thi trước hạn này đều có đủ thời gian làm bài. Kỳ thi tự kết thúc khi người vào cuối cùng làm hết giờ."
+
+msgid "This must be later than the start time."
+msgstr "Hạn vào thi phải sau thời gian bắt đầu."
 
 msgid "The time limit must be at least one minute."
 msgstr "Giới hạn thời gian phải từ một phút trở lên."

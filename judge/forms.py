@@ -857,10 +857,39 @@ class BlogPostForm(ModelForm):
 class ContestForm(ModelForm):
     required_css_class = 'required'
 
+    # Title, whether it starts open, and fields.
+    SECTIONS = (
+        (_('General information'), True, ('key', 'name', 'is_visible')),
+        (_('Schedule'), True, ('start_time', 'time_limit', 'full_time_limit', 'end_time', 'join_until')),
+        (_('Proctoring'), True, (
+            'proctor_enabled', 'proctor_require_code', 'proctor_quiet_notifications', 'proctor_lock_clipboard',
+            'proctor_block_shortcuts', 'proctor_fullscreen', 'proctor_idle_check', 'proctor_extension_check',
+        )),
+        (_('Participants and access'), False, ('access_code', 'is_private', 'private_contestants',
+                                               'disallow_virtual')),
+        (_('Scoreboard and display'), False, (
+            'scoreboard_visibility', 'format_name', 'frozen_last_minutes', 'use_clarifications',
+            'push_announcements', 'hide_problem_tags', 'hide_problem_authors', 'show_short_display', 'tags',
+        )),
+        (_('Description'), False, ('description',)),
+    )
+
+    join_until = forms.DateTimeField(
+        label=_('Accept entries until'), required=False,
+        widget=DateTimeInput(format='%Y-%m-%d %H:%M:%S', attrs={'class': 'datetimefield'}),
+        help_text=_('Everyone who joins by this time gets the full time limit. The contest then ends automatically '
+                    'when the last user has had the full time.'),
+    )
+
     def __init__(self, *args, **kwargs):
         self.org_pk = org_pk = kwargs.pop('org_pk', None)
         self.user = kwargs.pop('user', None)
         super(ContestForm, self).__init__(*args, **kwargs)
+        # Only one of these two is asked for, depending on full_time_limit.
+        self.fields['end_time'].required = False
+        self.fields['join_until'].initial = self.instance.join_deadline
+        # Do not offer an empty choice.
+        self.fields['full_time_limit'].widget.is_required = True
         self.frozen_supported_formats = [key for key, fmt in contest_formats.items() if fmt.supports_frozen]
 
         # cannot use fields[].widget = ...
@@ -889,11 +918,53 @@ class ContestForm(ModelForm):
             self.add_error('frozen_last_minutes', _('Frozen time cannot be negative.'))
         elif frozen and cleaned_data.get('format_name') not in self.frozen_supported_formats:
             cleaned_data['frozen_last_minutes'] = 0
+        self.clean_end_of_contest(cleaned_data)
         start_time = cleaned_data.get('start_time')
         end_time = cleaned_data.get('end_time')
 
         validate_contest_duration(self.user, start_time, end_time)
         return cleaned_data
+
+    def sections(self):
+        context = self.get_context()
+        rows = {field.name: (field, errors) for field, errors in context['fields']}
+        for title, is_open, names in self.SECTIONS:
+            fields = [rows[name][0] for name in names if name in rows]
+            yield {
+                'title': title,
+                'open': is_open or any(field.errors for field in fields),
+                # Tell what a closed section holds. With a single field, the title already says it all.
+                'changed': [field.label for field in fields
+                            if not is_open and len(fields) > 1 and self.is_customized(field)],
+                'table': self.render(self.template_name_table, {
+                    **context, 'errors': None, 'fields': [rows[field.name] for field in fields],
+                }),
+            }
+
+    def is_customized(self, field):
+        model_field = Contest._meta.get_field(field.name)
+        default = [] if model_field.many_to_many else model_field.get_default()
+        return field.field.has_changed(default, field.value())
+
+    def clean_end_of_contest(self, cleaned_data):
+        asked, hidden = 'end_time', 'join_until'
+        if cleaned_data.get('full_time_limit'):
+            asked, hidden = hidden, asked
+        cleaned_data.pop(hidden, None)
+        self.errors.pop(hidden, None)
+        if asked in self.errors:
+            return
+        if not cleaned_data.get(asked):
+            self.add_error(asked, self.fields[asked].error_messages['required'])
+        elif asked == 'join_until':
+            self.set_end_from_join_until(cleaned_data)
+
+    def set_end_from_join_until(self, cleaned_data):
+        start_time, join_until = cleaned_data.get('start_time'), cleaned_data['join_until']
+        if start_time and join_until <= start_time:
+            self.add_error('join_until', _('This must be later than the start time.'))
+        elif cleaned_data.get('time_limit'):
+            cleaned_data['end_time'] = join_until + cleaned_data['time_limit']
 
     def clean_time_limit(self):
         time_limit = self.cleaned_data['time_limit']
@@ -962,8 +1033,7 @@ class ContestForm(ModelForm):
                           "so don't set the contest time too high if you don't really need it."),
             'time_limit': _('Time each user has after joining, as hours:minutes:seconds. For example, 00:45:00 is '
                             '45 minutes. Leave empty to let everyone work until the contest ends.'),
-            'full_time_limit': _('With the full time limit, set the end time to when the last user finishes. '
-                                 'Users can no longer join once less than the time limit remains.'),
+            'full_time_limit': _('With the full time limit, you set the last time to join instead of the end time.'),
             'frozen_last_minutes': _('If set, the scoreboard will be frozen for the last X minutes. '
                                      'Set it to 0 to unfreeze and reveal the actual ranking.'),
         }
