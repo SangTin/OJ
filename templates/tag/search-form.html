@@ -17,7 +17,7 @@
                     {% endfor %}
                 </select>
             </div>
-            <div class="form-submit-group">
+            <div class="form-submit-group" style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px;">
                 <a id="go" class="button">{{ _('Go') }}</a>
                 <a id="random" class="button">{{ _('Random') }}</a>
                 <a class="button" href="{{url('tagproblem_list')}}">{{ _('Clear search') }}</a>

@@ -191,27 +191,31 @@
 
     {% if is_in_contest or contest.ended or request.user.is_superuser or is_editor or is_tester %}
         <div class="contest-problems">
-            <h2 style="margin-bottom: 0.2em; float:left;"><i class="fa fa-fw fa-question-circle"></i>{{ _('Problems') }} </h2>
-            {% if can_edit %}
-                <form method="post" action="{{ url('contest_problems_make_public', contest.key) }}" style="display: inline; float:right; margin-left: 10px;">
-                    {% csrf_token %}
-                    <button type="submit" class="button" onclick="return confirm('{{ _('Are you sure you want to make all problems in this contest public?') }}');">
-                        <i class="fa fa-unlock"></i> {{ _('Make All Problems Public') }}
-                    </button>
-                </form>
-            {% endif %}
-            {% if request.user.is_superuser %}
-                <form method="post" action="{{ url('contest_problems_set_source', contest.key) }}" style="display: inline; float:right; margin-left: 10px;">
-                    {% csrf_token %}
-                    <button type="submit" class="button" onclick="return confirm('{{ _('Set this contest as the source of all problems that have no source?') }}');">
-                        <i class="fa fa-link"></i> {{ _('Set Problems Source') }}
-                    </button>
-                </form>
-            {% endif %}
-            {% if can_edit and can_download_data %}
-                <a class="button" style="float:right" href="{{ url('contest_prepare_data', contest.key) }}">{{ _('Download data') }}</a>
-            {% endif %}
-            <div class="h-scrollable-table table-responsive" style="clear: both;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 8px 0;">
+                <h2 style="margin-right: auto;"><i class="fa fa-fw fa-question-circle"></i>{{ _('Problems') }} </h2>
+                {% if can_edit and can_download_data %}
+                    <form method="get" action="{{ url('contest_prepare_data', contest.key) }}">
+                        <button type="submit" class="button">{{ _('Download data') }}</button>
+                    </form>
+                {% endif %}
+                {% if request.user.is_superuser %}
+                    <form method="post" action="{{ url('contest_problems_set_source', contest.key) }}">
+                        {% csrf_token %}
+                        <button type="submit" class="button" onclick="return confirm('{{ _('Set this contest as the source of all problems that have no source?') }}');">
+                            <i class="fa fa-link"></i> {{ _('Set Problems Source') }}
+                        </button>
+                    </form>
+                {% endif %}
+                {% if can_edit %}
+                    <form method="post" action="{{ url('contest_problems_make_public', contest.key) }}">
+                        {% csrf_token %}
+                        <button type="submit" class="button" onclick="return confirm('{{ _('Are you sure you want to make all problems in this contest public?') }}');">
+                            <i class="fa fa-unlock"></i> {{ _('Make All Problems Public') }}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+            <div class="h-scrollable-table table-responsive">
             <table class="table striped">
                 <thead>
                 <tr>
@@ -290,7 +294,7 @@
             </table>
             </div>
             {% if can_view_all_problems %}
-            <a class="button" style="width: fit-content" href="{{ url('contest_all_problems', contest.key) }}">{{ _('All problems') }}</a>
+            <a class="button" style="width: fit-content; margin-bottom: 1em" href="{{ url('contest_all_problems', contest.key) }}">{{ _('All problems') }}</a>
             {% endif %}
         </div>
         {% if has_announcements or can_edit %}

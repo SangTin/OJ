@@ -501,8 +501,9 @@
         <hr>
         <center>
             <h3> {{ _('Problems') }} </h3>
-            <button type="button" id="order-mode-toggle" class="button">{{ _('Switch to drag and drop mode') }}</button>
+            <button type="button" id="order-mode-toggle" class="button" style="margin: 8px 0;">{{ _('Switch to drag and drop mode') }}</button>
         </center>
+        <div class="h-scrollable-table">
         <table class="table" id="problem-table">
             <thead>
                 <tr>
@@ -527,6 +528,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
         <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1em;">
             {% if request.resolver_match.url_name == 'contest_edit' %}
                 <button id="delete-contest" type="submit" form="delete-contest-form" class="button btn-danger">{{ _('Delete contest') }}</button>

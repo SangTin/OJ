@@ -87,8 +87,10 @@
                     <li>{{ _('New accounts join %(org)s.', org=organization.name) }}</li>
                 {% endif %}
             </ul>
-            <input type="file" name="file" accept=".xlsx,.csv" required>
-            <button type="submit">{{ _('Preview') }}</button>
+            <div class="user-import-upload">
+                <input type="file" name="file" accept=".xlsx,.csv" required>
+                <button type="submit">{{ _('Preview') }}</button>
+            </div>
         </form>
 
     {% elif step == 'preview' %}
@@ -134,6 +136,7 @@
     .user-import .user-import-columns th { text-align: left; font-family: monospace; padding-right: 1em; }
     .user-import .user-import-help { margin: 0.5em 0 1em; }
     .user-import .user-import-template { white-space: nowrap; margin-left: 0.5em; }
+    .user-import .user-import-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .user-import .user-import-summary { font-weight: 600; }
     .user-import .user-import-table td { text-align: left; vertical-align: middle; }
     .user-import .user-import-row.error td { background: rgba(231, 76, 60, 0.08); }

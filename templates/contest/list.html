@@ -165,13 +165,17 @@
         <td>{{ _('Finished at %(time)s', time=exam_finished[contest.id]|date('H:i')) }}</td>
     {% elif request.in_contest and contest.id == request.participation.contest_id and request.participation.is_proctored %}
         <td>
-            <a class="button" href="{{ url('contest_workspace', contest.key) }}">{{ _('Back to the exam room') if exam_locked else _('Enter exam room') }}</a>
-            {% if not exam_locked %}
-                <form action="{{ url('contest_leave', contest.key) }}" method="post">
-                    {% csrf_token %}
-                    <button class="button">{{ _('Leave contest') }}</button>
+            <div style="display: inline-grid; gap: 6px; white-space: nowrap;">
+                <form action="{{ url('contest_workspace', contest.key) }}" method="get">
+                    <button class="button" style="width: 100%;">{{ _('Back to the exam room') if exam_locked else _('Enter exam room') }}</button>
                 </form>
-            {% endif %}
+                {% if not exam_locked %}
+                    <form action="{{ url('contest_leave', contest.key) }}" method="post">
+                        {% csrf_token %}
+                        <button class="button" style="width: 100%;">{{ _('Leave contest') }}</button>
+                    </form>
+                {% endif %}
+            </div>
         </td>
     {% elif exam_locked %}
         <td></td>
@@ -363,7 +367,7 @@
                 {% include "list-pages.html" %}
                 <div style="display: flex; align-items: center;">
                     <form id="search-form" name="form" action="" method="get"
-                          style="display: flex; align-items: center; gap: 0.5em; width: auto;">
+                          style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em; width: auto;">
                         <select id="contest-tag-filter" name="tag" style="width: 180px;">
                             <option value="">{{ _('All tags') }}</option>
                             {% for tag in contest_tags %}

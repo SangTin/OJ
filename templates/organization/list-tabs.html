@@ -2,7 +2,7 @@
 
 {% block tabs %}
     {% if perms.judge.edit_all_organization %}
-        <form id="show-all-orgs-form" action="" method="get" style="display: inline-block; padding: 0.75em 1em 0.75em 0;">
+        <form id="show-all-orgs-form" action="" method="get" style="display: inline-block; padding: 0.75em 1em 0.75em 0; white-space: nowrap;">
             <input id="show_all_orgs" type="checkbox" name="show_all_orgs" value="1"
                    {% if show_all_orgs %}checked{% endif %}>
             <label for="show_all_orgs">{{ _('Show all orgs') }}</label>
