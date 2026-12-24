@@ -38,7 +38,7 @@ lupa
 netaddr
 webauthn<1
 bleach[css]
-markdown2 @ git+https://github.com/VNOI-Admin/python-markdown2.git
+markdown2 @ git+https://github.com/VNOI-Admin/python-markdown2.git@60ef5410777363d52ee8034e9481bd8cfd2e79bd
 discord-webhook
 django-admin-sortable2
 icalendar
