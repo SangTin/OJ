@@ -19,6 +19,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.functional import cached_property
 from django.utils.html import escape, format_html
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _, gettext_lazy
 from django.views.generic import CreateView, DetailView, FormView, ListView, UpdateView, View
@@ -1219,7 +1220,10 @@ class ProblemDelete(ProblemMixin, TitleMixin, DetailView):
             self.object.mark_as_deleted()
             revisions.set_user(self.request.user)
             revisions.set_comment(_('Marked as deleted'))
-            next_url = request.POST.get('next', reverse('problem_list'))
+            next_url = request.POST.get('next')
+            if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()},
+                                                   require_https=request.is_secure()):
+                next_url = reverse('problem_list')
             return HttpResponseRedirect(next_url)
 
     def dispatch(self, request, *args, **kwargs):
