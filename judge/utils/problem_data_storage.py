@@ -1,11 +1,12 @@
 import json
 import os
+import posixpath
 import re
 import zipfile
 
 import yaml
 from django.conf import settings
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, SuspiciousFileOperation
 from django.core.files.storage import Storage
 from django.urls import reverse
 
@@ -132,6 +133,9 @@ class ProblemDataStorage(Storage):
         if sid is None:
             from judge.models.problem import Problem  # lazy import to avoid circular
             code = split_path_first(path)[0]
+            # Names can come from uploaded archives: never let '..' reach the data of another problem.
+            if not (posixpath.normpath(path) + '/').startswith(code + '/'):
+                raise SuspiciousFileOperation('Path is outside of the problem directory: %s' % path)
             try:
                 sid = Problem.objects.values_list('storage', flat=True).get(code=code)
             except Exception:

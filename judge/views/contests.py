@@ -33,6 +33,7 @@ from django.views.generic.detail import DetailView, SingleObjectMixin
 from django.views.generic.edit import CreateView, UpdateView
 from django.views.generic.list import BaseListView
 from icalendar import Calendar as ICalendar, Event
+from jinja2.utils import htmlsafe_json_dumps
 from reversion import revisions
 
 
@@ -817,7 +818,7 @@ class ContestStats(TitleMixin, ContestMixin, DetailView):
             ),
         }
 
-        context['stats'] = mark_safe(json.dumps(stats))
+        context['stats'] = htmlsafe_json_dumps(stats)
 
         return context
 
