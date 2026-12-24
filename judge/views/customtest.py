@@ -11,7 +11,7 @@ from judge.forms import ProblemCustomTestForm
 from judge.models import Language
 from judge.models.runtime import CustomTestHistory
 from judge.utils.views import TitleMixin
-from judge.views.run_code import call_judge0, check_rate_limit
+from judge.views.run_code import check_rate_limit, run_custom
 
 logger = logging.getLogger(__name__)
 
@@ -77,8 +77,8 @@ class CustomTestRunView(LoginRequiredMixin, View):
         )
 
         try:
-            result = call_judge0(data.get("source", ""), language, data.get("input", ""))
+            result = run_custom(data.get("source", ""), language, data.get("input", ""))
             return JsonResponse(result)
         except Exception as e:
-            logger.error("Error calling Judge0 API: %s", e)
+            logger.error("Error running custom test: %s", e)
             return JsonResponse({"error": "Execution failed. Please try again."}, status=500)

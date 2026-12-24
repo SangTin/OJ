@@ -22,9 +22,9 @@ class LanguageForm(ModelForm):
 
 class LanguageAdmin(VersionAdmin):
     fields = ('key', 'name', 'short_name', 'common_name', 'file_only', 'file_size_limit',
-              'include_in_problem', 'ace', 'pygments', 'info', 'extension','judge0',
+              'include_in_problem', 'ace', 'pygments', 'info', 'extension',
               'description', 'template')
-    list_display = ('key', 'name', 'common_name', 'info', 'judge0')
+    list_display = ('key', 'name', 'common_name', 'info')
     form = LanguageForm
 
     def save_model(self, request, obj, form, change):

@@ -293,9 +293,12 @@ DMOJ_PROBLEM_MAX_SAMPLE_CASES = 5
 
 RUN_CODE_MAX_REQUESTS = 10  # max run-code requests per window per user
 RUN_CODE_WINDOW = 60  # seconds
+RUN_CODE_TIME_LIMIT = 5  # seconds, CPU time limit for a custom run
+RUN_CODE_MEMORY_LIMIT = 262144  # KB, memory limit for a custom run
+RUN_CODE_RESULT_TTL = 60  # seconds the result stays in cache before the client must have polled it
+RUN_CODE_WAIT_TIMEOUT = 30  # seconds a request waits for the judge to finish before returning timeout
+RUN_CODE_QUEUE_LIMIT = 20  # max queued custom runs site-wide before rejecting new ones
 
-JUDGE0_API_URL = None  # e.g. 'http://localhost:2358'
-JUDGE0_AUTH_TOKEN = ''
 DMOJ_RATING_COLORS = True
 DMOJ_EMAIL_THROTTLING = (10, 60)
 VNOJ_DISCORD_WEBHOOK_THROTTLING = (10, 60)  # Max 10 messages in 60 seconds

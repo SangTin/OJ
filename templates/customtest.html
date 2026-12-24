@@ -166,13 +166,16 @@
                                         run_status.addClass('text-success');
                                         $('#code_output').text(resp.stdout || '{{ _("Standard output is empty")|escapejs }}');
                                         break;
-                                    case 5:
-                                        run_status.addClass('text-warning');
-                                        break;
                                     case 6:
+                                        run_status.addClass('text-danger');
                                         $('#run_error').text(resp.compile_output).show();
+                                        break;
                                     default:
                                         run_status.addClass('text-danger');
+                                        var errDetail = resp.compile_output || resp.stderr || resp.feedback || '';
+                                        if (errDetail) {
+                                            $('#code_output').text(errDetail);
+                                        }
                                 }
                                 // if not null and != 0 and not undefined
                                 if (resp.exit_code) {
