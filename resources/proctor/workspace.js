@@ -77,6 +77,12 @@ class ExamRoom {
         $(this.language).on('change', () => this.setLanguage(this.current, Number(this.language.value)));
         this.submitButton.onclick = () => this.submit(this.current);
         examElement('exam-reload').onclick = () => location.reload();
+        const close = examElement('exam-warning-close');
+        close.onmousedown = e => e.preventDefault(); // the editor keeps the focus
+        close.onclick = () => {
+            this.leaveNotice = '';
+            this.question(this.asking);
+        };
         // Capture phase: the editor text must be clean before the shared Run handler reads it.
         this.runButton.addEventListener('click', () => {
             this.current.track.cleanText();
@@ -129,19 +135,27 @@ class ExamRoom {
         const leaves = examElement('exam-leaves');
         leaves.hidden = !count;
         leaves.textContent = this.messages.leaves.replace('{count}', count);
+        if (count > this.leaveCount) {
+            this.leaveNotice = this.messages.left.replace('{count}', count);
+            this.question(this.asking);
+        }
+        this.leaveCount = count;
     }
 
     question(asking) {
         this.asking = asking;
-        const prompt = examElement('exam-prompt');
-        const text = asking ? this.messages.idle : this.pasting ? this.messages.paste : '';
-        if (prompt.textContent !== text) prompt.textContent = text;
+        const passing = asking ? this.messages.idle : this.warning;
+        const text = passing || this.leaveNotice || '';
+        examElement('exam-warning').hidden = !text;
+        examElement('exam-warning-close').hidden = !!passing;
+        const element = examElement('exam-warning-text');
+        if (element.textContent !== text) element.textContent = text;
     }
 
-    pasteNotice(show) {
-        clearTimeout(this.noticeTimer);
-        this.pasting = show;
-        if (show) this.noticeTimer = setTimeout(() => this.pasteNotice(false), 4000);
+    warn(text) {
+        clearTimeout(this.warningTimer);
+        this.warning = text;
+        if (text) this.warningTimer = setTimeout(() => this.warn(''), 5000);
         this.question(this.asking);
     }
 

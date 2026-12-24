@@ -35,7 +35,7 @@ class ExamClipboard extends GuardPart {
     }
 
     off() {
-        this.room?.pasteNotice(false);
+        this.room?.warn('');
     }
 
     block(event) {
@@ -85,7 +85,7 @@ class ExamClipboard extends GuardPart {
         if (!this.room || (text && text.length <= 8)) return;
         this.block(event);
         this.presence.record('paste_blocked', {data: {length: text.length}, problem: this.presence.problem});
-        this.room.pasteNotice(true);
+        this.room.warn(this.room.messages.paste);
     }
 }
 

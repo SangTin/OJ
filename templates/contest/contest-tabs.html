@@ -1,5 +1,12 @@
 {% extends "tabs-base.html" %}
 
+{% block post_tab_spacer %}
+    {# Short and long pages keep the same width, so the tabs stay in place from page to page. #}
+    <style>
+        html { scrollbar-gutter: stable; }
+    </style>
+{% endblock %}
+
 {% block tabs %}
     {{ make_tab('detail', 'fa-info-circle', url('contest_view', contest.key), _('Info')) }}
     {% if can_edit %}

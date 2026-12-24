@@ -1,0 +1,14 @@
+<script>
+    $(function () {
+        $('.monitor-select').each(function () {
+            // The list has to open inside the dialog, which covers the rest of the page.
+            var $dialog = $(this).closest('dialog');
+            $(this).select2({
+                theme: '{{ DMOJ_SELECT2_THEME }}',
+                minimumResultsForSearch: -1,
+                width: '100%',
+                dropdownParent: $dialog.length ? $dialog : $(document.body),
+            });
+        });
+    });
+</script>

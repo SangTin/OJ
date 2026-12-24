@@ -1,17 +1,27 @@
-{% extends "base.html" %}
-{% block js_media %}
+{% extends "common-content.html" %}
+{% block title_ruler %}{% endblock %}
+{% block title_row %}
+    {% set tab = 'proctor' %}
+    {% include "contest/contest-tabs.html" %}
+{% endblock %}
+{% block content_media %}
+    <link rel="stylesheet" href="{{ static('proctor/monitor.css') }}">
+{% endblock %}
+{% block content_js_media %}
     <script defer src="{{ static('proctor/code.js') }}"></script>
 {% endblock %}
 {% block body %}
-    <h2>{{ contest.name }}</h2>
     {% if not contest.proctor_enabled or not contest.proctor_require_code %}
-        <p>{{ _('The room code requirement is off for the class.') }}</p>
+        <p class="alert alert-info">{{ _('The room code requirement is off for the class.') }}</p>
     {% endif %}
-    <div id="room-code" data-url="{{ url('contest_proctor_code_data', contest.key) }}"
-         style="font-size: min(20vw, 38vh); font-variant-numeric: tabular-nums; text-align: center" aria-live="polite"></div>
-    <progress max="60000" style="width: 100%" aria-label="{{ _('Time remaining') }}"></progress>
-    <form method="post" action="{{ url('contest_proctor_code_rotate', contest.key) }}">
-        {% csrf_token %}
-        <button class="button">{{ _('Change the key') }}</button>
-    </form>
+    <div class="form-area" id="room-code-panel">
+        <h2>{{ title }}</h2>
+        <div id="room-code" data-url="{{ url('contest_proctor_code_data', contest.key) }}" aria-live="polite"></div>
+        <progress max="60000" aria-label="{{ _('Time remaining') }}"></progress>
+        <form method="post" action="{{ url('contest_proctor_code_rotate', contest.key) }}">
+            {% csrf_token %}
+            <a class="button" href="{{ url('contest_proctor_monitor', contest.key) }}">{{ _('Class monitor') }}</a>
+            <button class="button">{{ _('Change the key') }}</button>
+        </form>
+    </div>
 {% endblock %}

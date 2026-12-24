@@ -6,10 +6,11 @@
     const body = table.tBodies[0];
     const panel = get('monitor-settings');
     const individual = get('individual-settings');
-    const selects = [...individual.querySelectorAll('select')];
+    const selects = $(individual).find('select');
     const headers = [...table.querySelectorAll('[data-key]')];
     const keys = headers.map(button => button.dataset.key);
     const all = get('select-visible');
+    const openIndividual = get('open-individual');
     const selected = new Set();
     const elements = new Map();
     const collator = new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'});
@@ -25,14 +26,20 @@
         const item = row[key];
         if (key === 'name') return row.name === row.username ? row.name : row.name + ' (' + row.username + ')';
         if (key === 'status') return msg.statuses[item] + (row.since ? ' ' + msg.since.replace('{value}', row.since) : '');
-        if (key === 'overrides') {
-            const names = Object.keys(item).map(name => msg.features[name]);
-            return names.length ? msg.own + ' · ' + names.join(', ') : '—';
-        }
         if (typeof item !== 'object') return String(item || '—');
         const value = key === 'leave_seconds' ? elapsed(item.value) : String(item.value);
         if (!item.enabled) return msg.off + (item.value ? ' (' + value + ')' : '');
         return value + (item.off ? ' (' + msg.duration.replace('{value}', elapsed(item.off)) + ')' : '');
+    }
+
+    function note(row, key) {
+        if (key === 'status') return row.page || '';
+        const names = key === 'name' ? Object.keys(row.overrides).map(name => msg.features[name]) : [];
+        return names.length ? msg.own + ': ' + names.join(', ') : '';
+    }
+
+    function setText(element, text) {
+        if (element.textContent !== text) element.textContent = text;
     }
 
     function compare(a, b) {
@@ -52,22 +59,24 @@
             selection(true);
         };
         tr.insertCell().append(box);
-        keys.forEach(() => tr.insertCell());
-        const link = document.createElement('a');
-        tr.cells[1].append(link);
-        elements.set(row.id, {tr, box, link});
+        const cells = keys.map(key => {
+            const main = document.createElement(key === 'name' ? 'a' : 'span');
+            const small = document.createElement('small');
+            tr.insertCell().append(main, small);
+            return {main, small};
+        });
+        elements.set(row.id, {tr, box, cells});
         return elements.get(row.id);
     }
 
     function update(row, index) {
-        const {tr, box, link} = elements.get(row.id) || create(row);
+        const {tr, box, cells} = elements.get(row.id) || create(row);
         box.setAttribute('aria-label', row.username);
         box.checked = selected.has(row.id);
-        link.href = row.detail;
+        cells[keys.indexOf('name')].main.href = row.detail;
         keys.forEach((key, i) => {
-            const cell = key === 'name' ? link : tr.cells[i + 1];
-            const text = display(row, key);
-            if (cell.textContent !== text) cell.textContent = text;
+            setText(cells[i].main, display(row, key));
+            setText(cells[i].small, note(row, key));
         });
         if (tr !== body.rows[index]) body.insertBefore(tr, body.rows[index]);
         const query = get('monitor-search').value.trim().toLowerCase();
@@ -81,15 +90,19 @@
         const count = visible.filter(id => selected.has(id)).length;
         all.checked = count > 0 && count === visible.length;
         all.indeterminate = count > 0 && !all.checked;
-        individual.hidden = !selected.size;
+        openIndividual.disabled = !selected.size;
+        openIndividual.classList.toggle('disabled', !selected.size);
         if (reset) {
             const single = selected.size === 1 && data.rows.find(row => selected.has(row.id));
             for (const input of selects) input.value = single ? String(single.overrides[input.name] ?? null) : '';
+            selects.trigger('change.select2');
             get('reason').value = '';
         }
         const summary = [msg.summary.replace('{value}', visible.length), msg.selected.replace('{value}', selected.size), message];
-        const text = summary.filter(Boolean).join(' · ');
-        if (get('monitor-summary').textContent !== text) get('monitor-summary').textContent = text;
+        setText(get('monitor-summary'), summary.filter(Boolean).join(' · '));
+        document.querySelectorAll('.monitor-message').forEach(element => setText(element, message));
+        const students = data.rows.filter(row => selected.has(row.id));
+        setText(get('individual-students'), students.map(row => display(row, 'name')).join(', '));
     }
 
     function render(reset = false) {
@@ -136,7 +149,9 @@
         clearTimeout(timeout);
         busy = false;
         if (queue.length) return refresh();
-        render(Boolean(payload && payload.participations && message === msg.saved));
+        const saved = Boolean(payload && payload.participations && message === msg.saved);
+        if (saved) individual.close();
+        render(saved);
         timer = setTimeout(refresh, 5000);
     }
 
@@ -145,15 +160,20 @@
         refresh();
     }
 
+    function open(dialog) {
+        message = '';
+        render(dialog === individual);
+        dialog.showModal();
+    }
+
+    get('open-settings').onclick = () => open(panel);
+    openIndividual.onclick = () => open(individual);
     panel.onchange = event => save({features: {[event.target.name]: event.target.checked}});
     get('save-settings').onclick = () => {
         const features = {};
         for (const input of selects) if (input.value) features[input.name] = JSON.parse(input.value);
         if (Object.keys(features).length) save({participations: [...selected], features, reason: get('reason').value});
     };
-    get('disable-monitor').onclick = () => save({
-        participations: [...selected], features: {enabled: false}, reason: get('reason').value,
-    });
     get('clear-settings').onclick = () => save({participations: [...selected], clear: true});
     all.onchange = () => {
         for (const id of visible) {

@@ -8,7 +8,15 @@ footer, #exam-room [hidden] { display: none !important; }
 #exam-tabs > li { flex: none; }
 #exam-meter { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; visibility: hidden; }
 #exam-gate { margin: auto; text-align: center; }
-#exam-notice { display: flex; align-items: center; gap: 16px; flex: 0 0 32px; overflow: auto; }
+#exam-enter { margin: 0 auto; }
+/* Clicks pass through except on the button, so a warning never takes the focus away from the editor. */
+#exam-warning {
+    position: fixed; top: 50%; left: 50%; z-index: 100; transform: translate(-50%, -50%); box-sizing: border-box;
+    width: max-content; max-width: min(600px, calc(100vw - 32px)); margin: 0; padding: 24px 32px; border-width: 2px;
+    font-size: 1.3em; text-align: center; box-shadow: 0 4px 24px rgba(0, 0, 0, .35); pointer-events: none;
+}
+#exam-warning-close { margin: 16px auto 0; pointer-events: auto; }
+#exam-gate:not([hidden]) ~ #exam-warning { top: 25%; }
 #exam-finish { overflow: auto; }
 #exam-panes { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 #exam-statements, #exam-right { min-width: 0; overflow-wrap: anywhere; }
@@ -27,7 +35,7 @@ footer, #exam-room [hidden] { display: none !important; }
     #exam-panes { min-height: 0; flex: 1; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); }
     #exam-statements, #exam-right { overflow: auto; }
     #exam-statements { padding-right: 8px; }
-    #exam-editor { height: max(180px, calc(100vh - 432px)); }
+    #exam-editor { height: max(180px, calc(100vh - 400px)); }
 }
 #notification-nav .notification-panel .notification-item .notification-item-body {
     display: block !important; -webkit-line-clamp: unset !important; white-space: pre-wrap; overflow-wrap: anywhere;

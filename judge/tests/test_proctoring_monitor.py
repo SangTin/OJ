@@ -52,6 +52,15 @@ class MonitorTests(ExamCase):
         self.contest.refresh_from_db()
         self.assertTrue(self.contest.proctor_enabled)
 
+    def test_heading_beside_the_tabs_is_the_contest_name(self):
+        self.client.force_login(self.teacher)
+        for name in ('contest_view', 'contest_stats', 'contest_ranking', 'contest_proctor_monitor',
+                     'contest_proctor_code'):
+            with self.subTest(page=name):
+                page = self.client.get(reverse(name, args=['exam'])).content.decode()
+                tabs = page.split('<div class="tabs">')[1].split('<ul>')[0]
+                self.assertInHTML('<h2>%s</h2>' % self.contest.name, tabs)
+
     def test_settings(self):
         self.client.force_login(self.teacher)
         ids = [self.part.pk, create_contest_participation(self.contest, 'second').pk]

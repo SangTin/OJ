@@ -9,6 +9,7 @@
 {% endblock %}
 {% block content_js_media %}
     {% if session %}
+        {% include "proctor/select-js.html" %}
         <script defer src="{{ ACE_URL }}/ace.js"></script>
         <script defer src="{{ static('proctor/playback.js') }}"></script>
     {% endif %}
@@ -82,12 +83,13 @@
             {% endcall %}
         {% endif %}
         <h3>{{ _('Other events') }}</h3>
-        <label>{{ _('Kind') }}
-            <select id="event-filter">
+        <div class="monitor-controls">
+            <label for="event-filter">{{ _('Kind') }}</label>
+            <select id="event-filter" class="monitor-select">
                 <option value="">{{ _('All') }}</option>
                 {% for key, label in kinds.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
             </select>
-        </label>
+        </div>
         {% call grid([_('Time'), _('Kind'), _('Problem'), _('Details')], 'event-log') %}
             {% for event in timeline %}
                 <tr data-kind="{{ event.kind }}"><td>{{ clock(event.at) }}</td><td>{{ kinds[event.kind] }}</td>
@@ -115,17 +117,17 @@
                 'incomplete': _('Incomplete recording. The last frame shows the saved draft.')
             }|tojson }}</script>
             <div class="monitor-controls form-area">
-                <label>{{ _('Problem') }}
-                    <select id="typing-problem">
-                        {% for task in tasks if task.draft %}
-                            <option value="{{ url('contest_proctor_playback', contest.key, row.id, task.problem.code) }}">{{ task.label }} · {{ task.problem.name }}</option>
-                        {% endfor %}
-                    </select>
-                </label>
+                <label for="typing-problem">{{ _('Problem') }}</label>
+                <select id="typing-problem" class="monitor-select">
+                    {% for task in tasks if task.draft %}
+                        <option value="{{ url('contest_proctor_playback', contest.key, row.id, task.problem.code) }}">{{ task.label }} · {{ task.problem.name }}</option>
+                    {% endfor %}
+                </select>
                 <button class="button" id="typing-play">{{ _('Play') }}</button>
-                <label>{{ _('Speed') }} <select id="typing-speed">
+                <label for="typing-speed">{{ _('Speed') }}</label>
+                <select id="typing-speed" class="monitor-select">
                     {% for speed in [1, 4, 16] %}<option value="{{ speed }}">{{ speed }}×</option>{% endfor %}
-                </select></label>
+                </select>
                 <label><input type="checkbox" id="typing-skip" checked> {{ _('Skip pauses longer than 5 seconds') }}</label>
                 <span id="typing-clock"></span>
                 <span id="typing-message" aria-live="polite"></span>

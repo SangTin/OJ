@@ -2,33 +2,156 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .8em;
-    margin: 1em 0;
+    gap: 8px 12px;
+    margin: 16px 0;
 }
 
-#individual-settings[hidden], #monitor-table tr[hidden], #event-log tr[hidden] {
+.monitor-controls .select2-container {
+    flex: 0 0 200px;
+    max-width: 200px;
+}
+
+.monitor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* A link stretched to the height of the buttons beside it keeps its text centred. */
+.monitor-actions a.button, #room-code-panel a.button {
+    display: flex;
+    align-items: center;
+}
+
+#monitor-search {
+    width: 240px;
+}
+
+#monitor-table tr[hidden], #event-log tr[hidden] {
     display: none;
 }
 
-#monitor-settings, #individual-settings {
-    display: block;
-    margin-bottom: 1em;
+/* Fixed widths keep the columns still when the order or the live data changes. */
+#monitor-table {
+    table-layout: fixed;
+    min-width: 1100px;
 }
 
 #monitor-table th {
     white-space: normal;
 }
 
-#monitor-table td:nth-child(4) {
-    white-space: nowrap;
+#monitor-table th:nth-child(1) {
+    width: 3%;
+}
+
+#monitor-table th:nth-child(2), #monitor-table th:nth-child(3) {
+    width: 17%;
+}
+
+#monitor-table th:last-child {
+    width: 11%;
+}
+
+#monitor-table th a {
+    position: relative;
+    display: block;
+    padding: 0 12px;
+    color: inherit;
+}
+
+#monitor-table th a::after {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
 }
 
 #monitor-table [aria-sort="ascending"] a::after {
-    content: " ↑";
+    content: "↑";
 }
 
 #monitor-table [aria-sort="descending"] a::after {
-    content: " ↓";
+    content: "↓";
+}
+
+#monitor-table small {
+    display: block;
+    opacity: .7;
+}
+
+#monitor-settings, #individual-settings {
+    width: min(520px, calc(100vw - 32px));
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+}
+
+#monitor-settings::backdrop, #individual-settings::backdrop {
+    background: rgba(0, 0, 0, .5);
+}
+
+#monitor-settings form, #individual-settings form {
+    display: block;
+    box-sizing: border-box;
+    padding: 16px 20px;
+}
+
+#monitor-settings h3, #individual-settings h3 {
+    margin: 0 0 12px;
+}
+
+.monitor-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 40px;
+}
+
+.monitor-row .select2-container, .monitor-row input[type=text] {
+    flex: 0 0 200px;
+    max-width: 200px;
+}
+
+.monitor-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.monitor-message {
+    margin-right: auto;
+}
+
+#room-code-panel {
+    display: block;
+    margin-top: 16px;
+    padding: 16px;
+    text-align: center;
+}
+
+#room-code {
+    font-size: min(18vw, 34vh);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+#room-code-panel progress {
+    width: 100%;
+}
+
+#room-code-panel form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
 }
 
 #typing-editor {

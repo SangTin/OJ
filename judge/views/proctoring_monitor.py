@@ -102,6 +102,9 @@ class TeacherView(TitleMixin, ContestMixin, DetailView):
     def get_title(self):
         return _('%s Proctoring') % self.object.name
 
+    def get_content_title(self):
+        return self.object.name
+
     def dispatch(self, request, *args, **kwargs):
         request.no_profile_update = True
         if not request.user.is_authenticated:
@@ -263,7 +266,8 @@ class Detail(TeacherView):
         labels = {task['problem'].pk: task['label'] for task in tasks}
         other = [e for e in events if e.kind not in ('leave', 'idle', 'switch', 'offline', 'glance')]
         context.update(log=report.movement_log(events, labels, edits), tasks=tasks, timeline=other,
-                       kinds={e.kind: e.get_kind_display() for e in other}, labels=labels, description=description,
+                       kinds={e.kind: capfirst(e.get_kind_display()) for e in other}, labels=labels,
+                       description=description,
                        takeovers=sum(e.kind == 'takeover' for e in events), ACE_URL=settings.ACE_URL,
                        theme=dict(ace=self.request.profile.ace_theme, dark=settings.ACE_DEFAULT_DARK_THEME,
                                   light=settings.ACE_DEFAULT_LIGHT_THEME))

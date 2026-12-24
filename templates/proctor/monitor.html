@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ static('proctor/monitor.css') }}">
 {% endblock %}
 {% block content_js_media %}
+    {% include "proctor/select-js.html" %}
     <script defer src="{{ static('proctor/monitor.js') }}"></script>
 {% endblock %}
 {% block body %}
@@ -18,55 +19,28 @@
         'lost': _('Connection lost, retrying'), 'failed': _('Could not save settings.'),
         'summary': _('Students shown: {value}'), 'selected': _('Selected: {value}'), 'saved': _('Saved')
     }|tojson }}</script>
-    <section class="form-area" id="monitor-settings" data-url="{{ url('contest_proctor_monitor_settings', contest.key) }}">
-        {% csrf_token %}
-        <a class="button" href="{{ url('contest_proctor_code', contest.key) }}">{{ _('Room code') }}</a>
-        <h3>{{ _('Monitoring features') }}</h3>
-        <div class="monitor-controls">
-            {% for key, label in features.items() %}
-                <label><input type="checkbox" name="{{ key }}" {% if initial.features[key] %}checked{% endif %}> {{ label }}</label>
-            {% endfor %}
-            <span id="individual-count" hidden><strong></strong> {{ _('students have their own settings') }}</span>
-        </div>
-    </section>
-    <section class="form-area" hidden id="individual-settings">
-        <h3>{{ _('Individual settings') }}</h3>
-        <div class="monitor-controls">
-            {% for key, label in features.items() %}
-                <label>{{ label }}
-                    <select name="{{ key }}">
-                        <option value="">{{ _('No change') }}</option>
-                        <option value="null">{{ _('Follow the contest') }}</option>
-                        <option value="true">{{ _('On') }}</option>
-                        <option value="false">{{ _('Off') }}</option>
-                    </select>
-                </label>
-            {% endfor %}
-            <label>{{ _('Reason') }} <input id="reason" maxlength="255"></label>
-            <button class="button" id="save-settings">{{ _('Save') }}</button>
-            <button class="button" id="disable-monitor">{{ _('Turn off monitoring for the selected students') }}</button>
-            <button class="button" id="clear-settings">{{ _('Remove all individual settings') }}</button>
-        </div>
-    </section>
     <div class="monitor-controls">
-        <label>{{ _('Name, username or IP') }} <input type="search" id="monitor-search"></label>
-        <label>{{ _('Status') }}
-            <select id="monitor-filter">
-                <option value="">{{ _('All') }}</option>
-                {% for key, label in statuses.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
-            </select>
-        </label>
+        <input type="text" id="monitor-search" placeholder="{{ _('Name, username or IP') }}" aria-label="{{ _('Name, username or IP') }}">
+        <select id="monitor-filter" class="monitor-select" aria-label="{{ _('Status') }}">
+            <option value="">{{ _('All') }}</option>
+            {% for key, label in statuses.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select>
         <span aria-live="polite" id="monitor-summary"></span>
+        <span class="monitor-actions">
+            <button type="button" class="button" id="open-individual" disabled>{{ _('Individual settings') }}</button>
+            <button type="button" class="button" id="open-settings">{{ _('Monitoring settings') }}</button>
+            <a class="button" href="{{ url('contest_proctor_code', contest.key) }}">{{ _('Room code') }}</a>
+        </span>
     </div>
     <div class="h-scrollable-table table-responsive">
         <table class="table striped" id="monitor-table" data-url="{{ url('contest_proctor_monitor_data', contest.key) }}">
             <thead><tr>
                 <th><input type="checkbox" id="select-visible" aria-label="{{ _('Select visible students') }}"></th>
                 {% for key, label in [
-                    ('name', _('Student')), ('status', _('Status')), ('ip', _('IP')), ('page', _('Page')),
-                    ('leave_count', _('Leaves')), ('leave_seconds', _('Away time')), ('glance_count', _('Glances')),
-                    ('paste_count', _('Blocked pastes')), ('fullscreen_exits', _('Full screen exits')),
-                    ('mismatch_count', _('Signal mismatches')), ('overrides', _('Settings'))
+                    ('name', _('Student')), ('status', _('Status')), ('leave_count', _('Leaves')),
+                    ('leave_seconds', _('Away time')), ('paste_count', _('Blocked pastes')),
+                    ('fullscreen_exits', _('Full screen exits')), ('mismatch_count', _('Signal mismatches')),
+                    ('ip', _('IP'))
                 ] %}
                     <th aria-sort="none"><a href="#" role="button" data-key="{{ key }}">{{ label }}</a></th>
                 {% endfor %}
@@ -74,4 +48,47 @@
             <tbody></tbody>
         </table>
     </div>
+    <dialog id="monitor-settings" aria-labelledby="monitor-settings-title" data-url="{{ url('contest_proctor_monitor_settings', contest.key) }}">
+        <form method="dialog" class="form-area">
+            {% csrf_token %}
+            <h3 id="monitor-settings-title">{{ _('Monitoring settings') }}</h3>
+            {% for key, label in features.items() %}
+                <label class="monitor-row">{{ label }}
+                    <input type="checkbox" name="{{ key }}" {% if initial.features[key] %}checked{% endif %}>
+                </label>
+            {% endfor %}
+            <p id="individual-count" hidden><strong></strong> {{ _('students have their own settings') }}</p>
+            <div class="monitor-buttons">
+                <span class="monitor-message" role="status"></span>
+                <button class="button">{{ _('Close') }}</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog id="individual-settings" aria-labelledby="individual-settings-title">
+        <form method="dialog" class="form-area">
+            <h3 id="individual-settings-title">{{ _('Individual settings') }}</h3>
+            <p id="individual-students"></p>
+            {% for key, label in features.items() %}
+                <div class="monitor-row">
+                    <label for="individual-{{ key }}">{{ label }}</label>
+                    <select id="individual-{{ key }}" name="{{ key }}" class="monitor-select">
+                        <option value="">{{ _('No change') }}</option>
+                        <option value="null">{{ _('Follow the contest') }}</option>
+                        <option value="true">{{ _('On') }}</option>
+                        <option value="false">{{ _('Off') }}</option>
+                    </select>
+                </div>
+            {% endfor %}
+            <div class="monitor-row">
+                <label for="reason">{{ _('Reason') }}</label>
+                <input type="text" id="reason" maxlength="255">
+            </div>
+            <div class="monitor-buttons">
+                <span class="monitor-message" role="status"></span>
+                <button type="button" class="button" id="clear-settings">{{ _('Remove all individual settings') }}</button>
+                <button type="button" class="button" id="save-settings">{{ _('Save') }}</button>
+                <button class="button">{{ _('Close') }}</button>
+            </div>
+        </form>
+    </dialog>
 {% endblock %}

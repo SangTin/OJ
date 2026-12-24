@@ -803,6 +803,9 @@ class ContestStats(TitleMixin, ContestMixin, DetailView):
     def get_title(self):
         return _('%s Statistics') % self.object.name
 
+    def get_content_title(self):
+        return self.object.name
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
@@ -1478,6 +1481,9 @@ class ContestMossView(ContestMossMixin, TitleMixin, DetailView):
 
     def get_title(self):
         return _('%s MOSS Results') % self.object.name
+
+    def get_content_title(self):
+        return self.object.name
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
