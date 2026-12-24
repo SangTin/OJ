@@ -157,7 +157,7 @@ class ContestAdmin(AdminFastPaginationMixin, NoBatchDeleteMixin, SortableAdminBa
                                       'proctor_lock_clipboard', 'proctor_block_shortcuts',
                                       'proctor_fullscreen', 'proctor_idle_check', 'proctor_extension_check')}),
         (_('Scheduling'), {'fields': ('start_time', 'end_time', 'registration_start', 'registration_end',
-                                      'time_limit')}),
+                                      'time_limit', 'full_time_limit')}),
         (_('Details'), {'fields': ('description', 'terms', 'og_image', 'logo_override_image', 'tags', 'summary')}),
         (_('Format'), {'fields': ('format_name', 'frozen_last_minutes', 'format_config', 'problem_label_script')}),
         (_('Rating'), {'fields': ('is_rated', 'rate_all', 'rate_disqualified', 'rating_floor', 'rating_ceiling',

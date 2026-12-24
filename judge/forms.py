@@ -1,6 +1,7 @@
 import json
 import os
 import zipfile
+from datetime import timedelta
 from operator import attrgetter, itemgetter
 
 import pyotp
@@ -894,6 +895,12 @@ class ContestForm(ModelForm):
         validate_contest_duration(self.user, start_time, end_time)
         return cleaned_data
 
+    def clean_time_limit(self):
+        time_limit = self.cleaned_data['time_limit']
+        if time_limit is not None and time_limit < timedelta(minutes=1):
+            raise ValidationError(_('The time limit must be at least one minute.'))
+        return time_limit
+
     def clean_key(self):
         key = self.cleaned_data['key']
         if self.org_pk is None:
@@ -906,7 +913,7 @@ class ContestForm(ModelForm):
         model = Contest
         fields = [
             'key', 'name',
-            'start_time', 'end_time', 'is_visible',
+            'start_time', 'end_time', 'time_limit', 'full_time_limit', 'is_visible',
             'use_clarifications',
             'proctor_enabled',
             'proctor_require_code',
@@ -935,6 +942,10 @@ class ContestForm(ModelForm):
             'start_time': DateTimeInput(format='%Y-%m-%d %H:%M:%S', attrs={'class': 'datetimefield'}),
             'end_time': DateTimeInput(format='%Y-%m-%d %H:%M:%S', attrs={'class': 'datetimefield'}),
             'description': MartorWidget(attrs={'data-markdownfy-url': reverse_lazy('contest_preview')}),
+            'full_time_limit': Select2Widget(choices=(
+                (False, _('Until the contest ends, even if less than the time limit remains')),
+                (True, _('Always the full time limit')),
+            )),
             'scoreboard_visibility': Select2Widget(),
             'format_name': Select2Widget(),
             'tags': Select2MultipleWidget(attrs={'style': 'width: 100%'}),
@@ -943,9 +954,16 @@ class ContestForm(ModelForm):
                 attrs={'style': 'width: 100%'},
             ),
         }
+        labels = {
+            'full_time_limit': _('Time for late entrants'),
+        }
         help_texts = {
             'end_time': _('Users are able to pratice contest problems even if the contest has ended, '
                           "so don't set the contest time too high if you don't really need it."),
+            'time_limit': _('Time each user has after joining, as hours:minutes:seconds. For example, 00:45:00 is '
+                            '45 minutes. Leave empty to let everyone work until the contest ends.'),
+            'full_time_limit': _('With the full time limit, set the end time to when the last user finishes. '
+                                 'Users can no longer join once less than the time limit remains.'),
             'frozen_last_minutes': _('If set, the scoreboard will be frozen for the last X minutes. '
                                      'Set it to 0 to unfreeze and reveal the actual ranking.'),
         }

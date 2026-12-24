@@ -95,6 +95,10 @@ class Contest(models.Model):
     registration_end = models.DateTimeField(verbose_name=_('registration end time'),
                                             blank=True, null=True, default=None)
     time_limit = models.DurationField(verbose_name=_('time limit'), blank=True, null=True)
+    full_time_limit = models.BooleanField(verbose_name=_('full time for late entrants'), default=False,
+                                          help_text=_('Users can no longer join once the remaining time is shorter '
+                                                      'than the time limit, so everyone who joins gets the full '
+                                                      'time.'))
     frozen_last_minutes = models.IntegerField(verbose_name=_('frozen last minutes'), default=0,
                                               help_text=_('If set, the scoreboard will be frozen for the last X '
                                                           'minutes. Only available for ICPC and VNOJ format.'))
@@ -290,6 +294,13 @@ class Contest(models.Model):
         if self.registration_end and self.end_time and self.registration_end >= self.end_time:
             raise ValidationError('Registration window must end before the contest ends.')
 
+        if self.full_time_limit:
+            if not self.time_limit:
+                raise ValidationError(_('Set a time limit to give late entrants the full time.'))
+            if self.start_time and self.end_time and self.join_deadline <= self.start_time:
+                raise ValidationError(_('To give late entrants the full time, the contest must be longer than the '
+                                        'time limit. Set a later end time.'))
+
         self.format_class.validate(self.format_config)
 
         try:
@@ -404,6 +415,15 @@ class Contest(models.Model):
     @cached_property
     def can_join(self):
         return self.start_time <= self._now
+
+    @property
+    def join_deadline(self):
+        if self.full_time_limit and self.time_limit:
+            return self.end_time - self.time_limit
+
+    @property
+    def is_join_closed(self):
+        return self.join_deadline is not None and self.join_deadline < self._now
 
     @cached_property
     def frozen_time(self):

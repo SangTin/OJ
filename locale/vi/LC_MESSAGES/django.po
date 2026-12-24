@@ -10799,6 +10799,50 @@ msgstr "Trang đổi kích thước khi đang toàn màn hình, có thể do m�
 msgid "The page stopped updating while it was open"
 msgstr "Trang ngừng cập nhật hình ảnh dù vẫn đang mở"
 
+msgid "full time for late entrants"
+msgstr "người vào trễ vẫn đủ giờ làm bài"
+
+msgid "Users can no longer join once the remaining time is shorter than the time limit, so everyone who joins gets the full time."
+msgstr "Khi thời gian còn lại ngắn hơn giới hạn thời gian, hệ thống ngừng nhận người vào thi, nên ai đã vào cũng có đủ thời gian làm bài."
+
+msgid "Set a time limit to give late entrants the full time."
+msgstr "Cần đặt giới hạn thời gian để người vào trễ vẫn đủ giờ làm bài."
+
+msgid "To give late entrants the full time, the contest must be longer than the time limit. Set a later end time."
+msgstr "Để người vào trễ vẫn đủ giờ làm bài, kỳ thi phải kéo dài hơn giới hạn thời gian. Vui lòng đặt thời gian kết thúc muộn hơn."
+
+msgid "Time each user has after joining, as hours:minutes:seconds. For example, 00:45:00 is 45 minutes. Leave empty to let everyone work until the contest ends."
+msgstr "Thời gian làm bài của mỗi người tính từ lúc vào thi, theo dạng giờ:phút:giây. Ví dụ 00:45:00 là 45 phút. Để trống nếu mọi người làm bài đến khi kỳ thi kết thúc."
+
+msgid "Until the contest ends, even if less than the time limit remains"
+msgstr "Chỉ tính đến khi kỳ thi kết thúc"
+
+msgid "Always the full time limit"
+msgstr "Luôn đủ giới hạn thời gian"
+
+msgid "Time for late entrants"
+msgstr "Thời gian của người vào trễ"
+
+msgid "With the full time limit, set the end time to when the last user finishes. Users can no longer join once less than the time limit remains."
+msgstr "Nếu chọn luôn đủ giới hạn thời gian, hãy đặt thời gian kết thúc là lúc người cuối cùng làm xong. Hệ thống ngừng nhận người vào thi khi thời gian còn lại không đủ một lượt làm bài."
+
+msgid "The time limit must be at least one minute."
+msgstr "Giới hạn thời gian phải từ một phút trở lên."
+
+msgid "Joining has closed"
+msgstr "Đã hết hạn vào thi"
+
+#, python-format
+msgid "You had to join this contest by %s to get the full time."
+msgstr "Hạn vào thi để có đủ thời gian làm bài là %s."
+
+#, python-format
+msgid "Join by %(deadline)s to get the full time."
+msgstr "Hạn vào thi: %(deadline)s. Ai vào trước hạn đều có đủ thời gian làm bài."
+
+msgid "F j, Y, G:i"
+msgstr "j F, Y, G:i"
+
 msgid "Changed monitoring features"
 msgstr "Đã thay đổi tính năng giám sát"
 

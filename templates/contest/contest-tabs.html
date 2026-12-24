@@ -84,7 +84,9 @@
                         <input type="submit" value="{{ _('Spectate contest') }}" class="contest-join">
                     </form>
                 {% else %}
-                    {% if contest.can_join and (has_joined or not contest.require_registration or contest.can_register) %}
+                    {% if contest.is_join_closed and (not has_joined or live_participation.pre_registered) %}
+                        {# Too late to get the full time #}
+                    {% elif contest.can_join and (has_joined or not contest.require_registration or contest.can_register) %}
                         <form action="{{ url('contest_join', contest.key) }}" method="post"
                             class="contest-join-pseudotab unselectable button">
                             {% csrf_token %}

@@ -23,6 +23,7 @@ from django.template.defaultfilters import date as date_filter, floatformat
 from django.template.loader import get_template
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.functional import cached_property
 from django.utils.html import _json_script_escapes, escape, format_html
 from django.utils.safestring import mark_safe
@@ -592,6 +593,11 @@ class ContestJoin(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
             return generic_message(request, _('Exam finished'), _('You have finished this exam.'), 403)
         return self.handle_entry_post(request, self.join_contest)
 
+    def join_closed_message(self, request):
+        deadline = date_format(timezone.localtime(self.object.join_deadline), _('F j, Y, G:i'))
+        return generic_message(request, _('Joining has closed'),
+                               _('You had to join this contest by %s to get the full time.') % deadline, 403)
+
     def join_contest(self, request):
         contest = self.object
         can_only_spectate = self.is_editor or self.is_tester
@@ -641,6 +647,9 @@ class ContestJoin(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
                     contest=contest, user=profile, virtual=(SPECTATE if can_only_spectate else LIVE),
                 )
             except ContestParticipation.DoesNotExist:
+                if contest.is_join_closed and not can_only_spectate:
+                    return self.join_closed_message(request)
+
                 if contest.require_registration and not contest.can_register and not can_only_spectate:
                     return generic_message(request, _('Not registered'),
                                            _('You are not registered for this contest.'))
@@ -651,6 +660,9 @@ class ContestJoin(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
                 )
             else:
                 if participation.pre_registered:
+                    if contest.is_join_closed and participation.live:
+                        return self.join_closed_message(request)
+
                     # Pre-registered. First time joining.
                     participation.real_start = timezone.now()
                     participation.save()
