@@ -122,8 +122,8 @@ def _read_file(problem_code, filename, zf=None):
         if zf and filename in zf.namelist():
             with zf.open(filename) as f:
                 return f.read(MAX_SAMPLE_SIZE).decode('utf-8', errors='replace')
-    except Exception as e:
-        logger.warning('Failed to read sample file %s/%s: %s', problem_code, filename, e)
+    except Exception:
+        logger.warning('Failed to read sample file %s/%s', problem_code, filename, exc_info=True)
     return None
 
 
@@ -220,8 +220,8 @@ class ProblemRunCodeView(LoginRequiredMixin, View):
                 custom_input = request.POST.get('input', '')
                 result = run_custom(source_code, language, custom_input)
                 return JsonResponse({'results': [result]})
-        except Exception as e:
-            logger.error('Run code failed for problem %s: %s', problem, e)
+        except Exception:
+            logger.exception('Run code failed for problem %s', problem)
             return JsonResponse({'error': 'Execution failed. Please try again.'}, status=500)
 
     def _run_samples(self, source_code, language, problem):

@@ -91,7 +91,8 @@ class ProblemData(models.Model):
     grader_args = models.TextField(verbose_name=_('grader arguments'), blank=True,
                                    help_text=_('grader arguments as a JSON object'))
     sample_input = models.TextField(verbose_name=_('sample input'), blank=True,
-                                    help_text=_('Sample input for "Run Code". Used when no test case is marked as sample.'))
+                                    help_text=_('Sample input for "Run Code". Used when no test case is '
+                                                'marked as sample.'))
     sample_output = models.TextField(verbose_name=_('sample output'), blank=True,
                                      help_text=_('Expected sample output. Shown to users alongside their output.'))
     zipfile_size = models.BigIntegerField(verbose_name=_('test data storage size'), default=0,

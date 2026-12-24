@@ -1,11 +1,11 @@
 import logging
 
 from django.conf import settings
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.utils.functional import cached_property
-from django.views.generic.base import View, TemplateView
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.translation import gettext_lazy as _
+from django.views.generic.base import TemplateView, View
 
 from judge.forms import ProblemCustomTestForm
 from judge.models import Language
@@ -17,13 +17,13 @@ logger = logging.getLogger(__name__)
 
 
 class CustomTestView(LoginRequiredMixin, TitleMixin, TemplateView):
-    template_name = "customtest.html"
+    template_name = 'customtest.html'
 
     def get_content_title(self):
-        return _("Custom Test")
+        return _('Custom Test')
 
     def get_title(self):
-        return _("Custom Test")
+        return _('Custom Test')
 
     @cached_property
     def default_language(self):
@@ -35,18 +35,18 @@ class CustomTestView(LoginRequiredMixin, TitleMixin, TemplateView):
         context = super().get_context_data(**kwargs)
 
         if last_run:
-            context["default_lang"] = last_run.language
-            context["form"] = ProblemCustomTestForm(initial={
-                "language": last_run.language,
-                "source": last_run.code,
-                "input": last_run.input_data
+            context['default_lang'] = last_run.language
+            context['form'] = ProblemCustomTestForm(initial={
+                'language': last_run.language,
+                'source': last_run.code,
+                'input': last_run.input_data,
             })
         else:
-            context["default_lang"] = self.default_language
-            context["form"] = ProblemCustomTestForm(initial={"language": self.default_language})
+            context['default_lang'] = self.default_language
+            context['form'] = ProblemCustomTestForm(initial={'language': self.default_language})
 
-        context["langs"] = Language.objects.all()
-        context["ACE_URL"] = settings.ACE_URL
+        context['langs'] = Language.objects.all()
+        context['ACE_URL'] = settings.ACE_URL
 
         return context
 
@@ -54,14 +54,14 @@ class CustomTestView(LoginRequiredMixin, TitleMixin, TemplateView):
 class CustomTestRunView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
         if not check_rate_limit(request.user.id):
-            return JsonResponse({"error": "Too many requests. Please try again later."}, status=429)
+            return JsonResponse({'error': 'Too many requests. Please try again later.'}, status=429)
 
         form = ProblemCustomTestForm(request.POST)
         if not form.is_valid():
-            return JsonResponse({"errors": form.errors}, status=400)
+            return JsonResponse({'errors': form.errors}, status=400)
 
         data = form.cleaned_data
-        language = data.get("language")
+        language = data.get('language')
 
         # Keep only one history per user — delete old duplicates then update or create
         histories = CustomTestHistory.objects.filter(user=request.user).order_by('-id')
@@ -71,14 +71,14 @@ class CustomTestRunView(LoginRequiredMixin, View):
             user=request.user,
             defaults={
                 'language': language,
-                'code': data.get("source", ""),
-                'input_data': data.get("input", ""),
-            }
+                'code': data.get('source', ''),
+                'input_data': data.get('input', ''),
+            },
         )
 
         try:
-            result = run_custom(data.get("source", ""), language, data.get("input", ""))
+            result = run_custom(data.get('source', ''), language, data.get('input', ''))
             return JsonResponse(result)
-        except Exception as e:
-            logger.error("Error running custom test: %s", e)
-            return JsonResponse({"error": "Execution failed. Please try again."}, status=500)
+        except Exception:
+            logger.exception('Error running custom test')
+            return JsonResponse({'error': 'Execution failed. Please try again.'}, status=500)

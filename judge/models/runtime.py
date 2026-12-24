@@ -4,7 +4,7 @@ from operator import attrgetter
 from django.conf import settings
 from django.core.cache import cache
 from django.db import models
-from django.db.models import CASCADE, SET_NULL
+from django.db.models import CASCADE
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
@@ -201,6 +201,7 @@ class Judge(models.Model):
         ordering = ['name']
         verbose_name = _('judge')
         verbose_name_plural = _('judges')
+
 
 class CustomTestHistory(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
