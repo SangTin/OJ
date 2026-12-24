@@ -117,6 +117,7 @@ VNOJ_PROBLEM_TIMELIMIT_LIMIT = 5
 # Maximum contest duration (day) that a user can set for a contest
 # without the `long_contest_duration` permission
 VNOJ_CONTEST_DURATION_LIMIT = 14
+PROCTOR_RETENTION_DAYS = 30
 # Maximum number of test cases that a user can create for a problem
 # without the `create_mass_testcases` permission
 VNOJ_TESTCASE_HARD_LIMIT = 100
@@ -607,6 +608,7 @@ TEMPLATES = [
                 'judge.template_context.site_name',
                 'judge.template_context.site_theme',
                 'judge.template_context.misc_config',
+                'judge.template_context.proctoring',
                 'judge.template_context.math_setting',
                 'social_django.context_processors.backends',
                 'social_django.context_processors.login_redirect',

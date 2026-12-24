@@ -60,7 +60,9 @@
                     {{- _('Contest is over.') -}}
                 {% else %}
                     {%- if has_joined -%}
-                        {% if live_participation.ended %}
+                        {% if exam_finished_at %}
+                            {{- _('Finished at %(time)s', time=exam_finished_at|date('H:i')) -}}
+                        {% elif live_participation.ended %}
                             {{- _('Your time is up! Contest ends in %(countdown)s.', countdown=as_countdown(contest.time_before_end)) -}}
                         {% else %}
                             {{- _('You have %(countdown)s remaining.', countdown=as_countdown(live_participation.time_remaining)) -}}

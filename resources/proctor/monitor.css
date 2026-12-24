@@ -1,0 +1,61 @@
+.monitor-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .8em;
+    margin: 1em 0;
+}
+
+#individual-settings[hidden], #monitor-table tr[hidden], #event-log tr[hidden] {
+    display: none;
+}
+
+#monitor-settings, #individual-settings {
+    display: block;
+    margin-bottom: 1em;
+}
+
+#monitor-table th {
+    white-space: normal;
+}
+
+#monitor-table td:nth-child(4) {
+    white-space: nowrap;
+}
+
+#monitor-table [aria-sort="ascending"] a::after {
+    content: " ↑";
+}
+
+#monitor-table [aria-sort="descending"] a::after {
+    content: " ↓";
+}
+
+#typing-editor {
+    height: 26em;
+}
+
+#typing-slider {
+    width: 100%;
+    margin: 0;
+}
+
+#typing-marks {
+    position: relative;
+    margin: 0 .8em;
+}
+
+#typing-marks button {
+    position: absolute;
+    transform: translateX(-50%);
+    padding: .1em .3em;
+    min-width: 1.5em;
+}
+
+.proctor-detail {
+    overflow-wrap: anywhere;
+}
+
+.proctor-detail h3 {
+    margin-top: 1.4em;
+}

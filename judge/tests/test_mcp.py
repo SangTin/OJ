@@ -38,6 +38,7 @@ class MCPToolsTests(TestCase):
     def test_tool_set_and_no_user_fields(self):
         self.assertEqual(set(TOOLS), {'create_problem', 'edit_problem', 'delete_problem',
                                       'create_contest', 'edit_contest', 'delete_contest',
+                                      'get_proctoring_summary', 'get_proctoring_events', 'get_proctoring_typing',
                                       'get_problem', 'list_problems', 'get_contest', 'list_contests'})
         for tool in TOOLS.values():
             fields = tool['inputSchema']['properties'].get('fields', {}).get('properties', {})
@@ -481,7 +482,7 @@ class MCPProtocolTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['result']['protocolVersion'], '2025-06-18')
         tools = self.rpc({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'}).json()['result']['tools']
-        self.assertEqual(len(tools), 10)
+        self.assertEqual(len(tools), 13)
         self.assertEqual(self.rpc({'jsonrpc': '2.0', 'id': 3, 'method': 'ping'}).json()['result'], {})
 
     def test_instructions_require_reading_before_editing(self):

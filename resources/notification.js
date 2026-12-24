@@ -11,11 +11,26 @@ $(function () {
     var $empty = $nav.find('.notification-empty');
     var $banner = $('.unread-notification-banner');
 
+    var inRoom = !!document.getElementById('exam-room');
+    if (inRoom) $nav.find('.notification-panel-footer').hide();
+    if (window.proctorPresence) cfg.syncUnread = function (count, quiet) {
+        if (quiet !== !!cfg.quiet) {
+            cfg.clearCache();
+            var suffix = '_exam_' + window.proctorPresence.config.session;
+            CACHE_KEY = cfg.cacheKey = quiet ? cfg.cacheKey + suffix : cfg.cacheKey.slice(0, -suffix.length);
+            $items.empty();
+            cfg.quiet = quiet;
+            cfg.clearCache();
+        }
+        if (Number($badge.text()) !== count) cfg.clearCache();
+        setBadge(count);
+    };
+
     function setBadge(count) {
         count = parseInt(count, 10) || 0;
         $badge.text(count);
         $badge.toggleClass('hidden', count === 0);
-        $banner.toggleClass('hidden', count === 0);
+        $banner.toggleClass('hidden', cfg.quiet || count === 0);
     }
 
     function readCache() {
@@ -40,7 +55,7 @@ $(function () {
 
     // Quick action buttons sent by the server, see judge/notification_actions.py.
     function renderActions(n, $container, onDone) {
-        if (!n.actions || !n.actions.length) return;
+        if (inRoom || !n.actions || !n.actions.length) return;
         var $actions = $('<div>').addClass('notification-item-actions').appendTo($container);
         n.actions.forEach(function (action) {
             $('<button>').attr('type', 'button').addClass('notification-action ' + action.style)
@@ -59,7 +74,7 @@ $(function () {
     }
 
     function renderItem(n) {
-        var $item = $('<a>').addClass('notification-item unread').attr('href', n.url || '#')
+        var $item = $('<a>').addClass('notification-item unread').attr('href', inRoom ? '#' : n.url || '#')
             .attr('data-id', n.id);
         $('<div>').addClass('notification-item-title').text(n.title).appendTo($item);
         if (n.body) {
@@ -76,9 +91,10 @@ $(function () {
             setTimeout(function () { $item.remove(); }, 2000);
         });
         $item.on('click', function (e) {
-            if (!n.url) e.preventDefault();
+            if (inRoom || !n.url) e.preventDefault();
             $.post(cfg.markReadUrl, {id: n.id, read: '1'}, function (data) {
-                $item.remove();
+                if (inRoom) $item.removeClass('unread');
+                else $item.remove();
                 setBadge(data.unread_count);
                 cfg.clearCache();
             });
@@ -105,7 +121,9 @@ $(function () {
             renderPanel(cached);
             return;
         }
+        var key = CACHE_KEY;
         $.get(cfg.ajaxUrl, {status: 'unread'}, function (data) {
+            if (key !== CACHE_KEY) return;
             writeCache(data);
             renderPanel(data);
         });

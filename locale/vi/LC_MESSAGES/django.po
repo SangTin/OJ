@@ -10440,3 +10440,724 @@ msgid ""
 "Your default language, %(language)s, is unavailable and has been deselected."
 msgstr ""
 "Ngôn ngữ mặc định của bạn, %(language)s, không dùng được và đã bị bỏ chọn."
+
+msgid "Proctoring"
+msgstr "Giám sát"
+
+msgid "proctored contest"
+msgstr "kỳ thi có giám sát"
+
+msgid ""
+"Students cannot leave after entering the monitored exam room. Set a time "
+"limit for long homework contests."
+msgstr ""
+"Học sinh không tự rời được sau khi vào phòng thi có giám sát. Với bài về nhà"
+" kéo dài nhiều ngày, hãy đặt giới hạn thời gian làm bài."
+
+msgid "require room code"
+msgstr "yêu cầu mã phòng"
+
+msgid ""
+"Require a room code to enter the exam room. Only applies to proctored "
+"contests."
+msgstr ""
+"Phải nhập mã phòng mới vào được phòng thi. Chỉ áp dụng cho kỳ thi có giám "
+"sát."
+
+msgid "quiet notifications"
+msgstr "tắt thông báo ngoài kỳ thi"
+
+msgid ""
+"Show only notifications for this contest. Only applies to proctored "
+"contests."
+msgstr "Chỉ hiện thông báo của kỳ thi này. Chỉ áp dụng cho kỳ thi có giám sát."
+
+msgid "lock clipboard"
+msgstr "khóa sao chép và dán"
+
+msgid ""
+"Only allow copying and pasting inside the exam room. Only applies to "
+"proctored contests."
+msgstr ""
+"Chỉ cho sao chép và dán bên trong phòng thi. Chỉ áp dụng cho kỳ thi có giám "
+"sát."
+
+msgid "block keyboard shortcuts"
+msgstr "chặn phím tắt"
+
+msgid ""
+"Block restricted keyboard shortcuts. Only applies to proctored contests."
+msgstr "Chặn các phím tắt bị cấm. Chỉ áp dụng cho kỳ thi có giám sát."
+
+msgid "require full screen"
+msgstr "bắt buộc toàn màn hình"
+
+msgid ""
+"Require students to stay in full screen. Only applies to proctored contests."
+msgstr ""
+"Học sinh phải làm bài ở chế độ toàn màn hình. Chỉ áp dụng cho kỳ thi có giám"
+" sát."
+
+msgid "check for inactivity"
+msgstr "kiểm tra không thao tác"
+
+msgid "Detect when students are inactive. Only applies to proctored contests."
+msgstr ""
+"Phát hiện khi học sinh không thao tác. Chỉ áp dụng cho kỳ thi có giám sát."
+
+msgid "check browser extensions"
+msgstr "kiểm tra tiện ích trình duyệt"
+
+msgid ""
+"Check for browser extensions that interfere with the exam. Only applies to "
+"proctored contests."
+msgstr ""
+"Kiểm tra tiện ích trình duyệt can thiệp vào phòng thi. Chỉ áp dụng cho kỳ "
+"thi có giám sát."
+
+msgid "start"
+msgstr "bắt đầu"
+
+msgid "takeover"
+msgstr "chuyển sang trình duyệt khác"
+
+msgid "switch"
+msgstr "chuyển tab trong OJ"
+
+msgid "leave"
+msgstr "rời trang"
+
+msgid "glance"
+msgstr "liếc ra ngoài"
+
+msgid "offline"
+msgstr "mất kết nối"
+
+msgid "paste blocked"
+msgstr "chặn dán"
+
+msgid "bulk insert"
+msgstr "chèn nhiều ký tự"
+
+msgid "fullscreen exit"
+msgstr "thoát toàn màn hình"
+
+msgid "restore"
+msgstr "khôi phục bài"
+
+msgid "signal mismatch"
+msgstr "tín hiệu bất thường"
+
+msgid "idle"
+msgstr "không thao tác"
+
+msgid "settings"
+msgstr "đổi cài đặt giám sát"
+
+msgid "code failed"
+msgstr "nhập sai mã phòng"
+
+msgid "finish"
+msgstr "kết thúc bài"
+
+msgid "reopen"
+msgstr "mở lại bài"
+
+msgid "proctoring session"
+msgstr "phiên giám sát"
+
+msgid "proctoring sessions"
+msgstr "các phiên giám sát"
+
+msgid "proctoring event"
+msgstr "sự kiện giám sát"
+
+msgid "proctoring events"
+msgstr "các sự kiện giám sát"
+
+msgid "proctored draft"
+msgstr "bản nháp trong phòng thi"
+
+msgid "proctored drafts"
+msgstr "các bản nháp trong phòng thi"
+
+msgid "draft operation batch"
+msgstr "nhóm thao tác gõ"
+
+msgid "draft operation batches"
+msgstr "các nhóm thao tác gõ"
+
+msgid "proctoring override"
+msgstr "cài đặt giám sát riêng"
+
+msgid "proctoring overrides"
+msgstr "các cài đặt giám sát riêng"
+
+msgid "token"
+msgstr "mã phiên"
+
+msgid "last seen"
+msgstr "lần cuối có tín hiệu"
+
+msgid "IP address"
+msgstr "địa chỉ IP"
+
+msgid "user agent"
+msgstr "thông tin trình duyệt"
+
+msgid "state changed at"
+msgstr "lúc đổi trạng thái"
+
+msgid "page"
+msgstr "trang"
+
+msgid "leave count"
+msgstr "số lần rời trang"
+
+msgid "leave seconds"
+msgstr "số giây rời trang"
+
+msgid "glance count"
+msgstr "số lần liếc ra ngoài"
+
+msgid "paste count"
+msgstr "số lần bị chặn dán"
+
+msgid "fullscreen exits"
+msgstr "số lần thoát toàn màn hình"
+
+msgid "mismatch count"
+msgstr "số tín hiệu bất thường"
+
+msgid "applied features"
+msgstr "tính năng đang áp dụng"
+
+msgid "finished at"
+msgstr "kết thúc lúc"
+
+msgid "workspace last seen"
+msgstr "lần cuối phòng thi gửi dữ liệu"
+
+msgid "session"
+msgstr "phiên"
+
+msgid "event kind"
+msgstr "loại sự kiện"
+
+msgid "event time"
+msgstr "thời điểm"
+
+msgid "received at"
+msgstr "nhận lúc"
+
+msgid "from page"
+msgstr "từ trang"
+
+msgid "to page"
+msgstr "đến trang"
+
+msgid "event data"
+msgstr "dữ liệu sự kiện"
+
+msgid "client ID"
+msgstr "mã phía trình duyệt"
+
+msgid "draft text"
+msgstr "nội dung bản nháp"
+
+msgid "version"
+msgstr "phiên bản"
+
+msgid "last updated"
+msgstr "cập nhật lần cuối"
+
+msgid "draft"
+msgstr "bản nháp"
+
+msgid "operations (JSON)"
+msgstr "các thao tác (JSON)"
+
+msgid "feature"
+msgstr "tính năng"
+
+msgid "enabled"
+msgstr "bật"
+
+msgid "set by"
+msgstr "người đặt"
+
+msgid "set at"
+msgstr "đặt lúc"
+
+msgid "active"
+msgstr "đang làm bài"
+
+msgid "away"
+msgstr "đang rời trang"
+
+msgid "ended"
+msgstr "đã hết giờ"
+
+msgid "not started"
+msgstr "chưa vào phòng"
+
+msgid "finished"
+msgstr "đã kết thúc"
+
+msgid "Incorrect room code."
+msgstr "Mã phòng không đúng."
+
+msgid "Too many attempts. Wait for the next minute."
+msgstr "Nhập sai quá nhiều lần. Hãy đợi sang phút sau."
+
+msgid "Your exam has ended."
+msgstr "Bài thi của bạn đã kết thúc."
+
+msgid "Submission rejected"
+msgstr "Bài nộp bị từ chối"
+
+msgid "Submit your synced draft from the exam room."
+msgstr "Hãy nộp bài từ phòng thi."
+
+#, python-format
+msgid "%s moved the exam to another browser."
+msgstr "%s đã chuyển bài thi sang trình duyệt khác."
+
+msgid "Glance"
+msgstr "Liếc ra ngoài"
+
+msgid "Connection lost"
+msgstr "Mất kết nối"
+
+msgid "OJ visit"
+msgstr "Xem trang khác trong OJ"
+
+msgid "Idle"
+msgstr "Không thao tác"
+
+msgid "Contest page"
+msgstr "Trang kỳ thi"
+
+msgid "Left the page"
+msgstr "Rời trang"
+
+msgid "Exam room"
+msgstr "Phòng thi"
+
+msgid "Tab hidden"
+msgstr "Ẩn tab"
+
+msgid "Lost focus"
+msgstr "Chuyển sang cửa sổ khác"
+
+msgid "Exam session"
+msgstr "Phiên thi"
+
+msgid "This browser has no active exam session."
+msgstr "Trình duyệt này không có phiên thi nào đang mở."
+
+msgid "The exam is no longer active."
+msgstr "Bài thi không còn mở."
+
+msgid "Room code"
+msgstr "Mã phòng"
+
+#, python-format
+msgid "%s Proctoring"
+msgstr "Giám sát %s"
+
+#, python-format
+msgid "Length: %s"
+msgstr "Số ký tự: %s"
+
+msgid "Changed monitoring features"
+msgstr "Đã đổi tính năng giám sát"
+
+msgid "Your exam has been reopened."
+msgstr "Bài thi của bạn đã được mở lại."
+
+msgid "Invalid monitoring settings."
+msgstr "Cài đặt giám sát không hợp lệ."
+
+msgid "On"
+msgstr "Bật"
+
+msgid "Off"
+msgstr "Tắt"
+
+msgid "Submission"
+msgstr "Bài nộp"
+
+msgid "Back to the exam room"
+msgstr "Về phòng thi"
+
+msgid "Enter exam room"
+msgstr "Vào phòng thi"
+
+msgid "Finish your exam before leaving."
+msgstr "Hãy kết thúc bài thi trước khi rời đi."
+
+msgid "Exam finished"
+msgstr "Đã kết thúc bài thi"
+
+msgid "You have finished this exam."
+msgstr "Bạn đã kết thúc bài thi này."
+
+#, python-format
+msgid "Finished at %(time)s"
+msgstr "Đã hoàn thành lúc %(time)s"
+
+msgid "The room code requirement is off for the class."
+msgstr "Kỳ thi này đang tắt yêu cầu mã phòng cho cả lớp."
+
+msgid "Time remaining"
+msgstr "Thời gian còn lại"
+
+msgid "Change the key"
+msgstr "Đổi khóa"
+
+msgid "Out"
+msgstr "Lúc ra"
+
+msgid "Back"
+msgstr "Lúc về"
+
+msgid "Duration"
+msgstr "Thời lượng"
+
+msgid "Kind"
+msgstr "Loại"
+
+msgid "Characters added in the next minute"
+msgstr "Ký tự thêm trong một phút sau đó"
+
+msgid "Largest insert in the next minute"
+msgstr "Lần chèn lớn nhất trong một phút sau đó"
+
+msgid "Class monitor"
+msgstr "Giám sát cả lớp"
+
+msgid "Reopen exam"
+msgstr "Mở lại bài"
+
+#, python-brace-format
+msgid "since {time}"
+msgstr "từ {time}"
+
+msgid "IP"
+msgstr "IP"
+
+msgid "Browser"
+msgstr "Trình duyệt"
+
+msgid "Takeovers"
+msgstr "Số lần đổi trình duyệt"
+
+#, python-brace-format
+msgid "Detailed records are deleted after {date}."
+msgstr "Dữ liệu chi tiết sẽ bị xóa sau ngày {date}."
+
+msgid ""
+"These figures are for reference only. Ask the student before drawing "
+"conclusions."
+msgstr "Các số liệu này chỉ để tham khảo. Hãy hỏi học sinh trước khi kết luận."
+
+msgid "Individual settings"
+msgstr "Cài đặt riêng"
+
+msgid "Feature"
+msgstr "Tính năng"
+
+msgid "Setting"
+msgstr "Cài đặt"
+
+msgid "Set by"
+msgstr "Người đặt"
+
+msgid "In/out log"
+msgstr "Nhật ký ra vào"
+
+msgid "Leaves"
+msgstr "Số lần rời trang"
+
+msgid "Total away time"
+msgstr "Tổng thời gian rời trang"
+
+msgid "OJ visits"
+msgstr "Số lần xem trang khác trong OJ"
+
+msgid "Glances"
+msgstr "Số lần liếc ra ngoài"
+
+msgid "Lost connections"
+msgstr "Số lần mất kết nối"
+
+msgid "Idle periods"
+msgstr "Các lần không thao tác"
+
+msgid "Periods with features off"
+msgstr "Các khoảng tắt tính năng"
+
+msgid "Other events"
+msgstr "Sự kiện khác"
+
+msgid "Typing and submissions"
+msgstr "Gõ code và nộp bài"
+
+msgid "Active typing"
+msgstr "Thời gian gõ"
+
+msgid "Characters typed"
+msgstr "Ký tự đã gõ"
+
+msgid "Characters deleted"
+msgstr "Ký tự đã xóa"
+
+msgid "Largest insert"
+msgstr "Lần chèn lớn nhất"
+
+msgid "Known origin"
+msgstr "Rõ nguồn gốc"
+
+msgid "Unknown origin"
+msgstr "Không rõ nguồn gốc"
+
+msgid "Typing playback"
+msgstr "Xem lại quá trình gõ"
+
+msgid "Play"
+msgstr "Phát"
+
+msgid "Pause"
+msgstr "Tạm dừng"
+
+msgid "Could not load playback."
+msgstr "Không tải được dữ liệu xem lại."
+
+msgid "Incomplete recording. The last frame shows the saved draft."
+msgstr "Bản ghi không đầy đủ. Khung cuối là bản nháp đã lưu."
+
+msgid "Speed"
+msgstr "Tốc độ"
+
+msgid "Skip pauses longer than 5 seconds"
+msgstr "Bỏ qua khoảng dừng dài hơn 5 giây"
+
+msgid "Playback position"
+msgstr "Vị trí phát"
+
+msgid "Leave"
+msgstr "Rời trang"
+
+msgid "Blocked paste"
+msgstr "Chặn dán"
+
+msgid "No typing recorded."
+msgstr "Chưa ghi nhận thao tác gõ nào."
+
+msgid "Individual"
+msgstr "Riêng"
+
+#, python-brace-format
+msgid "off for {value}"
+msgstr "đã tắt {value}"
+
+#, python-brace-format
+msgid "since {value}"
+msgstr "từ {value}"
+
+msgid "Connection lost, retrying"
+msgstr "Mất kết nối, đang thử lại"
+
+msgid "Could not save settings."
+msgstr "Không lưu được cài đặt."
+
+#, python-brace-format
+msgid "Students shown: {value}"
+msgstr "Số học sinh đang hiện: {value}"
+
+#, python-brace-format
+msgid "Selected: {value}"
+msgstr "Đã chọn: {value}"
+
+msgid "Saved"
+msgstr "Đã lưu"
+
+msgid "Monitoring features"
+msgstr "Tính năng giám sát"
+
+msgid "students have their own settings"
+msgstr "học sinh có cài đặt riêng"
+
+msgid "No change"
+msgstr "Giữ nguyên"
+
+msgid "Follow the contest"
+msgstr "Theo kỳ thi"
+
+msgid "Turn off monitoring for the selected students"
+msgstr "Tắt giám sát cho học sinh đã chọn"
+
+msgid "Remove all individual settings"
+msgstr "Xóa mọi cài đặt riêng"
+
+msgid "Name, username or IP"
+msgstr "Tên, tên đăng nhập hoặc IP"
+
+msgid "Select visible students"
+msgstr "Chọn các học sinh đang hiện"
+
+msgid "Student"
+msgstr "Học sinh"
+
+msgid "Page"
+msgstr "Trang"
+
+msgid "Away time"
+msgstr "Thời gian rời trang"
+
+msgid "Blocked pastes"
+msgstr "Chặn dán"
+
+msgid "Full screen exits"
+msgstr "Thoát toàn màn hình"
+
+msgid "Signal mismatches"
+msgstr "Tín hiệu bất thường"
+
+msgid "Your exam ends at"
+msgstr "Bài thi của bạn kết thúc lúc"
+
+msgid "Leaving the page and typing are recorded."
+msgstr "Việc rời trang và quá trình gõ code được ghi lại."
+
+msgid "The exam runs in one browser at a time."
+msgstr "Mỗi lúc chỉ làm bài trên một trình duyệt."
+
+msgid "You can only copy and paste within the exam room."
+msgstr "Chỉ sao chép và dán được bên trong phòng thi."
+
+msgid "Keyboard shortcuts are restricted."
+msgstr "Một số phím tắt bị chặn."
+
+msgid "You must stay in full screen."
+msgstr "Phải làm bài ở chế độ toàn màn hình."
+
+msgid "Periods of inactivity are recorded."
+msgstr "Các khoảng không thao tác được ghi lại."
+
+msgid "The exam checks for browser extensions."
+msgstr "Phòng thi có kiểm tra tiện ích trình duyệt."
+
+msgid "Your exam session is open in this browser."
+msgstr "Phiên thi của bạn đang mở trên trình duyệt này."
+
+msgid "Moving the exam to this browser will be recorded."
+msgstr "Việc chuyển bài thi sang trình duyệt này sẽ được ghi lại."
+
+msgid "Continue in this browser"
+msgstr "Tiếp tục trên trình duyệt này"
+
+msgid "Unsubmitted code"
+msgstr "Có code chưa nộp"
+
+msgid "Could not confirm the exam status. Try again."
+msgstr "Chưa xác nhận được trạng thái bài thi. Hãy thử lại."
+
+msgid "Return to full screen"
+msgstr "Trở lại toàn màn hình"
+
+msgid "Full screen is required to work in the exam room."
+msgstr "Phải bật toàn màn hình để làm bài trong phòng thi."
+
+msgid "Press F11 to leave full screen, then press the button again."
+msgstr "Nhấn F11 để thoát toàn màn hình, rồi bấm lại nút này."
+
+msgid "Press the button again to enter full screen."
+msgstr "Bấm lại nút này để vào toàn màn hình."
+
+msgid "Turn off extensions that block full screen or call the teacher."
+msgstr "Hãy tắt tiện ích chặn toàn màn hình hoặc gọi giáo viên."
+
+#, python-format
+msgid "Left the page: %(count)s"
+msgstr "Rời trang: %(count)s"
+
+msgid "Are you still working? Move the mouse or press any key."
+msgstr "Bạn còn đang làm bài không? Hãy di chuột hoặc nhấn phím bất kỳ."
+
+msgid "Pasting from outside the exam room is blocked."
+msgstr "Không dán được nội dung từ ngoài phòng thi."
+
+msgid "Saving..."
+msgstr "Đang lưu..."
+
+msgid "Offline, will retry"
+msgstr "Mất mạng, sẽ thử lại"
+
+msgid "Your code is too long"
+msgstr "Code của bạn quá dài"
+
+msgid "Monitoring was switched off. Use the normal submission page."
+msgstr "Giám sát đã được tắt. Hãy dùng trang nộp bài thông thường."
+
+msgid "The exam is open in another browser"
+msgstr "Bài thi đang mở ở trình duyệt khác"
+
+msgid "Please reload the page. Your work has been kept."
+msgstr "Hãy tải lại trang. Bài làm của bạn vẫn được giữ."
+
+msgid "The exam room is already open in another tab"
+msgstr "Phòng thi đang mở ở một tab khác"
+
+msgid "Your draft could not be synced. Nothing was submitted."
+msgstr "Chưa đồng bộ được bản nháp. Bài chưa được nộp."
+
+msgid ""
+"Submission could not be confirmed. Check your submissions before retrying."
+msgstr ""
+"Chưa xác nhận được bài nộp. Hãy xem lại các bài đã nộp trước khi thử lại."
+
+#, python-format
+msgid "You have %(left)s submissions left"
+msgstr "Bạn còn %(left)s lần nộp"
+
+msgid "Attempted"
+msgstr "Đã thử"
+
+msgid "Source code"
+msgstr "Mã nguồn"
+
+msgid "Enable JavaScript to use the exam room."
+msgstr "Hãy bật JavaScript để dùng phòng thi."
+
+msgid "View contest"
+msgstr "Xem kỳ thi"
+
+msgid "Submit on the problem page"
+msgstr "Nộp ở trang bài tập"
+
+msgid "Reload"
+msgstr "Tải lại"
+
+msgid "Finish exam"
+msgstr "Kết thúc bài thi"
+
+msgid "There are no problems in this contest."
+msgstr "Kỳ thi này chưa có bài nào."
+
+msgid "Finishing ends your exam. Drafts will not be submitted."
+msgstr ""
+"Kết thúc xong thì không làm tiếp được. Bản nháp không được nộp thay bạn."
+
+msgid "Draft"
+msgstr "Bản nháp"
+
+msgid "Back to the exam"
+msgstr "Quay lại làm bài"
+
+msgid "Confirm and finish"
+msgstr "Xác nhận kết thúc"
+
+msgid "This problem cannot be solved in the exam room."
+msgstr "Bài này không làm được trong phòng thi."

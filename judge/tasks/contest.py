@@ -167,7 +167,7 @@ def send_contest_announcement(announcement_id):
 
     make_notification(
         recipient_ids, title=announcement.title, body=announcement.description,
-        url=contest.get_absolute_url(), popup=True,
+        url=contest.get_absolute_url(), popup=True, data={'contest': contest.id},
         broadcast_channel='contest_%s' % contest.id_secret,
         priority=Notification.Priority.CONTEST_ANNOUNCEMENT,
     )

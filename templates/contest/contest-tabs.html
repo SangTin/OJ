@@ -3,6 +3,9 @@
 {% block tabs %}
     {{ make_tab('detail', 'fa-info-circle', url('contest_view', contest.key), _('Info')) }}
     {% if can_edit %}
+        {% if contest.proctor_enabled or tab == 'proctor' %}
+            {{ make_tab('proctor', 'fa-eye', url('contest_proctor_monitor', contest.key), _('Proctoring')) }}
+        {% endif %}
         {{ make_tab('stats', 'fa-pie-chart', url('contest_stats', contest.key), _('Statistics')) }}
     {% endif %}
 
@@ -31,7 +34,13 @@
     {% endif %}
 
     {% if request.user.is_authenticated %}
-        {% if contest.can_join or contest.require_registration or is_editor or is_tester %}
+        {% if request.participation and request.participation.contest_id == contest.id and request.participation.is_proctored %}
+            <form action="{{ url('contest_workspace', contest.key) }}" method="get"
+                  class="contest-join-pseudotab unselectable button">
+                <input type="submit" value="{{ _('Back to the exam room') if exam_locked else _('Enter exam room') }}">
+            </form>
+        {% endif %}
+        {% if not exam_locked and not exam_finished_at and (contest.can_join or contest.require_registration or is_editor or is_tester) %}
             {% if contest.ended %}
                 {# Allow users to leave the virtual contest #}
                 {% if is_in_contest %}

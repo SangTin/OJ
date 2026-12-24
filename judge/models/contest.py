@@ -122,6 +122,39 @@ class Contest(models.Model):
     push_announcements = models.BooleanField(verbose_name=_('push announcements'),
                                              help_text=_('Notify users when there are new announcements.'),
                                              default=False)
+    proctor_enabled = models.BooleanField(
+        verbose_name=_('proctored contest'), default=False,
+        help_text=_('Students cannot leave after entering the monitored exam room. '
+                    'Set a time limit for long homework contests.'),
+    )
+    proctor_require_code = models.BooleanField(
+        verbose_name=_('require room code'), default=True,
+        help_text=_('Require a room code to enter the exam room. Only applies to proctored contests.'),
+    )
+    proctor_quiet_notifications = models.BooleanField(
+        verbose_name=_('quiet notifications'), default=True,
+        help_text=_('Show only notifications for this contest. Only applies to proctored contests.'),
+    )
+    proctor_lock_clipboard = models.BooleanField(
+        verbose_name=_('lock clipboard'), default=True,
+        help_text=_('Only allow copying and pasting inside the exam room. Only applies to proctored contests.'),
+    )
+    proctor_block_shortcuts = models.BooleanField(
+        verbose_name=_('block keyboard shortcuts'), default=True,
+        help_text=_('Block restricted keyboard shortcuts. Only applies to proctored contests.'),
+    )
+    proctor_fullscreen = models.BooleanField(
+        verbose_name=_('require full screen'), default=True,
+        help_text=_('Require students to stay in full screen. Only applies to proctored contests.'),
+    )
+    proctor_idle_check = models.BooleanField(
+        verbose_name=_('check for inactivity'), default=True,
+        help_text=_('Detect when students are inactive. Only applies to proctored contests.'),
+    )
+    proctor_extension_check = models.BooleanField(
+        verbose_name=_('check browser extensions'), default=True,
+        help_text=_('Check for browser extensions that interfere with the exam. Only applies to proctored contests.'),
+    )
     rating_floor = models.IntegerField(verbose_name=_('rating floor'), null=True, blank=True,
                                        help_text=_('Do not rate users who have a lower rating.'))
     rating_ceiling = models.IntegerField(verbose_name=_('rating ceiling'), null=True, blank=True,
@@ -621,7 +654,7 @@ class ContestAnnouncement(models.Model):
     date = models.DateTimeField(verbose_name=_('announcement timestamp'), auto_now_add=True)
 
     def send(self):
-        if not self.contest.push_announcements:
+        if not self.contest.push_announcements and not self.contest.proctor_enabled:
             return
         from judge.tasks import send_contest_announcement
         send_contest_announcement.delay(self.id)
@@ -697,6 +730,14 @@ class ContestParticipation(models.Model):
     @property
     def live(self):
         return self.virtual == self.LIVE
+
+    @cached_property
+    def is_proctored(self):
+        if not self.live:
+            return False
+
+        from judge.models.proctoring import ProctorFeature, effective_features
+        return effective_features(self.contest, self.user)[ProctorFeature.ENABLED]
 
     @property
     def spectate(self):

@@ -1,0 +1,142 @@
+{% extends "common-content.html" %}
+{% block title_ruler %}{% endblock %}
+{% block title_row %}
+    {% set tab = 'proctor' %}
+    {% include "contest/contest-tabs.html" %}
+{% endblock %}
+{% block content_media %}
+    <link rel="stylesheet" href="{{ static('proctor/monitor.css') }}">
+{% endblock %}
+{% block content_js_media %}
+    {% if session %}
+        <script defer src="{{ ACE_URL }}/ace.js"></script>
+        <script defer src="{{ static('proctor/playback.js') }}"></script>
+    {% endif %}
+{% endblock %}
+{% macro grid(headers, id='') %}
+    <div class="h-scrollable-table table-responsive">
+        <table class="table striped" {% if id %}id="{{ id }}"{% endif %}>
+            <thead><tr>{% for header in headers %}<th>{{ header }}</th>{% endfor %}</tr></thead>
+            <tbody>{{ caller() }}</tbody>
+        </table>
+    </div>
+{% endmacro %}
+{% macro movement(rows) %}
+    {% call grid([_('Out'), _('Back'), _('Duration'), _('From'), _('To'), _('Kind'),
+                  _('Characters added in the next minute'), _('Largest insert in the next minute')]) %}
+        {% for item in rows %}
+            <tr>
+                <td>{{ clock(item.at) }}</td><td>{{ clock(item.back) }}</td><td>{{ elapsed(item.seconds) if item.seconds is defined else '—' }}</td>
+                <td>{{ item.origin or '—' }}</td><td>{{ item.target or '—' }}</td><td>{{ item.title }}</td>
+                <td>{{ item.added if item.added is number else '—' }}</td>
+                <td>{{ item.largest if item.largest is number else '—' }}</td>
+            </tr>
+        {% endfor %}
+    {% endcall %}
+{% endmacro %}
+{% block body %}
+<div class="proctor-detail">
+    <div class="monitor-controls">
+        <a class="button" href="{{ url('contest_proctor_monitor', contest.key) }}">{{ _('Class monitor') }}</a>
+        {% if can_reopen %}
+            <form method="post" action="{{ url('contest_proctor_reopen', contest.key, row.id) }}">
+                {% csrf_token %}
+                <button class="button">{{ _('Reopen exam') }}</button>
+            </form>
+        {% endif %}
+        <a class="button" href="{{ url('contest_ranking', contest.key) }}">{{ _('Rankings') }}</a>
+    </div>
+    <h2>{{ row.name }}{% if row.name != row.username %} ({{ row.username }}){% endif %} · {{ statuses[row.status] }}
+        {% if row.since %}{{ _('since {time}').format(time=row.since) }}{% endif %}</h2>
+    {% if session %}
+        <p>{{ _('Start') }} {{ clock(session.started_at) }} · {{ _('IP') }} {{ row.ip or '—' }} ·
+            {{ _('Browser') }} {{ session.user_agent or '—' }} · {{ _('Takeovers') }} {{ takeovers }}</p>
+        <p>{{ _('Detailed records are deleted after {date}.').format(date=delete_after|date('d/m/Y')) }}</p>
+    {% endif %}
+    <p class="alert alert-info">{{ _('These figures are for reference only. Ask the student before drawing conclusions.') }}</p>
+    {% if own %}
+        <h3>{{ _('Individual settings') }}</h3>
+        {% call grid([_('Feature'), _('Setting'), _('Set by'), _('When'), _('Reason')]) %}
+            {% for item in own %}
+                <tr><td>{{ features[item.feature] }}</td><td>{{ _('On') if item.enabled else _('Off') }}</td>
+                    <td>{{ item.set_by.display_name if item.set_by else '—' }}</td>
+                    <td>{{ item.set_at|date('Y-m-d H:i:s') }}</td><td>{{ item.reason }}</td></tr>
+            {% endfor %}
+        {% endcall %}
+    {% endif %}
+    {% if session %}
+        <h3>{{ _('In/out log') }}</h3>
+        {% if log.rows %}{{ movement(log.rows) }}{% endif %}
+        <p>{{ _('Leaves') }} {{ log.counts['leave'] }} · {{ _('Total away time') }} {{ elapsed(log.total) }} ·
+            {{ _('OJ visits') }} {{ log.counts['switch'] }} · {{ _('Glances') }} {{ log.counts['glance'] }} ·
+            {{ _('Lost connections') }} {{ log.counts['offline'] }}</p>
+        <h3>{{ _('Idle periods') }} ({{ log.idle|length }})</h3>
+        {% if log.idle %}{{ movement(log.idle) }}{% endif %}
+        {% if periods %}
+            <h3>{{ _('Periods with features off') }}</h3>
+            {% call grid([_('Feature'), _('From'), _('To'), _('Duration')]) %}
+                {% for period in periods %}
+                    <tr><td>{{ features[period.feature] }}</td><td>{{ clock(period.start) }}</td>
+                        <td>{{ clock(period.end) }}</td><td>{{ elapsed(period.seconds) }}</td></tr>
+                {% endfor %}
+            {% endcall %}
+        {% endif %}
+        <h3>{{ _('Other events') }}</h3>
+        <label>{{ _('Kind') }}
+            <select id="event-filter">
+                <option value="">{{ _('All') }}</option>
+                {% for key, label in kinds.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+            </select>
+        </label>
+        {% call grid([_('Time'), _('Kind'), _('Problem'), _('Details')], 'event-log') %}
+            {% for event in timeline %}
+                <tr data-kind="{{ event.kind }}"><td>{{ clock(event.at) }}</td><td>{{ kinds[event.kind] }}</td>
+                    <td>{{ labels.get(event.problem_id, '—') }}</td><td>{{ description(event) }}</td></tr>
+            {% endfor %}
+        {% endcall %}
+        <h3>{{ _('Typing and submissions') }}</h3>
+        {% call grid([_('Problem'), _('Active typing'), _('Characters typed'), _('Characters deleted'),
+                      _('Largest insert'), _('Submissions')]) %}
+            {% for task in tasks %}
+                <tr><td>{{ task.label }} · {{ task.problem.name }}</td>
+                    <td>{{ elapsed(task.metrics.active_seconds|default(0)) }}</td>
+                    <td>{{ task.metrics.typed_chars|default(0) }}</td><td>{{ task.metrics.deleted_chars|default(0) }}</td>
+                    <td>{{ task.largest }} {% if task.known is not none %}{{ _('Known origin') if task.known else _('Unknown origin') }}{% endif %}</td>
+                    <td>{% for item in task.submissions %}
+                        <div><a href="{{ url('submission_status', item.submission_id) }}">{{ clock(item.submission.date) }}
+                            {{ item.submission.result or item.submission.status }} · {{ item.points }} {{ _('points') }}</a></div>
+                    {% endfor %}</td></tr>
+            {% endfor %}
+        {% endcall %}
+        <h3>{{ _('Typing playback') }}</h3>
+        {% if tasks|selectattr('draft')|list %}
+            <script type="application/json" id="typing-messages">{{ {
+                'theme': theme, 'play': _('Play'), 'pause': _('Pause'), 'failed': _('Could not load playback.'),
+                'incomplete': _('Incomplete recording. The last frame shows the saved draft.')
+            }|tojson }}</script>
+            <div class="monitor-controls form-area">
+                <label>{{ _('Problem') }}
+                    <select id="typing-problem">
+                        {% for task in tasks if task.draft %}
+                            <option value="{{ url('contest_proctor_playback', contest.key, row.id, task.problem.code) }}">{{ task.label }} · {{ task.problem.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button class="button" id="typing-play">{{ _('Play') }}</button>
+                <label>{{ _('Speed') }} <select id="typing-speed">
+                    {% for speed in [1, 4, 16] %}<option value="{{ speed }}">{{ speed }}×</option>{% endfor %}
+                </select></label>
+                <label><input type="checkbox" id="typing-skip" checked> {{ _('Skip pauses longer than 5 seconds') }}</label>
+                <span id="typing-clock"></span>
+                <span id="typing-message" aria-live="polite"></span>
+            </div>
+            <div id="typing-editor"></div>
+            <input type="range" min="0" value="0" id="typing-slider" aria-label="{{ _('Playback position') }}">
+            <div id="typing-marks"></div>
+            <p>↗ {{ _('Leave') }} · ⊘ {{ _('Blocked paste') }} · ✓ {{ _('Submission') }}</p>
+        {% else %}
+            <p>{{ _('No typing recorded.') }}</p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

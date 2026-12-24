@@ -10,11 +10,17 @@ from judge.notification_actions import NotificationActionError, display_title, g
     serialize_actions
 from judge.utils.cache_helper import unread_notification_count_cache_factory
 from judge.utils.diggpaginator import DiggPaginator
+from judge.utils.proctoring import exam_notifications, unread_count
 from judge.utils.views import TitleMixin, paginate_query_context
 
 __all__ = ['NotificationList', 'NotificationAjax', 'NotificationMarkRead', 'NotificationActionView']
 
 STATUS_CHOICES = ('all', 'unread', 'read')
+
+
+def visible_notifications(request):
+    notifications = exam_notifications(request)
+    return request.profile.notifications.all() if notifications is None else notifications
 
 
 class NotificationMixin(LoginRequiredMixin):
@@ -24,7 +30,7 @@ class NotificationMixin(LoginRequiredMixin):
         return status if status in STATUS_CHOICES else 'all'
 
     def base_queryset(self):
-        return Notification.objects.filter(recipient=self.request.profile).order_by('read', '-priority', '-time')
+        return visible_notifications(self.request).order_by('read', '-priority', '-time')
 
     def filtered_queryset(self):
         queryset = self.base_queryset()
@@ -74,7 +80,7 @@ class NotificationAjax(NotificationMixin, View):
         } for n in notifications]
         return JsonResponse({
             'notifications': data,
-            'unread_count': request.profile.unread_notification_count,
+            'unread_count': unread_count(request),
         })
 
 
@@ -83,7 +89,7 @@ class NotificationMarkRead(LoginRequiredMixin, View):
 
     def post(self, request, *args, **kwargs):
         profile = request.profile
-        queryset = Notification.objects.filter(recipient=profile)
+        queryset = visible_notifications(request)
         if request.POST.get('all') == '1':
             queryset.filter(read=False).update(read=True)
         else:
@@ -94,7 +100,7 @@ class NotificationMarkRead(LoginRequiredMixin, View):
             read = request.POST.get('read', '1') == '1'
             queryset.filter(id=notification_id).update(read=read)
         unread_notification_count_cache_factory(profile.id).delete_cache()
-        return JsonResponse({'unread_count': profile.unread_notification_count})
+        return JsonResponse({'unread_count': unread_count(request)})
 
 
 class NotificationActionView(LoginRequiredMixin, View):
@@ -102,7 +108,7 @@ class NotificationActionView(LoginRequiredMixin, View):
 
     def post(self, request, *args, **kwargs):
         profile = request.profile
-        notification = get_object_or_404(Notification, recipient=profile, id=request.POST.get('id'))
+        notification = get_object_or_404(visible_notifications(request), id=request.POST.get('id'))
         handler = get_handler(notification.kind)
         action = request.POST.get('action')
         if handler is None or action not in {a.name for a in handler.get_actions(notification, request)}:
@@ -113,4 +119,4 @@ class NotificationActionView(LoginRequiredMixin, View):
             return JsonResponse({'error': str(e)}, status=400)
         Notification.objects.filter(id=notification.id).update(read=True)
         unread_notification_count_cache_factory(profile.id).delete_cache()
-        return JsonResponse({'message': message, 'unread_count': profile.unread_notification_count})
+        return JsonResponse({'message': message, 'unread_count': unread_count(request)})

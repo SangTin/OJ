@@ -136,7 +136,7 @@ class MCPAuthTests(TestCase):
             'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list',
         }), content_type='application/json', HTTP_AUTHORIZATION='Bearer ' + token)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.json()['result']['tools']), 10)
+        self.assertEqual(len(response.json()['result']['tools']), 13)
         # Authorization codes are single-use.
         replay = self.client.post('/o/token/', {
             'grant_type': 'authorization_code', 'client_id': self.application.client_id,

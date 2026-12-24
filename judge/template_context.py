@@ -7,6 +7,7 @@ from django.utils.functional import SimpleLazyObject, new_method_proxy
 
 from judge import event_poster as event
 from judge.utils.caniuse import CanIUse, SUPPORT
+from judge.utils.proctoring import exam_notifications
 from .models import NavigationBar, Profile
 
 
@@ -69,7 +70,12 @@ def general_info(request):
     }
     if hasattr(request.user, 'profile'):
         info['NOTIFICATION_SECRET'] = request.profile.notification_secret
-        info['UNREAD_NOTIFICATION_COUNT'] = request.profile.unread_notification_count
+        notifications = exam_notifications(request)
+        if notifications is None:
+            info['UNREAD_NOTIFICATION_COUNT'] = request.profile.unread_notification_count
+        else:
+            info['quiet_exam'] = request.participation.proctor_session.pk
+            info['UNREAD_NOTIFICATION_COUNT'] = notifications.filter(read=False).count()
     return info
 
 
@@ -128,3 +134,28 @@ def math_setting(request):
     if engine == 'auto':
         engine = 'mml' if bool(settings.MATHOID_URL) and caniuse.mathml == SUPPORT else 'jax'
     return {'MATH_ENGINE': engine, 'REQUIRE_JAX': engine == 'jax', 'caniuse': caniuse}
+
+
+def proctoring(request):
+    participation = getattr(request, 'participation', None)
+    if not participation or not participation.is_proctored:
+        return {}
+
+    from django.urls import reverse
+
+    from judge.models import effective_features
+    from judge.utils.proctoring import get_active_session
+
+    session = get_active_session(request, participation)
+    if not session:
+        return dict(ignore_user_script=True, proctor_presence=None)
+
+    match = request.resolver_match
+    page = (match.url_name or '') if match else ''
+    if match and 'problem' in match.kwargs:
+        page += ':' + str(match.kwargs['problem'])
+    return dict(ignore_user_script=True, proctor_presence=dict(
+        session=session.pk, page=page[:100], end_time=int(participation.end_time.timestamp() * 1000),
+        sync_url=reverse('contest_proctor_sync', args=[participation.contest.key]),
+        features=effective_features(participation.contest, participation.user),
+    ))

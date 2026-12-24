@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block media %}
+    {% compress css %}
+        <link rel="stylesheet" href="{{ static('proctor/proctor.css') }}">
+    {% endcompress %}
+{% endblock %}
+
+{% block js_media %}
+    <script src="{{ ACE_URL }}/ace.js"></script>
+    {% include "problem/run-js.html" %}
+    {% compress js %}
+        <script>
+            $(function () {
+                {% include "problem/language-select-js.html" %}
+            });
+        </script>
+        <script src="{{ static('proctor/recorder.js') }}"></script>
+        <script src="{{ static('proctor/workspace.js') }}"></script>
+    {% endcompress %}
+{% endblock %}
+
+{% block body %}
+    {# The floating site clock reloads the page at zero, which would cut off the last save. #}
+    <script>document.getElementById('contest-info')?.remove();</script>
+    <script type="application/json" id="room-data">{{ room|tojson }}</script>
+    <script type="application/json" id="room-messages">{{ {
+        'unsubmitted': _('Unsubmitted code'), 'finishError': _('Could not confirm the exam status. Try again.'),
+        'start': _('Start'), 'resume': _('Return to full screen'),
+        'required': _('Full screen is required to work in the exam room.'),
+        'f11': _('Press F11 to leave full screen, then press the button again.'),
+        'again': _('Press the button again to enter full screen.'),
+        'blocked': _('Turn off extensions that block full screen or call the teacher.'),
+        'leaves': _('Left the page: %(count)s', count='{count}'),
+        'idle': _('Are you still working? Move the mouse or press any key.'),
+        'paste': _('Pasting from outside the exam room is blocked.'),
+        'saved': _('Saved'), 'saving': _('Saving...'), 'offline': _('Offline, will retry'),
+        'long': _('Your code is too long'), 'ended': _('Your exam has ended.'),
+        'off': _('Monitoring was switched off. Use the normal submission page.'),
+        'session': _('The exam is open in another browser'),
+        'reload': _('Please reload the page. Your work has been kept.'),
+        'locked': _('The exam room is already open in another tab'),
+        'unsent': _('Your draft could not be synced. Nothing was submitted.'),
+        'unknown': _('Submission could not be confirmed. Check your submissions before retrying.'),
+        'zero': _('You have 0 submissions left'),
+        'one': _('You have %(left)s submission left', left=1),
+        'many': _('You have %(left)s submissions left', left='{left}'),
+        'solved': _('Solved'), 'attempted': _('Attempted'), 'source': _('Source code')
+    }|tojson }}</script>
+    <div id="exam-room">
+        {% csrf_token %}
+        <noscript>{{ _('Enable JavaScript to use the exam room.') }}</noscript>
+        <div class="tabs">
+            <h2>{{ contest.name }}</h2>
+            <div id="exam-info">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                <time id="exam-time" aria-label="{{ _('Time remaining') }}"></time>
+                <span id="exam-status" aria-live="polite">{{ _('Saving...') }}</span>
+                <a hidden id="exam-start" href="{{ url('contest_proctor_start', contest.key) }}">{{ _('Exam session') }}</a>
+                <a hidden id="exam-contest" href="{{ url('contest_view', contest.key) }}">{{ _('View contest') }}</a>
+                <a hidden id="exam-normal">{{ _('Submit on the problem page') }}</a>
+                <button type="button" class="button" hidden id="exam-reload">{{ _('Reload') }}</button>
+                <button type="button" class="button" hidden id="exam-review">{{ _('Finish exam') }}</button>
+            </div>
+            <ul id="exam-tabs" role="tablist" aria-label="{{ _('Problems') }}">
+                {% for item in room.problems %}
+                    <li class="tab" role="presentation">
+                        <a role="tab" href="#{{ item.code }}" id="tab-{{ item.code }}" aria-controls="statement-{{ item.code }}">
+                            <i hidden role="img"></i> {{ item.label }}. {{ item.name }}
+                        </a>
+                    </li>
+                {% else %}
+                    <li>{{ _('There are no problems in this contest.') }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div id="exam-meter"></div>
+        <div id="exam-gate" class="form-area" hidden>
+            <p id="exam-reason" role="status"></p>
+            <button type="button" id="exam-enter" class="button">{{ _('Start') }}</button>
+        </div>
+        <section id="exam-finish" hidden tabindex="-1" aria-labelledby="finish-heading">
+            <h2 id="finish-heading">{{ _('Finish exam') }}</h2>
+            <p>{{ _('Finishing ends your exam. Drafts will not be submitted.') }}</p>
+            <table class="table striped">
+                <thead><tr>
+                    <th>{{ _('Problem') }}</th><th>{{ _('Points') }}</th>
+                    <th>{{ _('Submissions') }}</th><th>{{ _('Draft') }}</th>
+                </tr></thead>
+                <tbody id="finish-rows"></tbody>
+            </table>
+            <p id="finish-message" aria-live="polite"></p>
+            <div id="finish-actions">
+                <button type="button" class="button" id="exam-back">{{ _('Back to the exam') }}</button>
+                <button type="button" class="button" id="exam-confirm">{{ _('Confirm and finish') }}</button>
+            </div>
+        </section>
+        <div id="exam-panes" hidden>
+            <div id="exam-statements">
+                {% for problem in contest_problems %}
+                    <section hidden role="tabpanel" tabindex="0"
+                             id="statement-{{ problem.code }}" aria-labelledby="tab-{{ problem.code }}">
+                        <div class="problem-title"><h2>{{ problem.i18n_name or problem.name }}</h2></div>
+                        <hr>
+                        <div class="exam-limits">
+                            {% with contest_problem={'points': problem.points, 'partial': problem.contest_partial} %}
+                                {% include "problem/problem-limits.html" %}
+                            {% endwith %}
+                        </div>
+                        <div class="content-description">
+                            {% include "problem/problem-detail.html" %}
+                        </div>
+                    </section>
+                {% endfor %}
+            </div>
+            <div id="exam-right">
+                <p hidden id="exam-unavailable">{{ _('This problem cannot be solved in the exam room.') }}</p>
+                <div id="exam-tools">
+                    <div id="problem_submit" class="form-area">
+                        <div id="exam-limit" class="alert alert-warning" aria-live="polite" hidden></div>
+                        <div id="submit-wrapper">
+                            <div id="editor" class="django-ace-editor"><div id="exam-editor"></div></div>
+                            <hr>
+                            <div id="language">
+                                <div id="language-select">
+                                    <label class="sr-only" for="id_language">{{ _('Language') }}</label>
+                                    <select id="id_language" name="language" style="width: 100%"></select>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="submit-bar">
+                            <span id="run-inline-msg" role="status" style="font-size: 0.85em; display: none;"></span>
+                            <label id="custom-input-toggle" style="font-size: 0.9em; cursor: pointer; user-select: none;">
+                                <input type="checkbox" id="use-custom-input"> {{ _('Custom input') }}
+                            </label>
+                            <button type="button" id="run-code-btn" class="button">
+                                <i class="fa fa-play"></i> {{ _('Run') }}
+                            </button>
+                            <button type="button" id="exam-submit" class="button">{{ _('Submit!') }}</button>
+                        </div>
+                    </div>
+                    {% include "problem/run-panel.html" %}
+                    <div id="exam-message" class="alert alert-warning" role="status" hidden></div>
+                    <div id="test-cases"></div>
+                </div>
+            </div>
+        </div>
+        <div id="exam-notice">
+            <span id="exam-leaves" hidden></span>
+            <span id="exam-prompt" role="status"></span>
+        </div>
+    </div>
+{% endblock %}
+
+{% block bodyend %}
+    {% if REQUIRE_JAX %}
+        {% include "mathjax-load.html" %}
+    {% endif %}
+{% endblock %}
