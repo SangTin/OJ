@@ -196,6 +196,37 @@ class MonitorTests(ExamCase):
         self.assertContains(detail, '&lt;b&gt;example&lt;/b&gt;')
         self.assertNotContains(detail, 'private-value')
 
+    def test_starting_template_is_not_logged(self):
+        self.open_exam()
+        for length, data in enumerate((dict(source='t', known=True), dict(source='t', known=False),
+                                       dict(source='p', known=True), dict(source='', known=False)), start=901):
+            self.session.events.create(kind='bulk_insert', at=self.now, problem=self.problem,
+                                       data=dict(data, length=length))
+        self.client.force_login(self.teacher)
+        detail = self.client.get(self.detail)
+        self.assertNotContains(detail, 'Length: 901')
+        for length in (902, 903, 904):
+            self.assertContains(detail, 'Length: %d' % length)
+
+    def test_signals_are_explained(self):
+        self.open_exam()
+        self.client.force_login(self.teacher)
+        cases = (
+            (dict(type='element', detail='qb-div'),
+             'Something was added to the page, possibly by a browser extension: qb-div'),
+            (dict(type='override', detail='hidden, hasFocus'),
+             'Browser functions used for monitoring were changed: hidden, hasFocus'),
+            (dict(type='size'), 'The page changed size in full screen, possibly because a side panel was opened'),
+            (dict(type='frames'), 'The page stopped updating while it was open'),
+            (dict(type='other', detail='value'), 'other: value'),
+            (dict(type=['element'], detail=5), ''),
+        )
+        for data, text in cases:
+            with self.subTest(data=data):
+                self.session.events.all().delete()
+                self.session.events.create(kind='signal_mismatch', at=self.now, data=data)
+                self.assertContains(self.client.get(self.detail), '<td>%s</td></tr>' % text)
+
     def test_other_participation(self):
         self.client.force_login(self.teacher)
         other = create_contest_participation(create_contest('other'), 'otheruser')

@@ -209,13 +209,29 @@ class Settings(TeacherView):
         return JsonResponse(monitor_data(self.object))
 
 
+def signal(data):
+    kind, detail = (data[key] if isinstance(data.get(key), str) else '' for key in ('type', 'detail'))
+    text = {
+        'element': _('Something was added to the page, possibly by a browser extension'),
+        'override': _('Browser functions used for monitoring were changed'),
+        'size': _('The page changed size in full screen, possibly because a side panel was opened'),
+        'frames': _('The page stopped updating while it was open'),
+    }.get(kind, kind)
+    return ': '.join(filter(None, (text, detail)))
+
+
+def is_template(event):
+    # Only text that sync matched against the site's own templates is known.
+    return event.kind == 'bulk_insert' and event.data.get('source') == 't' and event.data.get('known') is True
+
+
 def description(event):
     data = event.data
     if event.kind == 'settings':
         return ', '.join('%s %s' % (capfirst(FEATURES[key]), _('On') if pair[1] else _('Off'))
                          for key, pair in data.items() if key in FEATURES)
     if event.kind == 'signal_mismatch':
-        return ' · '.join(data[key] for key in ('type', 'detail') if isinstance(data.get(key), str))
+        return signal(data)
     if type(data.get('length')) is int:
         return _('Length: %s') % data['length']
     return ''
@@ -264,7 +280,8 @@ class Detail(TeacherView):
         edits = []
         tasks = list(problems(part, session, edits, events))
         labels = {task['problem'].pk: task['label'] for task in tasks}
-        other = [e for e in events if e.kind not in ('leave', 'idle', 'switch', 'offline', 'glance')]
+        hidden = ('leave', 'idle', 'switch', 'offline', 'glance')
+        other = [e for e in events if e.kind not in hidden and not is_template(e)]
         context.update(log=report.movement_log(events, labels, edits), tasks=tasks, timeline=other,
                        kinds={e.kind: capfirst(e.get_kind_display()) for e in other}, labels=labels,
                        description=description,

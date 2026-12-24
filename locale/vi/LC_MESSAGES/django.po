@@ -10787,6 +10787,18 @@ msgstr "Giám sát %s"
 msgid "Length: %s"
 msgstr "Số ký tự: %s"
 
+msgid "Something was added to the page, possibly by a browser extension"
+msgstr "Trang có thêm thành phần lạ, có thể do tiện ích trình duyệt"
+
+msgid "Browser functions used for monitoring were changed"
+msgstr "Chức năng trình duyệt dùng để giám sát đã bị thay đổi"
+
+msgid "The page changed size in full screen, possibly because a side panel was opened"
+msgstr "Trang đổi kích thước khi đang toàn màn hình, có thể do mở thanh bên"
+
+msgid "The page stopped updating while it was open"
+msgstr "Trang ngừng cập nhật hình ảnh dù vẫn đang mở"
+
 msgid "Changed monitoring features"
 msgstr "Đã thay đổi tính năng giám sát"
 
