@@ -4,7 +4,15 @@
     <img src="{{ logo_override_image|camo }}" alt="{{ SITE_NAME }}" style="border: none; max-height: 38px;">
 {% else %}
     {% with logo_url=misc_config.site_logo|default(static('icons/logo.svg'), true) %}
-    	<img src="{{ logo_url }}" alt="{{ SITE_NAME }}"
-             onerror="this.src=&quot;{{ logo_url }}&quot;; this.onerror=null" style="border: none; max-height: 38px;">
+    	{% if christmas %}<span style="position: relative; display: inline-flex; vertical-align: top;{% if not IS_MODERN_UI %} top: 7px;{% endif %}">{% endif %}<img src="{{ logo_url }}" alt="{{ SITE_NAME }}"
+             onerror="this.src=&quot;{{ logo_url }}&quot;; this.onerror=null" style="border: none; max-height: {{ '32px' if christmas and not IS_MODERN_UI else '38px' }};">
+        {%- if christmas -%}
+            <svg class="christmas-hat" viewBox="0 0 32 24" aria-hidden="true"
+                 style="position: absolute; top: -25%; left: 20.5%; width: 16.5%; transform: rotate(8deg); pointer-events: none;">
+                <path d="M5 18C7 8 13 2 20 3c5 1 7 6 8 11l-4-3c0 3 1 5 1 7z" fill="#d6303a"/>
+                <rect x="2" y="16" width="26" height="6" rx="3" fill="#fff" stroke="#b8c4d0"/>
+                <circle cx="28" cy="14" r="3.5" fill="#fff" stroke="#b8c4d0"/>
+            </svg></span>
+        {%- endif %}
     {% endwith %}
 {% endif %}

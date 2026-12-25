@@ -377,6 +377,7 @@
     </div>
     <div id="nav-shadow"></div>
 </nav>
+{% if christmas and request.path == url('home') %}{% include "snow.html" %}{% endif %}
 {% if request.in_contest %}
     {% set current_contest = request.participation.contest %}
     <div id="contest-info">

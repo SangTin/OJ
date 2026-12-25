@@ -100,6 +100,11 @@ nav {
                 padding: 0;
                 height: 44px;
 
+                & > * {
+                    margin: 3px 8px;
+                    vertical-align: top;
+                }
+
                 &:hover {
                     border-bottom: none;
                     padding-top: 0;

@@ -57,6 +57,7 @@
     <div id="blog-container">
         <div class="blog-content sidebox">
             {% include "blog/blog-list-tabs.html" %}
+            {% if christmas and request.path == url('home') %}{% include "snowman.html" %}{% endif %}
             <div class="sidebox-content" style="border: unset;">
                 {% if show_all_blogs and gcse_url %}
                 <div id="blog-search" style="margin-bottom: 5px">

@@ -1,0 +1,32 @@
+<style>
+    .snow {
+        position: fixed;
+        inset: 0;
+        z-index: 400;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .snow span {
+        position: absolute;
+        top: -2em;
+        color: #8db4d8;
+        opacity: 0.6;
+        animation: snowfall 16s linear infinite;
+    }
+
+    @keyframes snowfall {
+        to { transform: translate(40px, calc(100vh + 4em)) rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .snow { display: none; }
+    }
+</style>
+{# Position (%), size (px), and how far into the fall each flake starts (s). #}
+<div class="snow" aria-hidden="true">
+    {% for left, size, elapsed in [(4, 14, 2), (12, 20, 9), (21, 12, 5), (30, 24, 13), (39, 16, 1), (48, 12, 11),
+                                   (57, 20, 7), (66, 14, 15), (75, 24, 4), (84, 16, 10), (92, 12, 6), (97, 20, 14)] %}
+        <span style="left: {{ left }}%; font-size: {{ size }}px; animation-delay: -{{ elapsed }}s;">&#10052;&#65038;</span>
+    {% endfor %}
+</div>
