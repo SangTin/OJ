@@ -33,7 +33,7 @@
             {% if features.fullscreen %}<li>{{ _('You must stay in full screen.') }}</li>{% endif %}
             {% if features.idle_check %}<li>{{ _('Periods of inactivity are recorded.') }}</li>{% endif %}
             {% if features.extension_check %}<li>{{ _('The exam checks for browser extensions.') }}</li>{% endif %}
-            {% if features.protect_statement %}<li>{{ _('The problems cannot be printed or saved.') }}</li>{% endif %}
+            {% if features.protect_statement %}<li>{{ _('The problems cannot be printed or saved, and are blurred while you are outside the page.') }}</li>{% endif %}
         </ul>
         {% if needs_code %}
             {% if code_error %}

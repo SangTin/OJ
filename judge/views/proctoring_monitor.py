@@ -216,6 +216,8 @@ def signal(data):
         'override': _('Browser functions used for monitoring were changed'),
         'size': _('The page changed size in full screen, possibly because a side panel was opened'),
         'frames': _('The page stopped updating while it was open'),
+        'screenshot': _('The screenshot key was pressed'),
+        'devtools': _('Developer tools were opened'),
     }.get(kind, kind)
     return ': '.join(filter(None, (text, detail)))
 

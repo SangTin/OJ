@@ -218,6 +218,8 @@ class MonitorTests(ExamCase):
              'Browser functions used for monitoring were changed: hidden, hasFocus'),
             (dict(type='size'), 'The page changed size in full screen, possibly because a side panel was opened'),
             (dict(type='frames'), 'The page stopped updating while it was open'),
+            (dict(type='screenshot'), 'The screenshot key was pressed'),
+            (dict(type='devtools'), 'Developer tools were opened'),
             (dict(type='other', detail='value'), 'other: value'),
             (dict(type=['element'], detail=5), ''),
         )

@@ -56,6 +56,7 @@ class WorkspaceTests(ExamCase):
         self.assertEqual(self.client.post(url).status_code, 403)
         self.open_exam()
         self.assertEqual(self.data()['statements_url'], url)
+        self.assertTrue(self.data()['devtools_url'].endswith('proctor/devtools.js'))
         self.assertNotContains(self.client.get(self.room), 'SECRET-STATEMENT')
         self.assertEqual(self.client.get(url).status_code, 405)
         response = self.client.post(url)

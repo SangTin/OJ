@@ -13,6 +13,7 @@ from django.db.models import Count, Max, Q, prefetch_related_objects
 from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -142,6 +143,7 @@ def workspace(request, contest):
         finish_url=reverse('contest_proctor_finish', args=[contest]),
         end_time=milliseconds(participation.end_time), sync_url=reverse('contest_proctor_sync', args=[contest]),
         result_url=reverse('contest_proctor_result', args=[contest, 0]),
+        devtools_url=static('proctor/devtools.js'),
         statements_url=reverse('contest_proctor_statements', args=[contest]) if features['protect_statement'] else None,
     ))
     return render(request, 'proctor/workspace.html', context)

@@ -109,6 +109,7 @@ class ExamShortcuts extends GuardPart {
         const command = event.ctrlKey || event.metaKey;
         if (['f5', 'f12'].includes(key) || (command && ['s', 'o', 'p', 'u', 'r'].includes(key)) ||
             (command && event.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+            (event.metaKey && event.altKey && ['KeyI', 'KeyJ', 'KeyC', 'KeyU'].includes(event.code)) ||
             (event.altKey && ['arrowleft', 'arrowright'].includes(key))) event.preventDefault();
     }
 
@@ -358,6 +359,66 @@ class ExamSignals extends GuardPart {
     }
 }
 
+// Makes casual screenshots and developer tools harder to use. It cannot stop a phone or a screen recorder.
+class ExamShield extends GuardPart {
+    on() {
+        this.mac = /Mac/.test(navigator.platform);
+        for (const type of ['focus', 'blur', 'keydown', 'keyup', 'pointermove']) {
+            this.listen(window, type, event => this.update(event), true);
+        }
+        this.listen(document, 'visibilitychange', () => this.update());
+        this.listen(window, 'keyup', event => {
+            if (event.key === 'PrintScreen') this.captured();
+        });
+        this.update();
+        this.watch();
+    }
+
+    off() {
+        this.worker?.terminate();
+        clearInterval(this.timer);
+        this.tools(false);
+        this.blur(false);
+    }
+
+    // Screenshot shortcuts start with the Windows key, or with Command and Shift on a Mac.
+    update(event) {
+        const command = event?.metaKey || (event?.type === 'keydown' && event.key === 'Meta');
+        this.blur(!document.hasFocus() || !!(command && (!this.mac || event.shiftKey)));
+    }
+
+    blur(value) {
+        document.getElementById('exam-statements').classList.toggle('blurred', value);
+    }
+
+    captured() {
+        navigator.clipboard?.writeText(' ').catch(() => {});
+        this.presence.record('signal_mismatch', {data: {type: 'screenshot'}});
+    }
+
+    watch() {
+        let waiting = 0;
+        this.worker = new Worker(this.room.room.devtools_url);
+        this.worker.onmessage = () => {
+            waiting = 0;
+            this.tools(false);
+            clearInterval(this.timer);
+            this.timer = setInterval(() => {
+                if (document.hidden) return;
+                if (!waiting) this.worker.postMessage('');
+                if (++waiting === 4) this.tools(true);
+            }, 1000);
+        };
+    }
+
+    tools(open) {
+        if (open === !!this.opened) return;
+        this.opened = open;
+        this.room.statements?.hold(open ? this.room.messages.devtools : '');
+        if (open) this.presence.record('signal_mismatch', {data: {type: 'devtools'}});
+    }
+}
+
 class ProctorGuard {
     constructor(presence, room = null) {
         this.presence = presence;
@@ -366,6 +427,7 @@ class ProctorGuard {
         if (room) Object.assign(this.parts, {
             fullscreen: new ExamFullscreen(this), block_shortcuts: new ExamShortcuts(this),
             idle_check: new ExamIdle(this), extension_check: new ExamSignals(this),
+            protect_statement: new ExamShield(this),
         });
         presence.listener = this;
         this.apply(presence.config.features);

@@ -35,6 +35,7 @@ footer, #exam-notice[hidden], #exam-room [hidden] { display: none !important; }
 .exam-limits .lang-limit { margin-left: 0; }
 #exam-editor { height: max(280px, 48vh); }
 #exam-message, #test-cases { margin-top: 12px; }
+#exam-statements.blurred { filter: blur(10px); }
 @media print { #exam-room.protected { display: none; } }
 @media (min-width: 1024px) {
     html, body { overflow: hidden; }

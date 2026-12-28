@@ -68,6 +68,25 @@ class ExamStatements {
         await Promise.all(loaded);
         slot.replaceWith(...section.childNodes);
         this.roots.push(root);
+        this.cover(root);
+    }
+
+    // Takes the problems off the page and shows the message instead, or puts them back.
+    hold(message) {
+        this.message = message;
+        this.roots.forEach(root => this.cover(root));
+    }
+
+    cover(root) {
+        if (this.message) {
+            const note = document.createElement('p');
+            note.textContent = this.message;
+            root.problem = root.querySelector('.exam-statement');
+            root.problem.replaceWith(root.note = note);
+        } else if (root.problem) {
+            root.note.replaceWith(root.problem);
+            root.problem = null;
+        }
     }
 
     syncTheme() {

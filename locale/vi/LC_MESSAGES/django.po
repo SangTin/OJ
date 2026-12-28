@@ -10744,8 +10744,19 @@ msgstr ""
 "Đề không nằm trong mã nguồn trang, bản in và hầu hết bản lưu trang. Chỉ áp "
 "dụng cho kỳ thi có giám sát."
 
-msgid "The problems cannot be printed or saved."
-msgstr "Không in hoặc lưu được đề bài."
+msgid ""
+"The problems cannot be printed or saved, and are blurred while you are "
+"outside the page."
+msgstr "Không in hoặc lưu được đề bài, và đề bị làm mờ khi bạn rời khỏi trang."
+
+msgid "Close the developer tools to see the problem."
+msgstr "Hãy đóng công cụ nhà phát triển để xem đề bài."
+
+msgid "The screenshot key was pressed"
+msgstr "Có bấm phím chụp màn hình"
+
+msgid "Developer tools were opened"
+msgstr "Có mở công cụ nhà phát triển"
 
 msgid "Loading the problem..."
 msgstr "Đang tải đề bài..."
