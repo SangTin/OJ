@@ -136,7 +136,7 @@ def account_pending_approval(request):
 
 
 def social_auth_error(request):
-    return render(request, 'generic-message.html', {
+    return render(request, 'registration/social-auth-error.html', {
         'title': gettext('Authentication failure'),
         'message': request.GET.get('message'),
     })

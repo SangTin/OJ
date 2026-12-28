@@ -1,0 +1,6 @@
+{% extends "generic-message.html" %}
+
+{% block body %}
+    {{ super() }}
+    | <a href="{{ url('auth_login') }}">{{ _('Log in') }}</a>
+{% endblock %}

@@ -10,12 +10,14 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.crypto import get_random_string
+from django.utils.translation import gettext as _
 from registration.models import RegistrationProfile
 from requests import HTTPError
 from reversion import revisions
 from social_core.backends.github import GithubOAuth2
 from social_core.exceptions import InvalidEmail, SocialAuthBaseException
 from social_core.pipeline.partial import partial
+from social_core.utils import PARTIAL_TOKEN_SESSION_NAME
 from social_django.middleware import SocialAuthExceptionMiddleware as OldSocialAuthExceptionMiddleware
 
 from judge.forms import ProfileForm
@@ -153,7 +155,18 @@ def make_profile(backend, user, response, is_new=False, *args, **kwargs):
 
 
 class SocialAuthExceptionMiddleware(OldSocialAuthExceptionMiddleware):
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        # A paused login keeps its token in the session, and our own forms never send one. A token in the request
+        # therefore comes from a link made in another browser, and resuming it would sign this browser in to that
+        # person's account.
+        token = request.POST.get('partial_token') or request.GET.get('partial_token')
+        if token and token != request.session.get(PARTIAL_TOKEN_SESSION_NAME):
+            return self.error(_('This sign-in is no longer valid. Please log in again.'))
+
     def process_exception(self, request, exception):
         if isinstance(exception, SocialAuthBaseException):
-            return HttpResponseRedirect('%s?message=%s' % (reverse('social_auth_error'),
-                                                           quote(self.get_message(request, exception))))
+            return self.error(self.get_message(request, exception))
+
+    @staticmethod
+    def error(message):
+        return HttpResponseRedirect('%s?message=%s' % (reverse('social_auth_error'), quote(message)))

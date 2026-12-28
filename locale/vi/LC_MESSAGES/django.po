@@ -5036,6 +5036,10 @@ msgstr "Mã kích hoạt không hợp lệ"
 msgid "Authentication failure"
 msgstr "Xác thực không thành công"
 
+#: judge/social_auth.py
+msgid "This sign-in is no longer valid. Please log in again."
+msgstr "Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại."
+
 #: judge/views/stats.py:117
 msgid "New Problems"
 msgstr "Bài mới"
