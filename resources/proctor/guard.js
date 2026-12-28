@@ -58,8 +58,13 @@ class ExamClipboard extends GuardPart {
         if (!event.clipboardData || field.type === 'password') return;
         const editor = this.editor(field);
         const text = editor ? editor.getCopyText() : field.selectionStart != null ?
-            field.value.slice(field.selectionStart, field.selectionEnd) : window.getSelection().toString();
-        if (!text) return;
+            field.value.slice(field.selectionStart, field.selectionEnd) :
+            this.room?.statements?.selection() || window.getSelection().toString();
+        if (!text) {
+            // Some browsers do not tell the page what is selected inside a protected problem.
+            if (this.room?.statements && field.closest?.('#exam-statements')) this.block(event);
+            return;
+        }
         const marker = 'OJ-' + proctorId().replaceAll('-', '').slice(0, 12);
         event.clipboardData.setData('text/plain', marker);
         this.block(event);

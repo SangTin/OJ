@@ -10,9 +10,9 @@ from judge.models.tests.util import create_contest, create_contest_participation
 
 class ProctoringSettingsTest(TestCase):
     fields = ('proctor_enabled', 'proctor_lock_clipboard', 'proctor_block_shortcuts', 'proctor_fullscreen',
-              'proctor_idle_check', 'proctor_extension_check')
-    defaults = (False, True, True, True, True, True)
-    flipped = (True, False, False, False, False, False)
+              'proctor_idle_check', 'proctor_extension_check', 'proctor_protect_statement')
+    defaults = (False, True, True, True, True, True, False)
+    flipped = (True, False, False, False, False, False, True)
 
     @classmethod
     def setUpTestData(cls):
@@ -69,7 +69,7 @@ class ProctoringSettingsTest(TestCase):
         self.contest.proctor_enabled = True
         self.contest.proctor_fullscreen = False
         expected = dict.fromkeys(ProctorFeature.values, True)
-        expected['fullscreen'] = False
+        expected['fullscreen'] = expected['protect_statement'] = False
         self.assertEqual(effective_features(self.contest, self.student), expected)
         override = self.override(ProctorFeature.FULLSCREEN, True)
         self.override(ProctorFeature.IDLE_CHECK, False)
@@ -86,7 +86,7 @@ class ProctoringSettingsTest(TestCase):
         with self.assertNumQueries(0):
             self.assertEqual(effective_features(self.contest, self.student),
                              dict.fromkeys(ProctorFeature.values, False))
-        self.contest.proctor_enabled = True
+        self.contest.proctor_enabled = self.contest.proctor_protect_statement = True
         with self.assertNumQueries(1):
             self.assertEqual(effective_features(self.contest, self.student),
                              dict.fromkeys(ProctorFeature.values, True))

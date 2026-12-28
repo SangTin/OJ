@@ -159,6 +159,11 @@ class Contest(models.Model):
         verbose_name=_('check browser extensions'), default=True,
         help_text=_('Check for browser extensions that interfere with the exam. Only applies to proctored contests.'),
     )
+    proctor_protect_statement = models.BooleanField(
+        verbose_name=_('protect problem statements'), default=False,
+        help_text=_('Keep problem statements out of the page source, printouts and most saved pages. '
+                    'Only applies to proctored contests.'),
+    )
     rating_floor = models.IntegerField(verbose_name=_('rating floor'), null=True, blank=True,
                                        help_text=_('Do not rate users who have a lower rating.'))
     rating_ceiling = models.IntegerField(verbose_name=_('rating ceiling'), null=True, blank=True,

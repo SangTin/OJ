@@ -21,6 +21,7 @@ class ProctorFeature(models.TextChoices):
     FULLSCREEN = 'fullscreen', _('require full screen')
     IDLE_CHECK = 'idle_check', _('check for inactivity')
     EXTENSION_CHECK = 'extension_check', _('check browser extensions')
+    PROTECT_STATEMENT = 'protect_statement', _('protect problem statements')
 
 
 class ProctorEventKind(models.TextChoices):

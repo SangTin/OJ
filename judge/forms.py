@@ -864,6 +864,7 @@ class ContestForm(ModelForm):
         (_('Proctoring'), True, (
             'proctor_enabled', 'proctor_require_code', 'proctor_quiet_notifications', 'proctor_lock_clipboard',
             'proctor_block_shortcuts', 'proctor_fullscreen', 'proctor_idle_check', 'proctor_extension_check',
+            'proctor_protect_statement',
         )),
         (_('Participants and access'), False, ('access_code', 'is_private', 'private_contestants',
                                                'disallow_virtual')),
@@ -994,6 +995,7 @@ class ContestForm(ModelForm):
             'proctor_fullscreen',
             'proctor_idle_check',
             'proctor_extension_check',
+            'proctor_protect_statement',
             'hide_problem_tags',
             'hide_problem_authors',
             'show_short_display',

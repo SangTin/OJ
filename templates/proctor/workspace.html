@@ -19,6 +19,7 @@
             });
         </script>
         <script src="{{ static('proctor/recorder.js') }}"></script>
+        <script src="{{ static('proctor/statement.js') }}"></script>
         <script src="{{ static('proctor/workspace.js') }}"></script>
     {% endcompress %}
 {% endblock %}
@@ -58,7 +59,7 @@
         'solved': _('Solved'), 'attempted': _('Attempted'), 'source': _('Source code')
     }|tojson }}</script>
     <div id="exam-notice" class="alert alert-warning" role="status" hidden></div>
-    <div id="exam-room">
+    <div id="exam-room"{% if room.statements_url %} class="protected"{% endif %}>
         {% csrf_token %}
         <noscript>{{ _('Enable JavaScript to use the exam room.') }}</noscript>
         <div class="tabs">
@@ -121,16 +122,11 @@
                 {% for problem in contest_problems %}
                     <section hidden role="tabpanel" tabindex="0"
                              id="statement-{{ problem.code }}" aria-labelledby="tab-{{ problem.code }}">
-                        <div class="problem-title"><h2>{{ problem.i18n_name or problem.name }}</h2></div>
-                        <hr>
-                        <div class="exam-limits">
-                            {% with contest_problem={'points': problem.points, 'partial': problem.contest_partial} %}
-                                {% include "problem/problem-limits.html" %}
-                            {% endwith %}
-                        </div>
-                        <div class="content-description">
-                            {% include "problem/problem-detail.html" %}
-                        </div>
+                        {% if room.statements_url %}
+                            <p>{{ _('Loading the problem...') }}</p>
+                        {% else %}
+                            {% include "proctor/statement.html" %}
+                        {% endif %}
                     </section>
                 {% endfor %}
             </div>

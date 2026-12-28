@@ -59,6 +59,14 @@ Học sinh bấm **Kết thúc bài thi**, xem bảng tổng kết rồi xác nh
 code còn dở. Em nào bấm nhầm thì mở trang chi tiết của em đó, bấm **Mở lại bài**;
 em vào lại bằng mã phòng và không được cộng thêm giờ.
 
+### Bảo vệ đề bài
+
+Công tắc **Bảo vệ đề bài** mặc định tắt. Khi bật, đề không nằm trong mã nguồn trang,
+in ra bị trắng, và phần lớn cách lưu trang hay tiện ích đọc chữ không lấy được đề. Học
+sinh vẫn đọc, cuộn và tìm bằng `Ctrl+F` như thường. Bật hoặc tắt giữa giờ chỉ có tác
+dụng khi học sinh tải lại phòng thi. Công tắc này không chặn được chụp màn hình, công cụ
+nhà phát triển và đề dạng PDF.
+
 ### Hết giờ và truất quyền
 
 Khi còn 5 phút và 1 phút, phòng thi hiện một dải nhắc trên đỉnh trang, kèm tên các

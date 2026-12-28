@@ -1,0 +1,12 @@
+<div class="exam-statement">
+    <div class="problem-title"><h2>{{ problem.i18n_name or problem.name }}</h2></div>
+    <hr>
+    <div class="exam-limits">
+        {% with contest_problem={'points': problem.points, 'partial': problem.contest_partial} %}
+            {% include "problem/problem-limits.html" %}
+        {% endwith %}
+    </div>
+    <div class="content-description">
+        {% include "problem/problem-detail.html" %}
+    </div>
+</div>

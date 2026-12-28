@@ -40,6 +40,10 @@ class ExamRoom {
         this.leaves(this.presence.leaveCount ?? this.room.leave_count);
         this.bind();
         this.resize();
+        if (this.room.statements_url) {
+            this.statements = new ExamStatements(this.room, examElement);
+            this.statements.load();
+        }
         for (const problem of this.room.problems) this.bindTab(problem);
         const initial = this.room.problems.find(p => p.code === location.hash.slice(1)) || this.room.problems[0];
         if (initial) {

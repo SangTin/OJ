@@ -10734,6 +10734,22 @@ msgstr "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau mộ
 msgid "Your exam has ended."
 msgstr "Bài thi của bạn đã kết thúc."
 
+msgid "protect problem statements"
+msgstr "bảo vệ đề bài"
+
+msgid ""
+"Keep problem statements out of the page source, printouts and most saved "
+"pages. Only applies to proctored contests."
+msgstr ""
+"Đề không nằm trong mã nguồn trang, bản in và hầu hết bản lưu trang. Chỉ áp "
+"dụng cho kỳ thi có giám sát."
+
+msgid "The problems cannot be printed or saved."
+msgstr "Không in hoặc lưu được đề bài."
+
+msgid "Loading the problem..."
+msgstr "Đang tải đề bài..."
+
 msgid "Time is up"
 msgstr "Đã hết giờ làm bài"
 

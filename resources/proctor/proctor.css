@@ -28,13 +28,14 @@ footer, #exam-notice[hidden], #exam-room [hidden] { display: none !important; }
 #exam-finish { overflow: auto; }
 #exam-panes { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 #exam-statements, #exam-right { min-width: 0; overflow-wrap: anywhere; }
-#exam-statements object { width: 100%; height: 72vh; }
-#exam-statements img { max-width: 100%; }
+.exam-statement object { width: 100%; height: 72vh; }
+.exam-statement img { max-width: 100%; }
 .exam-limits { margin: 12px 0 16px; }
 .exam-limits .problem-lang-limits:empty { display: none; }
 .exam-limits .lang-limit { margin-left: 0; }
 #exam-editor { height: max(280px, 48vh); }
 #exam-message, #test-cases { margin-top: 12px; }
+@media print { #exam-room.protected { display: none; } }
 @media (min-width: 1024px) {
     html, body { overflow: hidden; }
     #page-container { max-width: none; }

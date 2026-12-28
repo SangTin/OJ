@@ -38,6 +38,44 @@ class WorkspaceTests(ExamCase):
         self.assertRedirects(other.post(self.start), self.room)
         self.assertRedirects(self.client.get(self.room), self.start)
 
+    def protect(self):
+        self.problem.description = 'SECRET-STATEMENT'
+        self.problem.save(update_fields=['description'])
+        Contest.objects.update(proctor_protect_statement=True)
+        return reverse('contest_proctor_statements', args=['exam'])
+
+    def test_plain_statement(self):
+        self.protect()
+        Contest.objects.update(proctor_protect_statement=False)
+        self.open_exam()
+        self.assertIsNone(self.data()['statements_url'])
+        self.assertContains(self.client.get(self.room), 'SECRET-STATEMENT', count=1)
+
+    def test_protected_statement(self):
+        url = self.protect()
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.open_exam()
+        self.assertEqual(self.data()['statements_url'], url)
+        self.assertNotContains(self.client.get(self.room), 'SECRET-STATEMENT')
+        self.assertEqual(self.client.get(url).status_code, 405)
+        response = self.client.post(url)
+        self.assertEqual(list(response.json()), ['task'])
+        self.assertIn('SECRET-STATEMENT', response.json()['task'])
+        other = Client()
+        self.assertEqual(other.post(url).status_code, 302)
+        other.force_login(self.user)
+        self.assertEqual(other.post(url).status_code, 403)
+        self.assertRedirects(self.client.get(reverse('problem_raw', args=['task'])), self.room)
+        self.client.post(reverse('contest_proctor_finish', args=['exam']))
+        self.assertEqual(self.client.post(url).status_code, 403)
+
+    def test_protection_for_one_student(self):
+        self.protect()
+        Contest.objects.update(proctor_protect_statement=False)
+        self.contest.proctor_overrides.create(user=self.profile, feature='protect_statement', enabled=True)
+        self.open_exam()
+        self.assertNotContains(self.client.get(self.room), 'SECRET-STATEMENT')
+
     def check_outside(self, key='exam'):
         for name in ('contest_workspace', 'contest_proctor_start'):
             self.assertRedirects(self.client.get(reverse(name, args=[key])), reverse('contest_view', args=[key]))

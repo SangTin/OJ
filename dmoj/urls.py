@@ -291,6 +291,7 @@ urlpatterns = [
              name='contest_proctor_playback'),
         path('/proctor/result/<int:submission>', proctoring.Result.as_view(), name='contest_proctor_result'),
         path('/proctor/start', proctoring.start, name='contest_proctor_start'),
+        path('/proctor/statements', proctoring.statements, name='contest_proctor_statements'),
         path('/proctor/sync', proctoring.sync, name='contest_proctor_sync'),
         path('/proctor/submit/<str:problem>', proctoring.Submit.as_view(), name='contest_proctor_submit'),
         path('/comments', contests.ContestComments.as_view(), name='contest_comments'),

@@ -124,15 +124,15 @@ def workspace(request, contest):
 
     exam = participation.contest
     context = contest_statements(request, exam)
-    statements = context['contest_problems']
-    prefetch_related_objects(statements, 'data_files')
-    languages = room_languages(statements)
+    exam_problems = context['contest_problems']
+    prefetch_related_objects(exam_problems, 'data_files')
+    languages = room_languages(exam_problems)
     drafts = {draft.problem_id: draft for draft in session.drafts.all()}
     stats = submission_stats(participation)
     problems = [
         room_problem(problem, exam.get_label_for_problem(index), request.profile, drafts.get(problem.pk),
                      stats.get(problem.pk, {}), languages[problem.pk])
-        for index, problem in enumerate(statements)
+        for index, problem in enumerate(exam_problems)
     ]
     context.update(title=exam.name, contest=exam, ACE_URL=settings.ACE_URL, ignore_user_script=True, room=dict(
         ace_theme=request.profile.ace_theme, light_theme=settings.ACE_DEFAULT_LIGHT_THEME,
@@ -142,8 +142,28 @@ def workspace(request, contest):
         finish_url=reverse('contest_proctor_finish', args=[contest]),
         end_time=milliseconds(participation.end_time), sync_url=reverse('contest_proctor_sync', args=[contest]),
         result_url=reverse('contest_proctor_result', args=[contest, 0]),
+        statements_url=reverse('contest_proctor_statements', args=[contest]) if features['protect_statement'] else None,
     ))
     return render(request, 'proctor/workspace.html', context)
+
+
+# POST only, so that opening the address in a tab does not show the problems.
+@login_required
+@require_POST
+def statements(request, contest):
+    participation = request.participation
+    if not in_exam(participation, contest):
+        return error('session', 403)
+    session = get_active_session(request, participation)
+    features = effective_features(participation.contest, request.profile)
+    if not session or session.finished_at or needs_code(features, session):
+        return error('session', 403)
+    context = contest_statements(request, participation.contest)
+    prefetch_related_objects(context['contest_problems'], 'data_files')
+    return JsonResponse({
+        problem.code: render_to_string('proctor/statement.html', dict(context, problem=problem), request=request)
+        for problem in context['contest_problems']
+    })
 
 
 class Result(SubmissionTestCaseQuery):
