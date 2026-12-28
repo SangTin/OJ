@@ -4,15 +4,15 @@ from operator import attrgetter
 from django.conf import settings
 from django.core.cache import cache
 from django.db import models
-from django.db.models import CASCADE, SET_NULL
+from django.db.models import CASCADE
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 
-from judge.judgeapi import disconnect_judge, update_disable_judge
+from judge.judgeapi import disconnect_judge, update_disable_judge, update_judge_roles
 
-__all__ = ['Language', 'RuntimeVersion', 'Judge', 'Judge0Language']
+__all__ = ['Language', 'RuntimeVersion', 'Judge']
 
 
 class Language(models.Model):
@@ -53,8 +53,6 @@ class Language(models.Model):
 
     include_in_problem = models.BooleanField(verbose_name=_('Include in problems'), default=False,
                                              help_text=_('If true, this language will be added to all problems'))
-    judge0 = models.ForeignKey('Judge0Language', verbose_name=_('Judge0 language'), on_delete=SET_NULL, null=True, blank=True,
-                               help_text=_('If this language is supported by Judge0, it will be used for running custom tests.'))
 
     def runtime_versions(self):
         runtimes = OrderedDict()
@@ -123,22 +121,6 @@ class Language(models.Model):
         verbose_name_plural = _('languages')
 
 
-class Judge0Language(models.Model):
-    name = models.CharField(max_length=64, verbose_name=_('language name'))
-    monaco = models.CharField(max_length=64, verbose_name=_('monaco language ID'), blank=True)
-
-    def __str__(self):
-        return self.name
-
-    @cached_property
-    def display_name(self):
-        return self.name
-    
-    class Meta:
-        verbose_name = _('Judge0 language')
-        verbose_name_plural = _('Judge0 languages')
-        ordering = ['name']
-
 class RuntimeVersion(models.Model):
     language = models.ForeignKey(Language, verbose_name=_('language to which this runtime belongs'), on_delete=CASCADE)
     judge = models.ForeignKey('Judge', verbose_name=_('judge on which this runtime exists'), on_delete=CASCADE)
@@ -158,6 +140,12 @@ class Judge(models.Model):
                                                  'even if its key is correct.'))
     is_disabled = models.BooleanField(verbose_name=_('disable judge'), default=False,
                                       help_text=_('Whether this judge should be removed from judging queue.'))
+    grades_submissions = models.BooleanField(verbose_name=_('grade submissions'), default=True,
+                                             help_text=_('Whether this judge grades submissions. '
+                                                         'It needs the test data of the problems.'))
+    runs_code = models.BooleanField(verbose_name=_('run code'), default=True,
+                                    help_text=_('Whether this judge handles the Run button. '
+                                                'Judges that only run code are used first.'))
     tier = models.PositiveIntegerField(verbose_name=_('judge tier'), default=1,
                                        help_text=_('The tier of this judge. Only online judges of the minimum tier '
                                                    'will be used. This is used for high-availability.'))
@@ -185,6 +173,9 @@ class Judge(models.Model):
         self.save(update_fields=['is_disabled'])
 
     toggle_disabled.alters_data = True
+
+    def update_roles(self):
+        update_judge_roles(self)
 
     @classmethod
     def runtime_versions(cls):
@@ -219,6 +210,7 @@ class Judge(models.Model):
         ordering = ['name']
         verbose_name = _('judge')
         verbose_name_plural = _('judges')
+
 
 class CustomTestHistory(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

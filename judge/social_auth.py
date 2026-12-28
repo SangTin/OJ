@@ -9,6 +9,8 @@ from django.contrib.auth.models import User
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils.crypto import get_random_string
+from registration.models import RegistrationProfile
 from requests import HTTPError
 from reversion import revisions
 from social_core.backends.github import GithubOAuth2
@@ -55,25 +57,29 @@ def verify_email(backend, details, *args, **kwargs):
 
 
 def activate_user(user=None, is_new=False, *args, **kwargs):
-    """Activate an inactive user that was linked by email.
+    """Activate an account that was linked by email while still waiting for email confirmation.
 
     When a user registers via email but hasn't activated yet, and then logs in
     via OAuth (Google/GitHub/Facebook), associate_by_email links them to the
     inactive account. Since the OAuth provider has already verified the email,
     we can safely activate the account.
     """
-    if user and not user.is_active and not is_new:
-        user.is_active = True
-        user.save(update_fields=['is_active'])
+    if not user or user.is_active or is_new:
+        return
 
-        # Also mark the RegistrationProfile as activated if it exists
-        try:
-            from registration.models import RegistrationProfile
-            RegistrationProfile.objects.filter(user=user, activated=False).update(activated=True)
-        except Exception:
-            pass
+    # Banned and locked accounts are inactive too, and must stay that way.
+    pending = RegistrationProfile.objects.filter(user=user, activated=False)
+    if not pending.exists() or Profile.objects.filter(user=user, ban_reason__isnull=False).exists():
+        return
 
-        logger.info('Auto-activated user %s via OAuth email verification', user.username)
+    user.is_active = True
+    # Whoever registered never proved that they own the email, so their password must not open the account.
+    # A random password, unlike an unusable one, still lets the owner reset it by email.
+    user.set_password(get_random_string(32))
+    user.save(update_fields=['is_active', 'password'])
+    pending.update(activated=True)
+
+    logger.info('Auto-activated user %s via OAuth email verification', user.username)
 
 
 class SocialPostAuthForm(forms.Form):

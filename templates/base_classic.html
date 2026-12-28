@@ -95,7 +95,7 @@
         <script>
             window.notificationConfig = {
                 channel: 'notification_{{ NOTIFICATION_SECRET }}',
-                cacheKey: 'notif_cache_notification_{{ NOTIFICATION_SECRET }}',
+                cacheKey: 'notif_cache_notification_{{ NOTIFICATION_SECRET }}{% if quiet_exam %}_exam_{{ quiet_exam }}{% endif %}'{% if quiet_exam %}, quiet: true{% endif %},
                 clearCache: function () { try { localStorage.removeItem(this.cacheKey); } catch (e) {} },
                 ajaxUrl: '{{ url("notification_ajax") }}',
                 markReadUrl: '{{ url("notification_mark_read") }}',
@@ -196,6 +196,7 @@
         {{ misc_config.analytics|safe }}
     {% endif %}
 
+    {% if proctor_presence %}{% include "proctor/presence.html" %}{% endif %}
     {# Don't run userscript since it may be malicious #}
     {% if request.user.is_authenticated and request.profile.user_script and not request.user.is_impersonate and not tfa_in_progress and not ignore_user_script %}
         <script type="text/javascript">{{ request.profile.user_script|safe }}</script>
@@ -244,11 +245,12 @@
                 <li class="home-nav-element"><a href="{{ url('home') }}">{% include "site-logo-fragment.html" %}</a></li>
                 <li class="home-nav-element"><span class="nav-divider"></span></li>
                 <li class="home-menu-item"><a href="{{ url('home') }}" class="nav-home">{{ _('Home') }}</a></li>
-                {% for node in mptt_tree(nav_bar) recursive %}
+                {% for node in nav_tree(nav_bar, request.user) recursive %}
                     <li>
                         <a href="{{ node.path }}" class="nav-{{ node.key }}{% if node.key in nav_tab %} active{% endif %}">
                             {{ _(node.label) }}
-                            {% if not node.is_leaf_node() %}
+                            {% if node.badge %}<span class="nav-badge">{{ node.badge }}</span>{% endif %}
+                            {% if node.get_children() %}
                                 <div class="nav-expand">&gt;</div>
                             {% endif %}
                         </a>
@@ -348,9 +350,6 @@
                             {% if request.user.is_staff or request.user.is_superuser %}
                                 <li><a href="{{ url('admin:index') }}">{{ _('Admin') }}</a></li>
                             {% endif %}
-                            {% if perms.judge.approve_user %}
-                                <li><a href="{{ url('account_approval') }}">{{ _('Pending accounts') }}</a></li>
-                            {% endif %}
                             <li><a href="{{ url('user_edit_profile') }}">{{ _('Edit profile') }}</a></li>
                             {% if request.user.is_impersonate %}
                                 <li><a href="{{ url('impersonate-stop') }}">{{ _('Stop impersonating') }}</a></li>
@@ -378,6 +377,7 @@
     </div>
     <div id="nav-shadow"></div>
 </nav>
+{% if christmas and request.path == url('home') %}{% include "snow.html" %}{% endif %}
 {% if request.in_contest %}
     {% set current_contest = request.participation.contest %}
     <div id="contest-info">
@@ -410,7 +410,7 @@
             {{ render_django(misc_config.top_notification) }}
         {% endif %}
         {% if request.user.is_authenticated %}
-            <div class="alert alert-warning unread-notification-banner{% if not UNREAD_NOTIFICATION_COUNT %} hidden{% endif %}">
+            <div class="alert alert-warning unread-notification-banner{% if quiet_exam or not UNREAD_NOTIFICATION_COUNT %} hidden{% endif %}">
                 <i class="fa fa-bell" style="color:#e6a817;"></i>
                 <span>{{ _('You have unread notifications.') }}</span>
                 <a href="#" class="banner-open-notifications">{{ _('View') }}</a>

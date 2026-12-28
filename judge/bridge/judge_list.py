@@ -51,12 +51,13 @@ class JudgeList(object):
         self.judges = set()
         self.node_map = {}
         self.submission_map = {}
+        self.custom_run_map = {}  # run-id -> judge
         self.lock = RLock()
         self.min_tier = None
 
     def _handle_free_judge(self, judge):
         with self.lock:
-            if judge.tier > self.min_tier:
+            if not judge.grades_submissions or self.min_tier is None or judge.tier > self.min_tier:
                 return
 
             node = self.queue.first
@@ -94,7 +95,8 @@ class JudgeList(object):
             old = self.min_tier
             try:
                 self.min_tier = min(judge.tier for judge in self.judges
-                                    if judge.tier is not None and not judge.is_disabled)
+                                    if judge.tier is not None and not judge.is_disabled and
+                                    judge.grades_submissions)
             except ValueError:
                 self.min_tier = None
 
@@ -114,7 +116,8 @@ class JudgeList(object):
                         self._handle_free_judge(judge)
 
     def current_tier_judges(self):
-        return [judge for judge in self.judges if judge.tier == self.min_tier and not judge.is_disabled]
+        return [judge for judge in self.judges if judge.tier == self.min_tier and not judge.is_disabled and
+                judge.grades_submissions]
 
     def should_reserve_judge(self):
         judges = self.current_tier_judges()
@@ -145,6 +148,17 @@ class JudgeList(object):
                     judge.is_disabled = is_disabled
             self._update_min_tier()
 
+    def update_judge_roles(self, judge_id, grades_submissions, runs_code):
+        with self.lock:
+            for judge in self.judges:
+                if judge.name == judge_id:
+                    judge.grades_submissions = grades_submissions
+                    judge.runs_code = runs_code
+            self._update_min_tier()
+            for judge in self.current_tier_judges():
+                if not judge.working:
+                    self._handle_free_judge(judge)
+
     def remove(self, judge):
         with self.lock:
             sub = judge.get_current_submission()
@@ -153,6 +167,7 @@ class JudgeList(object):
                     del self.submission_map[sub]
                 except KeyError:
                     pass
+                self.custom_run_map.pop(sub, None)
             self.judges.discard(judge)
             self._update_min_tier()
 
@@ -170,7 +185,8 @@ class JudgeList(object):
     def on_judge_free(self, judge, submission):
         logger.info('Judge available after grading %d: %s', submission, judge.name)
         with self.lock:
-            del self.submission_map[submission]
+            self.custom_run_map.pop(submission, None)
+            self.submission_map.pop(submission, None)
             judge._working = False
             self._handle_free_judge(judge)
 
@@ -239,3 +255,56 @@ class JudgeList(object):
                 logger.info('Queued submission: %d', id)
                 if self.queue.is_long_queue():
                     on_long_queue.delay(self.queue.counts)
+
+    def custom_run(self, run_id, language, source, stdin, expected_output, time_limit, memory_limit):
+        """Queue a custom run on any free judge that supports the language.
+
+        Custom runs yield to submissions: a run is only started when a judge
+        is free *now*; otherwise the caller gets `False` and the site should
+        tell the user to retry. This keeps run code from ever delaying
+        contest submissions.
+        """
+        with self.lock:
+            if run_id in self.custom_run_map:
+                return False
+            if len(self.custom_run_map) >= self._custom_run_queue_limit():
+                logger.warning('Custom run %s rejected: too many runs in flight', run_id)
+                return False
+
+            runners = [judge for judge in self.judges if judge.runs_code and not judge.is_disabled]
+            tier = min((judge.tier for judge in runners), default=None)
+            available = [judge for judge in runners
+                         if judge.tier == tier and language in judge.executors and not judge.working]
+            if not available:
+                logger.info('No free judge for custom run %s', run_id)
+                return False
+
+            # Keep the judges that grade submissions free for as long as possible.
+            judge = min(available, key=lambda judge: (judge.grades_submissions, judge.load, random()))
+            logger.info('Dispatched custom run %s to: %s', run_id, judge.name)
+            try:
+                judge.submit_custom_run(run_id, language, source, stdin, expected_output, time_limit, memory_limit)
+            except Exception:
+                logger.exception('Failed to dispatch custom run %s to %s', run_id, judge.name)
+                return False
+            self.custom_run_map[run_id] = judge
+            return True
+
+    @staticmethod
+    def _custom_run_queue_limit():
+        from django.conf import settings as dj_settings
+        return getattr(dj_settings, 'RUN_CODE_QUEUE_LIMIT', 20)
+
+    def abort_custom_run(self, run_id):
+        with self.lock:
+            judge = self.custom_run_map.pop(run_id, None)
+        if judge is None:
+            return False
+        judge.abort_custom_run(run_id)
+        return True
+
+    def on_custom_run_free(self, judge, run_id):
+        with self.lock:
+            self.custom_run_map.pop(run_id, None)
+            judge._working = False
+            self._handle_free_judge(judge)

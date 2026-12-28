@@ -14,6 +14,7 @@
     </button>
 </div>
 
+<div class="h-scrollable-table">
 <table class="storage-table table"{% if archived %} data-archive-retention-days="{{ archive_retention_days }}"{% endif %}>
     <thead>
         <tr>
@@ -131,3 +132,4 @@
         {% endfor %}
     </tbody>
 </table>
+</div>

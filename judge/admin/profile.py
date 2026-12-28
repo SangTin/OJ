@@ -8,7 +8,7 @@ from django.utils.translation import gettext, gettext_lazy as _, ngettext
 from reversion.admin import VersionAdmin
 
 from judge.models import Profile, WebAuthnCredential
-from judge.utils.account_approval import approve_profile, finish_approval
+from judge.utils.account_approval import approve_profile, finish_approval, invalidate_pending_account_count
 from judge.utils.views import NoBatchDeleteMixin
 from judge.widgets import AdminAceWidget, AdminMartorWidget, AdminSelect2MultipleWidget, AdminSelect2Widget
 
@@ -62,8 +62,8 @@ class WebAuthnInline(admin.TabularInline):
 class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
     fields = ('user', 'display_rank', 'badges', 'display_badge', 'about', 'organizations', 'vnoj_points', 'timezone',
               'language', 'ace_theme', 'math_engine', 'last_access', 'ip', 'mute', 'is_unlisted', 'allow_tagging',
-              'notes', 'username_display_override', 'ban_reason', 'is_approved', 'is_totp_enabled', 'ip_auth',
-              'user_script', 'current_contest')
+              'notes', 'username_display_override', 'ban_reason', 'is_approved', 'must_change_password',
+              'is_totp_enabled', 'ip_auth', 'user_script', 'current_contest')
     readonly_fields = ('user',)
     list_display = ('admin_user_admin', 'email', 'is_approved', 'is_totp_enabled', 'timezone_full',
                     'date_joined', 'last_access', 'ip', 'show_public')
@@ -182,6 +182,8 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
         if change and 'is_approved' in form.changed_data and obj.is_approved:
             if not finish_approval(obj, request):
                 self.warn_unemailed(request, [obj.username])
+        elif form.changed_data and {'is_approved', 'ban_reason'} & set(form.changed_data):
+            invalidate_pending_account_count()
 
 
 class UserAdmin(OldUserAdmin):

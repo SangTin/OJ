@@ -95,6 +95,10 @@ class Contest(models.Model):
     registration_end = models.DateTimeField(verbose_name=_('registration end time'),
                                             blank=True, null=True, default=None)
     time_limit = models.DurationField(verbose_name=_('time limit'), blank=True, null=True)
+    full_time_limit = models.BooleanField(verbose_name=_('full time for late entrants'), default=False,
+                                          help_text=_('Users can no longer join once the remaining time is shorter '
+                                                      'than the time limit, so everyone who joins gets the full '
+                                                      'time.'))
     frozen_last_minutes = models.IntegerField(verbose_name=_('frozen last minutes'), default=0,
                                               help_text=_('If set, the scoreboard will be frozen for the last X '
                                                           'minutes. Only available for ICPC and VNOJ format.'))
@@ -122,6 +126,39 @@ class Contest(models.Model):
     push_announcements = models.BooleanField(verbose_name=_('push announcements'),
                                              help_text=_('Notify users when there are new announcements.'),
                                              default=False)
+    proctor_enabled = models.BooleanField(
+        verbose_name=_('proctored contest'), default=False,
+        help_text=_('Students cannot leave after entering the monitored exam room. '
+                    'Set a time limit for long homework contests.'),
+    )
+    proctor_require_code = models.BooleanField(
+        verbose_name=_('require room code'), default=True,
+        help_text=_('Require a room code to enter the exam room. Only applies to proctored contests.'),
+    )
+    proctor_quiet_notifications = models.BooleanField(
+        verbose_name=_('quiet notifications'), default=True,
+        help_text=_('Show only notifications for this contest. Only applies to proctored contests.'),
+    )
+    proctor_lock_clipboard = models.BooleanField(
+        verbose_name=_('lock clipboard'), default=True,
+        help_text=_('Only allow copying and pasting inside the exam room. Only applies to proctored contests.'),
+    )
+    proctor_block_shortcuts = models.BooleanField(
+        verbose_name=_('block keyboard shortcuts'), default=True,
+        help_text=_('Block restricted keyboard shortcuts. Only applies to proctored contests.'),
+    )
+    proctor_fullscreen = models.BooleanField(
+        verbose_name=_('require full screen'), default=True,
+        help_text=_('Require students to stay in full screen. Only applies to proctored contests.'),
+    )
+    proctor_idle_check = models.BooleanField(
+        verbose_name=_('check for inactivity'), default=True,
+        help_text=_('Detect when students are inactive. Only applies to proctored contests.'),
+    )
+    proctor_extension_check = models.BooleanField(
+        verbose_name=_('check browser extensions'), default=True,
+        help_text=_('Check for browser extensions that interfere with the exam. Only applies to proctored contests.'),
+    )
     rating_floor = models.IntegerField(verbose_name=_('rating floor'), null=True, blank=True,
                                        help_text=_('Do not rate users who have a lower rating.'))
     rating_ceiling = models.IntegerField(verbose_name=_('rating ceiling'), null=True, blank=True,
@@ -257,6 +294,13 @@ class Contest(models.Model):
         if self.registration_end and self.end_time and self.registration_end >= self.end_time:
             raise ValidationError('Registration window must end before the contest ends.')
 
+        if self.full_time_limit:
+            if not self.time_limit:
+                raise ValidationError(_('Set a time limit to give late entrants the full time.'))
+            if self.start_time and self.end_time and self.join_deadline <= self.start_time:
+                raise ValidationError(_('To give late entrants the full time, the contest must be longer than the '
+                                        'time limit. Set a later end time.'))
+
         self.format_class.validate(self.format_config)
 
         try:
@@ -371,6 +415,15 @@ class Contest(models.Model):
     @cached_property
     def can_join(self):
         return self.start_time <= self._now
+
+    @property
+    def join_deadline(self):
+        if self.full_time_limit and self.time_limit:
+            return self.end_time - self.time_limit
+
+    @property
+    def is_join_closed(self):
+        return self.join_deadline is not None and self.join_deadline < self._now
 
     @cached_property
     def frozen_time(self):
@@ -621,7 +674,7 @@ class ContestAnnouncement(models.Model):
     date = models.DateTimeField(verbose_name=_('announcement timestamp'), auto_now_add=True)
 
     def send(self):
-        if not self.contest.push_announcements:
+        if not self.contest.push_announcements and not self.contest.proctor_enabled:
             return
         from judge.tasks import send_contest_announcement
         send_contest_announcement.delay(self.id)
@@ -697,6 +750,14 @@ class ContestParticipation(models.Model):
     @property
     def live(self):
         return self.virtual == self.LIVE
+
+    @cached_property
+    def is_proctored(self):
+        if not self.live:
+            return False
+
+        from judge.models.proctoring import ProctorFeature, effective_features
+        return effective_features(self.contest, self.user)[ProctorFeature.ENABLED]
 
     @property
     def spectate(self):

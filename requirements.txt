@@ -38,14 +38,15 @@ lupa
 netaddr
 webauthn<1
 bleach[css]
-markdown2 @ git+https://github.com/VNOI-Admin/python-markdown2.git
+markdown2 @ git+https://github.com/VNOI-Admin/python-markdown2.git@60ef5410777363d52ee8034e9481bd8cfd2e79bd
 discord-webhook
 django-admin-sortable2
 icalendar
 # This is a celery dependency whose latest major version is breaking everything.
 importlib-metadata<5
 django-storages[s3]
-django-oauth-toolkit
+django-oauth-toolkit==3.4.1
 # Newer cryptography (pulled in by django-storages/django-oauth-toolkit) breaks the site; jwcrypto>=1.6.1 needs it.
 cryptography==45.0.5
 jwcrypto<1.6.1
+openpyxl==3.1.5

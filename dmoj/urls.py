@@ -9,11 +9,13 @@ from django.urls import include, path, re_path, reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
+from judge import mcp, mcp_auth
 from judge.feed import AtomBlogFeed, AtomCommentFeed, AtomProblemFeed, BlogFeed, CommentFeed, ProblemFeed
 from judge.sitemap import sitemaps
 from judge.views import TitledTemplateView, api, blog, comment, contests, customtest, language, license, mailgun, \
-    notification, organization, preview, problem, problem_download, problem_manage, ranked_submission, register, \
-    stats, status, submission, tag, tasks, ticket, two_factor, user, widgets
+    notification, organization, preview, problem, problem_download, problem_manage, proctoring, \
+    proctoring_monitor, ranked_submission, register, stats, status, submission, tag, tasks, ticket, two_factor, user, \
+    widgets
 from judge.views.account_approval import AccountApprovalAction, PendingAccountList
 from judge.views.magazine import MagazinePage
 from judge.views.misc_config import MiscConfigEdit
@@ -26,6 +28,8 @@ from judge.views.select2 import AssigneeSelect2View, CommentSelect2View, Contest
     OrganizationUserSearchSelect2View, OrganizationUserSelect2View, ProblemSelect2View, \
     PublicProblemSelect2View, TagGroupSelect2View, TagSelect2View, TicketUserSelect2View, \
     UserSearchSelect2View, UserSelect2View
+from judge.views.user_import import BulkUserImport, ContestantImport, OrganizationUserImport, \
+    UserImportDownload, UserImportTemplate
 from judge.views.widgets import martor_image_uploader
 from martor.views import markdown_search_user
 
@@ -105,6 +109,12 @@ def paged_list_view(view, name):
 
 
 urlpatterns = [
+    path('mcp', mcp.endpoint, name='mcp'),
+    path('mcp/register', mcp_auth.register, name='mcp_register'),
+    path('.well-known/oauth-protected-resource/mcp', mcp_auth.protected_resource_metadata,
+         name='mcp_resource_metadata'),
+    path('.well-known/oauth-authorization-server', mcp_auth.authorization_server_metadata,
+         name='mcp_authorization_metadata'),
     path('', blog.PostList.as_view(template_name='home.html', title=_('Home')), kwargs={'page': 1}, name='home'),
     path('500/', exception),
     path('admin/', admin.site.urls),
@@ -213,6 +223,9 @@ urlpatterns = [
         path('find', user.user_ranking_redirect, name='user_ranking_redirect'),
         path('approval/', PendingAccountList.as_view(), name='account_approval'),
         path('approval/action', AccountApprovalAction.as_view(), name='account_approval_action'),
+        path('import/', BulkUserImport.as_view(), name='user_import'),
+        path('import/download/<str:token>', UserImportDownload.as_view(), name='user_import_download'),
+        path('import/template.xlsx', UserImportTemplate.as_view(), name='user_import_template'),
     ])),
 
     path('user', user.UserAboutPage.as_view(), name='user_page'),
@@ -252,6 +265,7 @@ urlpatterns = [
     path('contests.ics', contests.ContestICal.as_view(), name='contest_ical'),
     path('contests/<int:year>/<int:month>/', contests.ContestCalendar.as_view(), name='contest_calendar'),
     path('contests/new', contests.CreateContest.as_view(), name='contest_new'),
+    path('contests/contestants/import', ContestantImport.as_view(), name='contestant_import'),
     path('contests/tag/<int:pk>', include([
         path('', contests.ContestTagDetail.as_view(), name='contest_tag'),
         path('/ajax', contests.ContestTagDetailAjax.as_view(), name='contest_tag_ajax'),
@@ -259,9 +273,29 @@ urlpatterns = [
 
     path('contest/<str:contest>', include([
         path('', contests.ContestDetail.as_view(), name='contest_view'),
+        path('/proctor', proctoring.workspace, name='contest_workspace'),
+        path('/proctor/finish', proctoring.finish, name='contest_proctor_finish'),
+        path('/proctor/code', proctoring_monitor.Code.as_view(), name='contest_proctor_code'),
+        path('/proctor/code/data', proctoring_monitor.CodeData.as_view(), name='contest_proctor_code_data'),
+        path('/proctor/code/rotate', proctoring_monitor.Rotate.as_view(), name='contest_proctor_code_rotate'),
+        path('/proctor/monitor/<int:participation>/reopen', proctoring_monitor.Reopen.as_view(),
+             name='contest_proctor_reopen'),
+        path('/proctor/monitor', proctoring_monitor.Monitor.as_view(), name='contest_proctor_monitor'),
+        path('/proctor/monitor/data', proctoring_monitor.Data.as_view(), name='contest_proctor_monitor_data'),
+        path('/proctor/monitor/settings', proctoring_monitor.Settings.as_view(),
+             name='contest_proctor_monitor_settings'),
+        path('/proctor/monitor/<int:participation>', proctoring_monitor.Detail.as_view(),
+             name='contest_proctor_detail'),
+        path('/proctor/monitor/<int:participation>/playback/<str:problem>', proctoring_monitor.Playback.as_view(),
+             name='contest_proctor_playback'),
+        path('/proctor/result/<int:submission>', proctoring.Result.as_view(), name='contest_proctor_result'),
+        path('/proctor/start', proctoring.start, name='contest_proctor_start'),
+        path('/proctor/sync', proctoring.sync, name='contest_proctor_sync'),
+        path('/proctor/submit/<str:problem>', proctoring.Submit.as_view(), name='contest_proctor_submit'),
         path('/comments', contests.ContestComments.as_view(), name='contest_comments'),
         path('/all', contests.ContestAllProblems.as_view(), name='contest_all_problems'),
         path('/edit', contests.EditContest.as_view(), name='contest_edit'),
+        path('/contestants/import', ContestantImport.as_view(), name='contest_contestant_import'),
         path('/delete', contests.ContestDelete.as_view(), name='contest_delete'),
         path('/moss', contests.ContestMossView.as_view(), name='contest_moss'),
         path('/moss/delete', contests.ContestMossDelete.as_view(), name='contest_moss_delete'),
@@ -345,6 +379,8 @@ urlpatterns = [
              paged_list_view(organization.SubmissionListOrganization, 'submission_list_organization')),
         path('/problem-create', organization.ProblemCreateOrganization.as_view(), name='problem_create_organization'),
         path('/contest-create', organization.ContestCreateOrganization.as_view(), name='contest_create_organization'),
+        path('/contestants/import', ContestantImport.as_view(), name='organization_contestant_import'),
+        path('/users/import', OrganizationUserImport.as_view(), name='organization_user_import'),
 
         path('/request', organization.RequestJoinOrganization.as_view(), name='request_organization'),
         path('/request/<int:rpk>', organization.OrganizationRequestDetail.as_view(),

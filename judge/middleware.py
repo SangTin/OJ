@@ -9,7 +9,7 @@ from django.contrib import auth
 from django.contrib.auth.models import User
 from django.contrib.sites.shortcuts import get_current_site
 from django.core.cache import cache
-from django.http import HttpResponse, HttpResponseForbidden, HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseForbidden, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import Resolver404, resolve, reverse
 from django.utils.encoding import force_bytes
@@ -17,6 +17,7 @@ from requests.exceptions import HTTPError
 
 from judge.ip_auth import IPBasedAuthBackend
 from judge.models import MiscConfig, Organization
+from judge.utils.proctoring import get_active_session, proctor_home_url
 
 try:
     import uwsgi
@@ -69,7 +70,7 @@ class DMOJLoginMiddleware(object):
                     request.path not in (login_2fa_path, logout_path, webauthn_path) and
                     not request.path.startswith(settings.STATIC_URL)):
                 return HttpResponseRedirect(login_2fa_path + '?next=' + quote(request.get_full_path()))
-            elif (request.session.get('password_pwned', False) and
+            elif ((request.session.get('password_pwned', False) or profile.must_change_password) and
                     request.path not in (change_password_path, change_password_done_path,
                                          login_2fa_path, logout_path) and
                     not request.path.startswith(settings.STATIC_URL) and
@@ -137,6 +138,23 @@ class DMOJImpersonationMiddleware(object):
 
 
 class ContestMiddleware(object):
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        name = request.resolver_match.url_name or ''
+        if not name.startswith('problem_') and name != 'contest_all_problems':
+            return
+        participation = request.participation
+        if not participation or not participation.is_proctored:
+            return
+        active = get_active_session(request, participation)
+        if request.method in ('GET', 'HEAD'):
+            if active and name == 'problem_pdf':
+                return
+            if active:
+                return HttpResponseRedirect(proctor_home_url(participation.contest))
+            return HttpResponseRedirect(reverse('contest_proctor_start', args=(participation.contest.key,)))
+        if not active:
+            return JsonResponse({'error': 'session'}, status=403)
+
     def __init__(self, get_response):
         self.get_response = get_response
 
@@ -258,6 +276,7 @@ class OrganizationSubdomainMiddleware(object):
             response.context_data['logo_override_image'] = request.organization.logo_override_image
         return response
 
+
 class VNOJUISwitchMiddleware(object):
     def __init__(self, get_response):
         self.get_response = get_response
@@ -273,7 +292,7 @@ class VNOJUISwitchMiddleware(object):
             query.pop('switch_ui')
             if query:
                 path += '?' + query.urlencode()
-            
+
             response = HttpResponseRedirect(path)
             # Set cookie for 1 year
             response.set_cookie('vnoj_ui_version', switch_ui, max_age=31536000, path='/')

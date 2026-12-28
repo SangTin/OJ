@@ -37,6 +37,13 @@ app.conf.beat_schedule = {
             'expires': 60 * 60 * 24,
         },
     },
+    'delete-old-proctoring-data': {
+        'task': 'judge.tasks.proctoring.delete_old_proctoring_data',
+        'schedule': crontab(minute=0, hour=1),
+        'options': {
+            'expires': 60 * 60 * 24,
+        },
+    },
     'update-hot-problems': {
         'task': 'judge.tasks.problem.update_hot_problems',
         'schedule': crontab(minute='*/10'),

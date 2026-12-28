@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block media %}
+    <style>
+        #exam-start-form {
+            margin: 50px auto 0;
+            display: block;
+            max-width: 800px;
+        }
+
+        #room-code {
+            width: 100%;
+        }
+
+        .button-line {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <form id="exam-start-form" method="post" class="form-area">
+        {% csrf_token %}
+        <h2 style="text-align: center; margin-bottom: 30px;">{{ _('Contest') }}: {{ contest.name }}</h2>
+        <p>{{ _('Your exam ends at') }} {{ end_time|date(_("F j, Y, G:i T")) }}</p>
+        <ul>
+            <li>{{ _('Leaving the page and typing are recorded.') }}</li>
+            <li>{{ _('The exam runs in one browser at a time.') }}</li>
+            {% if features.lock_clipboard %}<li>{{ _('You can only copy and paste within the exam room.') }}</li>{% endif %}
+            {% if features.block_shortcuts %}<li>{{ _('Keyboard shortcuts are restricted.') }}</li>{% endif %}
+            {% if features.fullscreen %}<li>{{ _('You must stay in full screen.') }}</li>{% endif %}
+            {% if features.idle_check %}<li>{{ _('Periods of inactivity are recorded.') }}</li>{% endif %}
+            {% if features.extension_check %}<li>{{ _('The exam checks for browser extensions.') }}</li>{% endif %}
+        </ul>
+        {% if needs_code %}
+            {% if code_error %}
+                <div id="form-errors" role="alert">
+                    <p class="error">{{ code_error }}</p>
+                </div>
+            {% endif %}
+            <p><label for="room-code">{{ _('Room code') }}</label></p>
+            <p><input id="room-code" type="text" name="code" inputmode="numeric" autocomplete="off" maxlength="6" autofocus required></p>
+        {% endif %}
+        {% if active and not needs_code %}
+            <p>{{ _('Your exam session is open in this browser.') }}</p>
+        {% elif existing and not active %}
+            <p>{{ _('Moving the exam to this browser will be recorded.') }}</p>
+        {% endif %}
+        <p class="button-line">
+            {% if active and not needs_code %}
+                <a class="button" href="{{ url('contest_workspace', contest.key) }}">{{ _('Enter exam room') }}</a>
+            {% elif active %}
+                <button type="submit">{{ _('Enter exam room') }}</button>
+            {% elif existing %}
+                <button type="submit">{{ _('Continue in this browser') }}</button>
+            {% else %}
+                <button type="submit">{{ _('Start') }}</button>
+            {% endif %}
+        </p>
+    </form>
+{% endblock %}

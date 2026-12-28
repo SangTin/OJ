@@ -117,6 +117,7 @@ VNOJ_PROBLEM_TIMELIMIT_LIMIT = 5
 # Maximum contest duration (day) that a user can set for a contest
 # without the `long_contest_duration` permission
 VNOJ_CONTEST_DURATION_LIMIT = 14
+PROCTOR_RETENTION_DAYS = 30
 # Maximum number of test cases that a user can create for a problem
 # without the `create_mass_testcases` permission
 VNOJ_TESTCASE_HARD_LIMIT = 100
@@ -293,9 +294,12 @@ DMOJ_PROBLEM_MAX_SAMPLE_CASES = 5
 
 RUN_CODE_MAX_REQUESTS = 10  # max run-code requests per window per user
 RUN_CODE_WINDOW = 60  # seconds
+RUN_CODE_TIME_LIMIT = 5  # seconds, CPU time limit for a custom run
+RUN_CODE_MEMORY_LIMIT = 262144  # KB, memory limit for a custom run
+RUN_CODE_RESULT_TTL = 60  # seconds the result stays in cache before the client must have polled it
+RUN_CODE_WAIT_TIMEOUT = 30  # seconds a request waits for the judge to finish before returning timeout
+RUN_CODE_QUEUE_LIMIT = 20  # max queued custom runs site-wide before rejecting new ones
 
-JUDGE0_API_URL = None  # e.g. 'http://localhost:2358'
-JUDGE0_AUTH_TOKEN = ''
 DMOJ_RATING_COLORS = True
 DMOJ_EMAIL_THROTTLING = (10, 60)
 VNOJ_DISCORD_WEBHOOK_THROTTLING = (10, 60)  # Max 10 messages in 60 seconds
@@ -604,6 +608,7 @@ TEMPLATES = [
                 'judge.template_context.site_name',
                 'judge.template_context.site_theme',
                 'judge.template_context.misc_config',
+                'judge.template_context.proctoring',
                 'judge.template_context.math_setting',
                 'social_django.context_processors.backends',
                 'social_django.context_processors.login_redirect',
@@ -896,17 +901,29 @@ OAUTH_ONLY = False
 
 # https://django-oauth-toolkit.readthedocs.io/en/latest/settings.html#settings
 OAUTH2_PROVIDER = {
-    'OAUTH2_VALIDATOR_CLASS': 'judge.oauth_validator.VNOIOAuthValidator',
+    'OAUTH2_VALIDATOR_CLASS': 'judge.mcp_auth.MCPOAuthValidator',
     'PKCE_REQUIRED': False,
     # only required if using OpenID Connect
     # 'OIDC_ENABLED': True,
     # 'OIDC_RSA_PRIVATE_KEY': '',
+    'DEFAULT_SCOPES': ['openid', 'profile', 'email'],
     'SCOPES': {
+        'mcp': 'Manage problems and contests through MCP',
         'openid': 'OpenID Connect',
         'profile': 'Your profile',
         'email': 'Your email address',
     },
 }
+
+# MCP is opt-in and uses a distinct OAuth scope and resource audience.
+MCP_ENABLED = False
+MCP_ACCESS_TOKEN_EXPIRE_SECONDS = 3600
+MCP_REFRESH_TOKEN_EXPIRE_SECONDS = 7 * 24 * 60 * 60
+MCP_RESOURCE_URL = ''
+MCP_ALLOWED_REDIRECT_URIS = ('https://claude.ai/api/mcp/auth_callback',)
+MCP_ALLOW_LOOPBACK_REDIRECTS = False
+MCP_REGISTRATION_LIMIT = 10
+MCP_ALLOWED_ORIGINS = ()
 
 try:
     with open(os.path.join(os.path.dirname(__file__), 'local_settings.py')) as f:

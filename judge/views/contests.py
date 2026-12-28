@@ -13,8 +13,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured, ObjectDoesNotExist, PermissionDenied
 from django.db import IntegrityError, transaction
-from django.db.models import BooleanField, Case, Count, F, FloatField, IntegerField, Max, Min, OuterRef, Q, Subquery, \
-    Sum, Value, When
+from django.db.models import BooleanField, Case, Count, Exists, F, FloatField, IntegerField, Max, Min, OuterRef, Q, \
+    Subquery, Sum, Value, When
 from django.db.models.expressions import CombinedExpression
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponse, HttpResponseForbidden, HttpResponseRedirect, JsonResponse
@@ -23,6 +23,7 @@ from django.template.defaultfilters import date as date_filter, floatformat
 from django.template.loader import get_template
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.functional import cached_property
 from django.utils.html import _json_script_escapes, escape, format_html
 from django.utils.safestring import mark_safe
@@ -33,6 +34,7 @@ from django.views.generic.detail import DetailView, SingleObjectMixin
 from django.views.generic.edit import CreateView, UpdateView
 from django.views.generic.list import BaseListView
 from icalendar import Calendar as ICalendar, Event
+from jinja2.utils import htmlsafe_json_dumps
 from reversion import revisions
 
 
@@ -49,6 +51,7 @@ from judge.utils.cms import parse_csv_ranking
 from judge.utils.infinite_paginator import InfinitePaginationMixin
 from judge.utils.opengraph import generate_opengraph
 from judge.utils.problems import _get_result_data, user_attempted_ids, user_completed_ids
+from judge.utils.proctoring import locked, proctor_home_url
 from judge.utils.raw_sql import use_straight_join
 from judge.utils.stats import get_bar_chart, get_pie_chart, get_stacked_bar_chart
 from judge.utils.views import SingleObjectFormView, TitleMixin, \
@@ -130,6 +133,8 @@ class ContestList(InfinitePaginationMixin, TitleMixin, ContestListMixin, ListVie
         context = super(ContestList, self).get_context_data(**kwargs)
         present, active, future = [], [], []
         finished = set()
+        context['exam_finished'] = {}
+        context['exam_locked'] = locked(self.request.participation)
         for contest in self._get_queryset().exclude(end_time__lt=self._now):
             if contest.start_time > self._now:
                 future.append(contest)
@@ -139,10 +144,13 @@ class ContestList(InfinitePaginationMixin, TitleMixin, ContestListMixin, ListVie
         if self.request.user.is_authenticated:
             for participation in ContestParticipation.objects.filter(virtual=0, user=self.request.profile,
                                                                      contest_id__in=present) \
-                    .select_related('contest') \
+                    .select_related('contest', 'proctor_session') \
                     .prefetch_related('contest__authors', 'contest__curators', 'contest__testers') \
                     .annotate(key=F('contest__key')):
-                if participation.ended:
+                session = getattr(participation, 'proctor_session', None)
+                if session and session.finished_at:
+                    context['exam_finished'][participation.contest_id] = session.finished_at
+                if participation.ended or participation.contest_id in context['exam_finished']:
                     finished.add(participation.contest.key)
                 else:
                     active.append(participation)
@@ -209,7 +217,7 @@ class ContestMixin(object):
         if self.request.user.is_authenticated:
             try:
                 context['live_participation'] = (
-                    self.request.profile.contest_history.get(
+                    self.request.profile.contest_history.select_related('proctor_session').get(
                         contest=self.object,
                         virtual=ContestParticipation.LIVE,
                     )
@@ -223,6 +231,11 @@ class ContestMixin(object):
             context['live_participation'] = None
             context['has_joined'] = False
 
+        live = context['live_participation']
+        if live and not self.object.ended:
+            session = getattr(live, 'proctor_session', None)
+            context['exam_finished_at'] = session and session.finished_at
+            context['exam_locked'] = self.is_in_contest and locked(self.request.participation)
         context['now'] = self.object._now
         context['is_in_contest'] = self.is_in_contest
         context['is_editor'] = self.is_editor
@@ -389,6 +402,20 @@ class ContestComments(ContestMixin, CommentedDetailView):
         return 'c:%s' % self.object.key
 
 
+def contest_statements(request, contest):
+    problems = Problem.objects.filter(contests__contest=contest).select_related('license') \
+        .annotate(contest_points=F('contests__points'), contest_partial=F('contests__partial'),
+                  max_submissions=F('contests__max_submissions')) \
+        .order_by('contests__order').add_i18n_name(request.LANGUAGE_CODE).add_i18n_description(request.LANGUAGE_CODE)
+    for problem in problems:
+        problem.points = problem.contest_points
+    return {
+        'contest_problems': problems,
+        'completed_problem_ids': user_completed_ids(request.profile) if request.user.is_authenticated else [],
+        'attempted_problem_ids': user_attempted_ids(request.profile) if request.user.is_authenticated else [],
+    }
+
+
 class ContestAllProblems(ContestMixin, TitleMixin, DetailView):
     template_name = 'contest/contest-all-problems.html'
 
@@ -401,20 +428,7 @@ class ContestAllProblems(ContestMixin, TitleMixin, DetailView):
         if not self.can_view_all_problems:
             raise Http404()
 
-        context['contest_problems'] = Problem.objects.filter(contests__contest=self.object) \
-            .order_by('contests__order') \
-            .add_i18n_name(self.request.LANGUAGE_CODE) \
-            .add_i18n_description(self.request.LANGUAGE_CODE)
-
-        # convert to problem points in contest instead of actual points
-        points_list = list(self.object.contest_problems.values_list('points').order_by('order'))
-        for idx, p in enumerate(context['contest_problems']):
-            p.points = points_list[idx][0]
-
-        authenticated = self.request.user.is_authenticated
-        context['completed_problem_ids'] = user_completed_ids(self.request.profile) if authenticated else []
-        context['attempted_problem_ids'] = user_attempted_ids(self.request.profile) if authenticated else []
-
+        context.update(contest_statements(self.request, self.object))
         return context
 
 
@@ -548,14 +562,41 @@ class ContestRegister(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View)
         return HttpResponseRedirect(reverse('contest_view', args=(contest.key,)))
 
 
+def exam_locked_message(request):
+    link = format_html('<a href="{}">{}</a>', proctor_home_url(request.participation.contest),
+                       _('Back to the exam room'))
+    return generic_message(request, _('Finish your exam before leaving.'), link, 403)
+
+
 class ContestJoin(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
+    def get_queryset(self):
+        finished = ContestParticipation.objects.filter(contest=OuterRef('pk'), user=self.request.profile,
+                                                       virtual=0, proctor_session__finished_at__isnull=False)
+        return super().get_queryset().annotate(exam_finished=Exists(finished))
+
+    def dispatch(self, request, *args, **kwargs):
+        if locked(request.participation):
+            if request.participation.contest.key == kwargs['contest']:
+                return redirect(proctor_home_url(request.participation.contest))
+            return exam_locked_message(request)
+        return super().dispatch(request, *args, **kwargs)
+
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
+        if self.object.exam_finished and not self.object.ended:
+            return generic_message(request, _('Exam finished'), _('You have finished this exam.'), 403)
         return self.show_entry_form()
 
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
+        if self.object.exam_finished and not self.object.ended:
+            return generic_message(request, _('Exam finished'), _('You have finished this exam.'), 403)
         return self.handle_entry_post(request, self.join_contest)
+
+    def join_closed_message(self, request):
+        deadline = date_format(timezone.localtime(self.object.join_deadline), _('F j, Y, G:i'))
+        return generic_message(request, _('Joining has closed'),
+                               _('You had to join this contest by %s to get the full time.') % deadline, 403)
 
     def join_contest(self, request):
         contest = self.object
@@ -606,6 +647,9 @@ class ContestJoin(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
                     contest=contest, user=profile, virtual=(SPECTATE if can_only_spectate else LIVE),
                 )
             except ContestParticipation.DoesNotExist:
+                if contest.is_join_closed and not can_only_spectate:
+                    return self.join_closed_message(request)
+
                 if contest.require_registration and not contest.can_register and not can_only_spectate:
                     return generic_message(request, _('Not registered'),
                                            _('You are not registered for this contest.'))
@@ -616,6 +660,9 @@ class ContestJoin(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
                 )
             else:
                 if participation.pre_registered:
+                    if contest.is_join_closed and participation.live:
+                        return self.join_closed_message(request)
+
                     # Pre-registered. First time joining.
                     participation.real_start = timezone.now()
                     participation.save()
@@ -630,6 +677,8 @@ class ContestJoin(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
         profile.save()
         contest._updating_stats_only = True
         contest.update_user_count()
+        if participation.is_proctored:
+            return HttpResponseRedirect(reverse('contest_proctor_start', args=(contest.key,)))
         return HttpResponseRedirect(reverse('contest_view', args=(contest.key,)))
 
 
@@ -648,6 +697,8 @@ class ContestLeave(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
             return generic_message(request, _('No such contest'),
                                    _('You are not in contest "%s".') % contest.key, 404)
 
+        if locked(request.participation):
+            return exam_locked_message(request)
         profile.remove_contest()
         return HttpResponseRedirect(reverse('contest_view', args=(contest.key,)))
 
@@ -764,6 +815,9 @@ class ContestStats(TitleMixin, ContestMixin, DetailView):
     def get_title(self):
         return _('%s Statistics') % self.object.name
 
+    def get_content_title(self):
+        return self.object.name
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
@@ -817,7 +871,7 @@ class ContestStats(TitleMixin, ContestMixin, DetailView):
             ),
         }
 
-        context['stats'] = mark_safe(json.dumps(stats))
+        context['stats'] = htmlsafe_json_dumps(stats)
 
         return context
 
@@ -1439,6 +1493,9 @@ class ContestMossView(ContestMossMixin, TitleMixin, DetailView):
 
     def get_title(self):
         return _('%s MOSS Results') % self.object.name
+
+    def get_content_title(self):
+        return self.object.name
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

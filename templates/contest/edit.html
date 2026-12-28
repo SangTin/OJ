@@ -291,9 +291,80 @@
             }
             $format.on('change', toggleFrozen);
             toggleFrozen();
+
+            var $fullTime = $('#id_full_time_limit');
+            function toggleEnd() {
+                var full = $fullTime.val() === 'True';
+                $('#id_end_time').closest('tr').toggle(!full).toggleClass('required', !full);
+                $('#id_join_until').closest('tr').toggle(full).toggleClass('required', full);
+                $('#id_time_limit').closest('tr').toggleClass('required', full);
+            }
+            $fullTime.on('change', toggleEnd);
+            toggleEnd();
+
+            var $proctored = $('#id_proctor_enabled');
+            function toggleProctoring() {
+                $proctored.closest('tr').nextAll().toggle($proctored.prop('checked'));
+            }
+            $proctored.on('change', toggleProctoring);
+            toggleProctoring();
+
+            // The browser cannot point at a missing value inside a closed section.
+            $('.contest-section').each(function () {
+                var section = this;
+                section.addEventListener('invalid', function () { section.open = true; }, true);
+            });
         });
     </script>
     {{ form.media.js }}
+    {% if contest is defined and contest and contest.pk %}
+        {% set contestant_import_url = url('contest_contestant_import', contest.key) %}
+    {% elif contest_org %}
+        {% set contestant_import_url = url('organization_contestant_import', contest_org.slug) %}
+    {% else %}
+        {% set contestant_import_url = url('contestant_import') %}
+    {% endif %}
+    <script>
+        // "Add from file": a popup (user/import/popup.html) that creates missing accounts and hands the
+        // contestants back here; they are saved together with the rest of the contest form.
+        $(function () {
+            var $field = $('#id_private_contestants');
+            if (!$field.length) return;
+
+            var $modal = $('<div id="contestant-import-modal"><div class="contestant-import-dialog">' +
+                '<a href="#" class="contestant-import-close">&times;</a><iframe></iframe></div></div>').appendTo('body');
+            var $button = $('<button type="button" class="button contestant-import-open"></button>')
+                .text({{ _('Add from file')|tojson }});
+            $field.closest('td').append($('<div class="contestant-import-actions"></div>').append($button));
+
+            $button.on('click', function () {
+                var current = ($field.val() || []).join(',');
+                $modal.find('iframe').attr('src', '{{ contestant_import_url }}?current=' + encodeURIComponent(current));
+                $modal.addClass('open');
+            });
+
+            window.closeContestantImport = function () {
+                $modal.removeClass('open');
+                $modal.find('iframe').attr('src', 'about:blank');
+            };
+            $modal.on('click', '.contestant-import-close', function (e) {
+                e.preventDefault();
+                window.closeContestantImport();
+            });
+
+            window.addImportedContestants = function (contestants) {
+                var selected = new Set(($field.val() || []).map(String));
+                contestants.forEach(function (contestant) {
+                    if (selected.has(String(contestant.id))) return;
+                    selected.add(String(contestant.id));
+                    $field.select2('trigger', 'select', {data: contestant});
+                });
+                if (contestants.length) {
+                    $('#id_is_private').prop('checked', true).trigger('change');
+                }
+            };
+        });
+    </script>
 {% endblock %}
 
 {% block media %}
@@ -302,6 +373,74 @@
     {{ form.media.css }}
     <link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">
     <style>
+        .contest-section {
+            margin-bottom: 8px;
+        }
+
+        .contest-section > summary {
+            cursor: pointer;
+        }
+
+        .contest-section > table {
+            width: 100%;
+            margin-top: 8px;
+            table-layout: fixed;
+        }
+
+        .contest-section input {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .contest-section th {
+            width: 130px;
+        }
+
+        .contestant-import-actions {
+            margin-top: 6px;
+        }
+
+        #contestant-import-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        #contestant-import-modal.open {
+            display: flex;
+        }
+
+        #contestant-import-modal .contestant-import-dialog {
+            position: relative;
+            width: min(1000px, 95vw);
+            height: 85vh;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        #contestant-import-modal iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        #contestant-import-modal .contestant-import-close {
+            position: absolute;
+            top: 6px;
+            right: 12px;
+            font-size: 26px;
+            line-height: 1;
+            text-decoration: none;
+            color: #555;
+            z-index: 1;
+        }
+
         body.dragging, body.dragging * {
             cursor: move !important;
         }
@@ -349,7 +488,7 @@
             padding-right: 0.5em;
         }
 
-        tbody td {
+        #problem-table tbody td {
             white-space: nowrap;
         }
     </style>
@@ -404,12 +543,22 @@
         {% if contest_problem_formset.non_form_errors() %}
             {{ contest_problem_formset.non_form_errors() }}
         {% endif %}
-        <table class="django-as-table">{{ form.as_table() }}</table>
+        {{ form.non_field_errors() }}
+        {% for section in form.sections() %}
+            <details class="contest-section"{% if section.open %} open{% endif %}>
+                <summary>
+                    <b>{{ section.title }}</b>
+                    {% if section.changed %}<span class="grayed">({{ section.changed|join(', ') }})</span>{% endif %}
+                </summary>
+                <table class="django-as-table">{{ section.table }}</table>
+            </details>
+        {% endfor %}
         <hr>
         <center>
             <h3> {{ _('Problems') }} </h3>
-            <button type="button" id="order-mode-toggle" class="button">{{ _('Switch to drag and drop mode') }}</button>
+            <button type="button" id="order-mode-toggle" class="button" style="margin: 8px 0;">{{ _('Switch to drag and drop mode') }}</button>
         </center>
+        <div class="h-scrollable-table">
         <table class="table" id="problem-table">
             <thead>
                 <tr>
@@ -434,9 +583,10 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
         <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1em;">
             {% if request.resolver_match.url_name == 'contest_edit' %}
-                <button type="submit" form="delete-contest-form" class="button btn-danger">{{ _('Delete contest') }}</button>
+                <button id="delete-contest" type="submit" form="delete-contest-form" class="button btn-danger">{{ _('Delete contest') }}</button>
             {% endif %}
             <button class="submit-bar" type="submit">
             {% if request.resolver_match.url_name == 'contest_edit' %}

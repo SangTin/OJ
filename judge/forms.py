@@ -1,6 +1,7 @@
 import json
 import os
 import zipfile
+from datetime import timedelta
 from operator import attrgetter, itemgetter
 
 import pyotp
@@ -26,7 +27,7 @@ from judge.contest_format import formats as contest_formats
 from judge.models import BlogPost, Contest, ContestAnnouncement, ContestParticipation, ContestProblem, Language, \
     LanguageLimit, Organization, OrganizationProblemTag, Problem, Profile, Solution, Submission, Tag, \
     WebAuthnCredential
-from judge.models.runtime import Judge0Language
+from judge.utils.authoring import validate_contest_duration, validate_organization_code, validate_problem_time_limit
 from judge.utils.subscription import newsletter_id
 from judge.widgets import AceWidget, HeavySelect2MultipleWidget, HeavySelect2Widget, MartorWidget, \
     Select2MultipleWidget, Select2Widget
@@ -153,12 +154,7 @@ class LanguageLimitForm(ModelForm):
         super(LanguageLimitForm, self).__init__(*args, **kwargs)
 
     def clean_time_limit(self):
-        has_high_perm = self.user and self.user.has_perm('judge.high_problem_timelimit')
-        timelimit = self.cleaned_data['time_limit']
-        if timelimit and timelimit > settings.VNOJ_PROBLEM_TIMELIMIT_LIMIT and not has_high_perm:
-            raise forms.ValidationError(_('You cannot set time limit higher than %d seconds')
-                                        % settings.VNOJ_PROBLEM_TIMELIMIT_LIMIT,
-                                        'problem_timelimit_too_long')
+        validate_problem_time_limit(self.user, self.cleaned_data['time_limit'])
         return self.cleaned_data['time_limit']
 
     class Meta:
@@ -207,10 +203,7 @@ class ProblemEditForm(ModelForm):
         if self.org_pk is None:
             return code
         org = Organization.objects.get(pk=self.org_pk)
-        prefix = ''.join(x for x in org.slug.lower() if x.isalnum()) + '_'
-        if not code.startswith(prefix):
-            raise forms.ValidationError(_('Problem id code must starts with `%s`') % (prefix, ),
-                                        'problem_id_invalid_prefix')
+        validate_organization_code(code, org)
         return code
 
     def clean_statement_file(self):
@@ -227,12 +220,7 @@ class ProblemEditForm(ModelForm):
         return content
 
     def clean_time_limit(self):
-        has_high_perm = self.user and self.user.has_perm('judge.high_problem_timelimit')
-        timelimit = self.cleaned_data['time_limit']
-        if timelimit and timelimit > settings.VNOJ_PROBLEM_TIMELIMIT_LIMIT and not has_high_perm:
-            raise forms.ValidationError(_('You cannot set time limit higher than %d seconds')
-                                        % settings.VNOJ_PROBLEM_TIMELIMIT_LIMIT,
-                                        'problem_timelimit_too_long')
+        validate_problem_time_limit(self.user, self.cleaned_data['time_limit'])
         return self.cleaned_data['time_limit']
 
     class Meta:
@@ -378,13 +366,14 @@ class ContestDownloadDataForm(Form):
             return ()
         return self.cleaned_data['submission_result']
 
+
 class ProblemCustomTestForm(ModelForm):
     source = CharField(max_length=65536, required=False, widget=AceWidget(theme='twilight', no_ace_media=True))
     input = forms.CharField(
-        widget=DivTextarea(editable=True, attrs={"class": "customtest info-data", "style": "padding:8px;"}),
-        required=False
+        widget=DivTextarea(editable=True, attrs={'class': 'customtest info-data', 'style': 'padding:8px;'}),
+        required=False,
     )
-    
+
     def check_submission(self):
         source = self.cleaned_data.get('source', '')
 
@@ -395,12 +384,12 @@ class ProblemCustomTestForm(ModelForm):
         cleaned_data = super(ProblemCustomTestForm, self).clean()
         self.check_submission()
         return cleaned_data
-    
+
     def __init__(self, *args, judge_choices=(), **kwargs):
         super(ProblemCustomTestForm, self).__init__(*args, **kwargs)
         self.fields['language'].empty_label = None
         self.fields['language'].label_from_instance = attrgetter('display_name')
-        self.fields['language'].queryset = Language.objects.filter(judge0__isnull=False).distinct()
+        self.fields['language'].queryset = Language.objects.all()
 
     class Meta:
         model = Submission
@@ -459,7 +448,8 @@ class ProblemSubmitForm(ModelForm):
         super(ProblemSubmitForm, self).__init__(*args, **kwargs)
         self.fields['language'].empty_label = None
         self.fields['language'].label_from_instance = attrgetter('display_name')
-        self.fields['language'].queryset = Language.objects.filter(judges__online=True).distinct()
+        self.fields['language'].queryset = Language.objects.filter(judges__online=True,
+                                                                   judges__grades_submissions=True).distinct()
 
         if judge_choices:
             self.fields['judge'].widget = Select2Widget(
@@ -867,10 +857,39 @@ class BlogPostForm(ModelForm):
 class ContestForm(ModelForm):
     required_css_class = 'required'
 
+    # Title, whether it starts open, and fields.
+    SECTIONS = (
+        (_('General information'), True, ('key', 'name', 'is_visible')),
+        (_('Schedule'), True, ('start_time', 'time_limit', 'full_time_limit', 'end_time', 'join_until')),
+        (_('Proctoring'), True, (
+            'proctor_enabled', 'proctor_require_code', 'proctor_quiet_notifications', 'proctor_lock_clipboard',
+            'proctor_block_shortcuts', 'proctor_fullscreen', 'proctor_idle_check', 'proctor_extension_check',
+        )),
+        (_('Participants and access'), False, ('access_code', 'is_private', 'private_contestants',
+                                               'disallow_virtual')),
+        (_('Scoreboard and display'), False, (
+            'scoreboard_visibility', 'format_name', 'frozen_last_minutes', 'use_clarifications',
+            'push_announcements', 'hide_problem_tags', 'hide_problem_authors', 'show_short_display', 'tags',
+        )),
+        (_('Description'), False, ('description',)),
+    )
+
+    join_until = forms.DateTimeField(
+        label=_('Accept entries until'), required=False,
+        widget=DateTimeInput(format='%Y-%m-%d %H:%M:%S', attrs={'class': 'datetimefield'}),
+        help_text=_('Everyone who joins by this time gets the full time limit. The contest then ends automatically '
+                    'when the last user has had the full time.'),
+    )
+
     def __init__(self, *args, **kwargs):
         self.org_pk = org_pk = kwargs.pop('org_pk', None)
         self.user = kwargs.pop('user', None)
         super(ContestForm, self).__init__(*args, **kwargs)
+        # Only one of these two is asked for, depending on full_time_limit.
+        self.fields['end_time'].required = False
+        self.fields['join_until'].initial = self.instance.join_deadline
+        # Do not offer an empty choice.
+        self.fields['full_time_limit'].widget.is_required = True
         self.frozen_supported_formats = [key for key, fmt in contest_formats.items() if fmt.supports_frozen]
 
         # cannot use fields[].widget = ...
@@ -899,34 +918,82 @@ class ContestForm(ModelForm):
             self.add_error('frozen_last_minutes', _('Frozen time cannot be negative.'))
         elif frozen and cleaned_data.get('format_name') not in self.frozen_supported_formats:
             cleaned_data['frozen_last_minutes'] = 0
+        self.clean_end_of_contest(cleaned_data)
         start_time = cleaned_data.get('start_time')
         end_time = cleaned_data.get('end_time')
 
-        has_long_perm = self.user and self.user.has_perm('judge.long_contest_duration')
-        if end_time and start_time and \
-           (end_time - start_time).days > settings.VNOJ_CONTEST_DURATION_LIMIT and not has_long_perm:
-            raise forms.ValidationError(_('Contest duration cannot be longer than %d days')
-                                        % settings.VNOJ_CONTEST_DURATION_LIMIT,
-                                        'contest_duration_too_long')
+        validate_contest_duration(self.user, start_time, end_time)
         return cleaned_data
+
+    def sections(self):
+        context = self.get_context()
+        rows = {field.name: (field, errors) for field, errors in context['fields']}
+        for title, is_open, names in self.SECTIONS:
+            fields = [rows[name][0] for name in names if name in rows]
+            yield {
+                'title': title,
+                'open': is_open or any(field.errors for field in fields),
+                # Tell what a closed section holds. With a single field, the title already says it all.
+                'changed': [field.label for field in fields
+                            if not is_open and len(fields) > 1 and self.is_customized(field)],
+                'table': self.render(self.template_name_table, {
+                    **context, 'errors': None, 'fields': [rows[field.name] for field in fields],
+                }),
+            }
+
+    def is_customized(self, field):
+        model_field = Contest._meta.get_field(field.name)
+        default = [] if model_field.many_to_many else model_field.get_default()
+        return field.field.has_changed(default, field.value())
+
+    def clean_end_of_contest(self, cleaned_data):
+        asked, hidden = 'end_time', 'join_until'
+        if cleaned_data.get('full_time_limit'):
+            asked, hidden = hidden, asked
+        cleaned_data.pop(hidden, None)
+        self.errors.pop(hidden, None)
+        if asked in self.errors:
+            return
+        if not cleaned_data.get(asked):
+            self.add_error(asked, self.fields[asked].error_messages['required'])
+        elif asked == 'join_until':
+            self.set_end_from_join_until(cleaned_data)
+
+    def set_end_from_join_until(self, cleaned_data):
+        start_time, join_until = cleaned_data.get('start_time'), cleaned_data['join_until']
+        if start_time and join_until <= start_time:
+            self.add_error('join_until', _('This must be later than the start time.'))
+        elif cleaned_data.get('time_limit'):
+            cleaned_data['end_time'] = join_until + cleaned_data['time_limit']
+
+    def clean_time_limit(self):
+        time_limit = self.cleaned_data['time_limit']
+        if time_limit is not None and time_limit < timedelta(minutes=1):
+            raise ValidationError(_('The time limit must be at least one minute.'))
+        return time_limit
 
     def clean_key(self):
         key = self.cleaned_data['key']
         if self.org_pk is None:
             return key
         org = Organization.objects.get(pk=self.org_pk)
-        prefix = ''.join(x for x in org.slug.lower() if x.isalnum()) + '_'
-        if not key.startswith(prefix):
-            raise forms.ValidationError(_('Contest id must starts with `%s`') % (prefix, ),
-                                        'contest_id_invalid_prefix')
+        validate_organization_code(key, org, contest=True)
         return key
 
     class Meta:
         model = Contest
         fields = [
             'key', 'name',
-            'start_time', 'end_time', 'is_visible',
+            'start_time', 'end_time', 'time_limit', 'full_time_limit', 'is_visible',
             'use_clarifications',
+            'proctor_enabled',
+            'proctor_require_code',
+            'proctor_quiet_notifications',
+            'proctor_lock_clipboard',
+            'proctor_block_shortcuts',
+            'proctor_fullscreen',
+            'proctor_idle_check',
+            'proctor_extension_check',
             'hide_problem_tags',
             'hide_problem_authors',
             'show_short_display',
@@ -946,6 +1013,10 @@ class ContestForm(ModelForm):
             'start_time': DateTimeInput(format='%Y-%m-%d %H:%M:%S', attrs={'class': 'datetimefield'}),
             'end_time': DateTimeInput(format='%Y-%m-%d %H:%M:%S', attrs={'class': 'datetimefield'}),
             'description': MartorWidget(attrs={'data-markdownfy-url': reverse_lazy('contest_preview')}),
+            'full_time_limit': Select2Widget(choices=(
+                (False, _('Until the contest ends, even if less than the time limit remains')),
+                (True, _('Always the full time limit')),
+            )),
             'scoreboard_visibility': Select2Widget(),
             'format_name': Select2Widget(),
             'tags': Select2MultipleWidget(attrs={'style': 'width: 100%'}),
@@ -954,9 +1025,15 @@ class ContestForm(ModelForm):
                 attrs={'style': 'width: 100%'},
             ),
         }
+        labels = {
+            'full_time_limit': _('Time for late entrants'),
+        }
         help_texts = {
             'end_time': _('Users are able to pratice contest problems even if the contest has ended, '
                           "so don't set the contest time too high if you don't really need it."),
+            'time_limit': _('Time each user has after joining, as hours:minutes:seconds. For example, 00:45:00 is '
+                            '45 minutes. Leave empty to let everyone work until the contest ends.'),
+            'full_time_limit': _('With the full time limit, you set the last time to join instead of the end time.'),
             'frozen_last_minutes': _('If set, the scoreboard will be frozen for the last X minutes. '
                                      'Set it to 0 to unfreeze and reveal the actual ranking.'),
         }
