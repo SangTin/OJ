@@ -1,14 +1,22 @@
-footer, #exam-room [hidden] { display: none !important; }
+footer, #exam-notice[hidden], #exam-room [hidden] { display: none !important; }
 #content { max-width: none; }
 #exam-room { display: flex; flex-direction: column; text-align: left; }
 #exam-room .tabs { align-items: center; column-gap: 16px; flex-shrink: 0; }
-#exam-info, #finish-actions, .exam-limits { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#exam-info, #finish-actions, #exam-end-actions, .exam-limits { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #exam-time { font-variant-numeric: tabular-nums; }
 #exam-tabs { min-width: 0; max-width: 100%; }
 #exam-tabs > li { flex: none; }
 #exam-meter { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; visibility: hidden; }
-#exam-gate { margin: auto; text-align: center; }
+#exam-gate, #exam-end { margin: auto; text-align: center; }
+#exam-end { max-width: 600px; padding: 24px 32px; outline: none; }
+#exam-end-actions { justify-content: center; }
 #exam-enter { margin: 0 auto; }
+/* Sits over the site menu, so nothing in the exam room moves or is covered. */
+#exam-notice {
+    position: fixed; top: 8px; left: 50%; z-index: 1000; transform: translateX(-50%); box-sizing: border-box;
+    width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 8px 16px; font-weight: 600;
+    text-align: center; cursor: default; user-select: none;
+}
 /* Clicks pass through except on the button, so a warning never takes the focus away from the editor. */
 #exam-warning {
     position: fixed; top: 50%; left: 50%; z-index: 100; transform: translate(-50%, -50%); box-sizing: border-box;

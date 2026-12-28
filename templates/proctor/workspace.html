@@ -40,6 +40,12 @@
         'paste': _('Pasting from outside the exam room is blocked.'),
         'saved': _('Saved'), 'saving': _('Saving...'), 'offline': _('Offline, will retry'),
         'long': _('Your code is too long'), 'ended': _('Your exam has ended.'),
+        'timeUp': _('Time is up'), 'disqualified': _('You have been disqualified from this contest.'),
+        'appeal': _('If you think this is a mistake, contact your teacher.'),
+        'notGraded': _('Your exam is closed. Only code you submitted is graded.'),
+        'redirect': _('Going to the contest page in %(count)s s.', count='{count}'),
+        'minutes': _('%(count)s minutes left.', count='{count}'), 'lastMinute': _('Less than a minute left.'),
+        'unsubmittedIn': _('Unsubmitted code: %(problems)s.', problems='{problems}'),
         'off': _('Monitoring was switched off. Use the normal submission page.'),
         'session': _('The exam is open in another browser'),
         'reload': _('Please reload the page. Your work has been kept.'),
@@ -51,6 +57,7 @@
         'many': _('You have %(left)s submissions left', left='{left}'),
         'solved': _('Solved'), 'attempted': _('Attempted'), 'source': _('Source code')
     }|tojson }}</script>
+    <div id="exam-notice" class="alert alert-warning" role="status" hidden></div>
     <div id="exam-room">
         {% csrf_token %}
         <noscript>{{ _('Enable JavaScript to use the exam room.') }}</noscript>
@@ -62,7 +69,6 @@
                 <span id="exam-status" aria-live="polite">{{ _('Saving...') }}</span>
                 <span id="exam-leaves" hidden></span>
                 <a hidden id="exam-start" href="{{ url('contest_proctor_start', contest.key) }}">{{ _('Exam session') }}</a>
-                <a hidden id="exam-contest" href="{{ url('contest_view', contest.key) }}">{{ _('View contest') }}</a>
                 <a hidden id="exam-normal">{{ _('Submit on the problem page') }}</a>
                 <button type="button" class="button" hidden id="exam-reload">{{ _('Reload') }}</button>
                 <button type="button" class="button" hidden id="exam-review">{{ _('Finish exam') }}</button>
@@ -84,6 +90,16 @@
             <p id="exam-reason" role="status"></p>
             <button type="button" id="exam-enter" class="button">{{ _('Start') }}</button>
         </div>
+        <section id="exam-end" class="form-area" hidden tabindex="-1" aria-labelledby="exam-end-title">
+            <h2 id="exam-end-title"></h2>
+            <p id="exam-end-text"></p>
+            <p id="exam-end-countdown"></p>
+            <div id="exam-end-actions">
+                <a class="button" id="exam-results"
+                   href="{{ url('contest_all_user_submissions', contest.key, request.user.username) }}">{{ _('View results') }}</a>
+                <a class="button" href="{{ url('contest_view', contest.key) }}">{{ _('View contest') }}</a>
+            </div>
+        </section>
         <section id="exam-finish" hidden tabindex="-1" aria-labelledby="finish-heading">
             <h2 id="finish-heading">{{ _('Finish exam') }}</h2>
             <p>{{ _('Finishing ends your exam. Drafts will not be submitted.') }}</p>

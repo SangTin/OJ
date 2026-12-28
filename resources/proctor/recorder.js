@@ -147,6 +147,7 @@ class ProctorRecorder {
             if (response.status >= 500) throw new Error();
             const data = await response.json();
             if (data.status === 'off') return this.stop('off');
+            if (data.disqualified) return this.stop('disqualified');
             if (data.status === 'ended' || ['ended', 'left'].includes(data.error)) return this.stop('ended');
             if (data.error === 'session') return this.stop('session');
             if (data.error === 'csrf') return this.stop('reload');

@@ -193,7 +193,7 @@ class ProctorPresence {
         if (this.stopped) return;
         if (['off', 'ended'].includes(data.status)) return this.stop(data.status);
         if (data.error === 'session') return this.stop('session');
-        if (data.error === 'left') return this.stop('ended');
+        if (data.error === 'left') return this.stop(data.disqualified ? 'disqualified' : 'ended');
         if (data.error === 'csrf') return this.stop('reload');
         if (data.features) {
             this.notifications(data);
@@ -209,7 +209,7 @@ class ProctorPresence {
     stop(reason) {
         if (this.stopped || this.stopping) return;
         this.stopping = true;
-        if (['off', 'ended'].includes(reason)) this.notifications({});
+        if (['off', 'ended', 'disqualified'].includes(reason)) this.notifications({});
         this.listener?.stop(reason);
         this.stopped = reason || true;
         this.controller.abort();

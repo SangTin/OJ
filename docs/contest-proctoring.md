@@ -59,6 +59,15 @@ Học sinh bấm **Kết thúc bài thi**, xem bảng tổng kết rồi xác nh
 code còn dở. Em nào bấm nhầm thì mở trang chi tiết của em đó, bấm **Mở lại bài**;
 em vào lại bằng mã phòng và không được cộng thêm giờ.
 
+### Hết giờ và truất quyền
+
+Khi còn 5 phút và 1 phút, phòng thi hiện một dải nhắc trên đỉnh trang, kèm tên các
+bài có code chưa nộp. Hết giờ, đề và khung code được thay bằng màn hình **Đã hết giờ
+làm bài**, nút **Chạy** và **Nộp bài** bị khóa, rồi trang tự về kỳ thi sau 10 giây.
+
+Em nào bị truất quyền sẽ thấy thông báo riêng và lời nhắc liên hệ giáo viên. Nếu
+truất quyền nhầm, bấm bỏ truất quyền trên bảng xếp hạng rồi bảo em đó vào lại kỳ thi.
+
 ## Đọc số liệu
 
 | Số liệu | Nghĩa |

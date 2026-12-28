@@ -225,7 +225,27 @@ class SyncTests(ExamCase):
         self.profile.remove_contest()
         response = self.sync()
         self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.json(), {'error': 'left'})
+        self.assertEqual(response.json(), {'error': 'left', 'disqualified': False})
+
+    def test_disqualified(self):
+        self.part.refresh_from_db()
+        self.part.set_disqualified(True)
+        for payload in ({}, {'batches': []}):
+            response = self.sync(**payload)
+            self.assertEqual(response.status_code, 409)
+            self.assertEqual(response.json(), {'error': 'left', 'disqualified': True})
+        self.part.set_disqualified(False)
+        self.assertEqual(self.sync().json(), {'error': 'left', 'disqualified': False})
+        self.profile.refresh_from_db()
+        self.profile.current_contest = self.part
+        self.profile.save()
+        self.assertEqual(self.sync().json()['status'], 'ok')
+
+    def test_disqualified_after_the_end(self):
+        self.part.refresh_from_db()
+        self.part.set_disqualified(True)
+        Contest.objects.update(end_time=self.now - timedelta(seconds=2))
+        self.assertEqual(self.sync().json(), {'status': 'ended'})
 
     def test_mixed_batches(self):
         other = create_problem('other')

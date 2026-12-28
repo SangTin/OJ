@@ -10734,6 +10734,36 @@ msgstr "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau mộ
 msgid "Your exam has ended."
 msgstr "Bài thi của bạn đã kết thúc."
 
+msgid "Time is up"
+msgstr "Đã hết giờ làm bài"
+
+msgid "You have been disqualified from this contest."
+msgstr "Bạn đã bị truất quyền thi."
+
+msgid "If you think this is a mistake, contact your teacher."
+msgstr "Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ giáo viên."
+
+msgid "Your exam is closed. Only code you submitted is graded."
+msgstr "Bài thi đã đóng. Chỉ những bài bạn đã nộp mới được chấm."
+
+#, python-format
+msgid "Going to the contest page in %(count)s s."
+msgstr "Tự chuyển về trang kỳ thi sau %(count)s giây."
+
+#, python-format
+msgid "%(count)s minutes left."
+msgstr "Còn %(count)s phút."
+
+msgid "Less than a minute left."
+msgstr "Còn chưa đầy 1 phút."
+
+#, python-format
+msgid "Unsubmitted code: %(problems)s."
+msgstr "Có code chưa nộp: bài %(problems)s."
+
+msgid "View results"
+msgstr "Xem kết quả"
+
 msgid "Submission rejected"
 msgstr "Bài nộp bị từ chối"
 

@@ -138,7 +138,7 @@ def workspace(request, contest):
         ace_theme=request.profile.ace_theme, light_theme=settings.ACE_DEFAULT_LIGHT_THEME,
         dark_theme=settings.ACE_DEFAULT_DARK_THEME,
         session=session.pk, problems=problems, now=milliseconds(timezone.now()),
-        leave_count=session.leave_count, features=features,
+        leave_count=session.leave_count, features=features, contest_url=exam.get_absolute_url(),
         finish_url=reverse('contest_proctor_finish', args=[contest]),
         end_time=milliseconds(participation.end_time), sync_url=reverse('contest_proctor_sync', args=[contest]),
         result_url=reverse('contest_proctor_result', args=[contest, 0]),
@@ -438,7 +438,7 @@ def process_sync(request, contest):
     limit = participation.end_time if now >= participation.end_time else None
     if not limit and profile.current_contest_id != participation.pk:
         update_features(session, features, now)
-        return error('left', 409)
+        return JsonResponse({'error': 'left', 'disqualified': participation.is_disqualified}, status=409)
 
     items = payload.get('events', [])
     require(isinstance(items, list) and len(items) <= 100)

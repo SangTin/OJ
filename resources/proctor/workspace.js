@@ -72,6 +72,8 @@ class ExamRoom {
             this.panes();
             examElement('exam-review').focus();
         };
+        // A stray click on the notice must not move the focus or reach the site menu below it.
+        examElement('exam-notice').onmousedown = e => e.preventDefault();
         this.panes();
         this.tabs.onkeydown = e => this.navigate(e);
         $(this.language).on('change', () => this.setLanguage(this.current, Number(this.language.value)));
@@ -84,7 +86,8 @@ class ExamRoom {
             this.question(this.asking);
         };
         // Capture phase: the editor text must be clean before the shared Run handler reads it.
-        this.runButton.addEventListener('click', () => {
+        this.runButton.addEventListener('click', event => {
+            if (this.runLocked) return event.stopImmediatePropagation();
             this.current.track.cleanText();
             this.recorder.sync();
         }, true);
@@ -120,6 +123,31 @@ class ExamRoom {
             this.finalSync = seconds;
             this.recorder.sync();
         }
+        this.remind(seconds);
+    }
+
+    remind(seconds) {
+        const stage = !seconds || seconds > 300 ? 0 : seconds > 60 ? 5 : 1;
+        if (stage === this.stage) return;
+        this.stage = stage;
+        const minutes = Math.ceil(seconds / 60);
+        const text = stage === 1 ? this.messages.lastMinute : this.messages.minutes.replace('{count}', minutes);
+        this.notice(stage && !this.recorder.stopped ? text : '');
+    }
+
+    // The last-minute notice stays until the end, the earlier one goes away by itself.
+    async notice(text) {
+        clearTimeout(this.noticeTimer);
+        this.noticeText = text;
+        const element = examElement('exam-notice');
+        element.textContent = text;
+        element.hidden = !text;
+        if (!text) return;
+        if (this.stage !== 1) this.noticeTimer = setTimeout(() => this.notice(''), 30000);
+        const rows = await this.recorder.sync() && (await this.finishRequest(false)).rows;
+        if (!rows || this.noticeText !== text || this.recorder.stopped) return;
+        const labels = rows.filter(row => row.unsubmitted).map(row => row.label).join(', ');
+        element.textContent = labels ? text + ' ' + this.messages.unsubmittedIn.replace('{problems}', labels) : text;
     }
 
     status(key) {
@@ -161,14 +189,15 @@ class ExamRoom {
 
     panes(gated = this.gated) {
         this.gated = gated;
-        examElement('exam-gate').hidden = !gated;
+        examElement('exam-end').hidden = !this.ended;
+        examElement('exam-gate').hidden = !gated || !!this.ended;
         const panes = examElement('exam-panes');
         const panel = examElement('exam-finish');
         const opening = panel.hidden && this.review && !gated;
         panel.hidden = !!gated || !this.review;
-        this.tabs.hidden = !!this.review;
+        this.tabs.hidden = !!(this.review || this.ended);
         examElement('exam-review').hidden = !!(gated || this.review || this.recorder?.stopped);
-        panes.hidden = !!gated || !!this.review || !this.current;
+        panes.hidden = !!(gated || this.review || this.ended || !this.current);
         if (opening) panel.focus();
         if (gated) examElement('exam-enter').focus();
         if (!panes.hidden) this.editor.resize();
@@ -229,6 +258,7 @@ class ExamRoom {
 
     async finished(url) {
         this.recorder.stop('ended');
+        clearTimeout(this.redirectTimer);
         if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
         location.assign(url);
     }
@@ -242,8 +272,37 @@ class ExamRoom {
         this.editor.setReadOnly(reason !== 'off');
         this.language.disabled = reason !== 'off';
         this.lockSubmit(true);
-        const links = {session: 'start', ended: 'contest', off: 'normal', reload: 'reload'};
+        this.runButton.disabled = this.runLocked = reason !== 'off';
+        this.notice('');
+        if (['ended', 'disqualified'].includes(reason)) return this.end(reason);
+        const links = {session: 'start', off: 'normal', reload: 'reload'};
         examElement('exam-' + links[reason]).hidden = false;
+    }
+
+    end(reason) {
+        const out = reason === 'disqualified';
+        const timeUp = this.deadline - performance.now() < 2000;
+        examElement('exam-end-title').textContent = this.messages[!out && timeUp ? 'timeUp' : reason];
+        examElement('exam-end-text').textContent = out ? this.messages.appeal : this.messages.notGraded;
+        examElement('exam-results').hidden = out;
+        examElement('exam-warning').hidden = true;
+        this.ended = true;
+        this.panes();
+        examElement('exam-end').focus();
+        if (!out) this.countdown(performance.now() + 10000);
+    }
+
+    countdown(until) {
+        const seconds = Math.max(0, Math.ceil((until - performance.now()) / 1000));
+        examElement('exam-end-countdown').textContent = this.messages.redirect.replace('{count}', seconds);
+        if (!seconds) return location.assign(this.room.contest_url);
+        this.redirectTimer = setTimeout(() => this.countdown(until), 250);
+    }
+
+    // The page no longer shows the problem, so a submission cut off by the end is reported here.
+    submitFailed(problem) {
+        clearTimeout(this.redirectTimer);
+        examElement('exam-end-countdown').textContent = problem.label + '. ' + problem.name + ': ' + problem.message;
     }
 
     bindTab(problem) {
@@ -283,6 +342,7 @@ class ExamRoom {
         this.current = problem;
         history.replaceState(null, '', '#' + problem.code);
         window.resetRunPanel();
+        this.runButton.disabled = !!this.runLocked;
         this.runButton.dataset.url = problem.run_url;
         for (const item of this.room.problems) {
             item.tab.parentElement.classList.toggle('active', item === problem);
@@ -372,7 +432,9 @@ class ExamRoom {
             this.poll(problem, problem.latest);
         } else {
             problem.message = answer ? answer.error || this.messages.unknown : this.messages.unsent;
+            if (this.ended) this.submitFailed(problem);
         }
+        if (this.stage === 1) this.notice(this.noticeText);
         this.showResult(problem);
     }
 
