@@ -153,53 +153,69 @@
                         $('#run_error').hide();
                         $('#source_errors').hide();
 
+                        function runDone() {
+                            $('#loading').hide();
+                            $('#problem_submit').find(':submit').attr('disabled', false);
+                        }
+
+                        function showResult(resp) {
+                            var run_status = $('#run_status');
+                            run_status.removeClass('text-success text-danger text-warning');
+                            switch (resp.status.id) {
+                                case 3:
+                                    run_status.addClass('text-success');
+                                    $('#code_output').text(resp.stdout || '{{ _("Standard output is empty")|escapejs }}');
+                                    break;
+                                case 6:
+                                    run_status.addClass('text-danger');
+                                    $('#run_error').text(resp.compile_output).show();
+                                    break;
+                                default:
+                                    run_status.addClass('text-danger');
+                                    var errDetail = resp.compile_output || resp.stderr || resp.feedback || '';
+                                    if (errDetail) {
+                                        $('#code_output').text(errDetail);
+                                    }
+                            }
+                            // if not null and != 0 and not undefined
+                            if (resp.exit_code) {
+                                run_status.text(`Exit code ${resp.exit_code}`).show();
+                            } else {
+                                run_status.text(resp.status.description).show();
+                            }
+                            if (resp.time && resp.memory) {
+                                $('#run_info').text(`${resp.time}s, ${resp.memory}KB`).show();
+                            }
+                            runDone();
+                        }
+
+                        function showError(xhr) {
+                            const failed = xhr.responseJSON?.error;
+                            const errors = xhr.responseJSON?.errors || {run: [failed || 'Unknown error']};
+                            $('#source_errors').empty().append(
+                                Object.entries(errors).map(([field, messages]) => {
+                                    return messages.map(msg => `<li>${msg}</li>`).join('');
+                                }).join('')
+                            ).show();
+                            runDone();
+                        }
+
+                        // The server answers at once with a URL to poll, so no request stays open while the judge works.
+                        function poll(url) {
+                            $.ajax({url: url, dataType: 'json', timeout: 15000}).done(function (resp) {
+                                if (resp.pending) {
+                                    setTimeout(function () { poll(url); }, 1000);
+                                } else {
+                                    showResult(resp.results[0]);
+                                }
+                            }).fail(showError);
+                        }
+
                         $.ajax({
                             type: 'POST',
                             url: $form.attr('action'),
                             data: $form.serialize(),
-                            success: function(resp){
-
-                                var run_status = $('#run_status');
-                                run_status.removeClass('text-success text-danger text-warning');
-                                switch (resp.status.id) {
-                                    case 3:
-                                        run_status.addClass('text-success');
-                                        $('#code_output').text(resp.stdout || '{{ _("Standard output is empty")|escapejs }}');
-                                        break;
-                                    case 6:
-                                        run_status.addClass('text-danger');
-                                        $('#run_error').text(resp.compile_output).show();
-                                        break;
-                                    default:
-                                        run_status.addClass('text-danger');
-                                        var errDetail = resp.compile_output || resp.stderr || resp.feedback || '';
-                                        if (errDetail) {
-                                            $('#code_output').text(errDetail);
-                                        }
-                                }
-                                // if not null and != 0 and not undefined
-                                if (resp.exit_code) {
-                                    run_status.text(`Exit code ${resp.exit_code}`).show();
-                                } else {
-                                    run_status.text(resp.status.description).show();
-                                }
-                                if (resp.time && resp.memory) {
-                                    $('#run_info').text(`${resp.time}s, ${resp.memory}KB`).show();
-                                }
-                            },
-                            error: function(resp) {
-                                const errors = resp.responseJSON?.errors || 'Unknown error';
-                                $('#source_errors').empty().append(
-                                    Object.entries(errors).map(([field, messages]) => {
-                                        return messages.map(msg => `<li>${msg}</li>`).join('');
-                                    }).join('')
-                                ).show();
-                            },
-                            complete: function() {
-                                $('#loading').hide();
-                                $('#problem_submit').find(':submit').attr('disabled', false);
-                            }
-                        });
+                        }).done(function (resp) { poll(resp.poll); }).fail(showError);
                     }
                 });
 

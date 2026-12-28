@@ -102,6 +102,8 @@ class GateTests(ExamCase):
         self.assertRedirects(self.client.get(self.detail), reverse('contest_workspace', args=['exam']))
         self.assertNotEqual(self.client.get(self.pdf).status_code, 302)
         self.assertNotEqual(self.client.post(self.run).status_code, 403)
+        # The exam room polls for run results: a redirect here would leave every run waiting forever.
+        self.assertEqual(self.client.get(reverse('run_code_result', args=['0' * 32])).status_code, 404)
         other = Client()
         other.force_login(self.user)
         other.post(self.start)

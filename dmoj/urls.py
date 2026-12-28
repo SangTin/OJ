@@ -22,7 +22,7 @@ from judge.views.misc_config import MiscConfigEdit
 from judge.views.problem_data import ProblemDataView, ProblemSubmissionDiff, \
     problem_data_file, problem_init_view
 from judge.views.register import ActivationView, RegistrationView
-from judge.views.run_code import ProblemRunCodeView
+from judge.views.run_code import ProblemRunCodeView, RunCodeResultView
 from judge.views.select2 import AssigneeSelect2View, CommentSelect2View, ContestSelect2View, \
     OrganizationProblemSelect2View, OrganizationSelect2View, \
     OrganizationUserSearchSelect2View, OrganizationUserSelect2View, ProblemSelect2View, \
@@ -137,6 +137,7 @@ urlpatterns = [
         path('/', customtest.CustomTestView.as_view(), name='custom_test'),
         path('/run', customtest.CustomTestRunView.as_view(), name='custom_test_run'),
     ])),
+    path('run-code/<slug:job>', RunCodeResultView.as_view(), name='run_code_result'),
 
     path('problem/<str:problem>', include([
         path('', problem.ProblemDetail.as_view(), name='problem_detail'),

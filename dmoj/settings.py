@@ -297,7 +297,7 @@ RUN_CODE_WINDOW = 60  # seconds
 RUN_CODE_TIME_LIMIT = 5  # seconds, CPU time limit for a custom run
 RUN_CODE_MEMORY_LIMIT = 262144  # KB, memory limit for a custom run
 RUN_CODE_RESULT_TTL = 60  # seconds the result stays in cache before the client must have polled it
-RUN_CODE_WAIT_TIMEOUT = 30  # seconds a request waits for the judge to finish before returning timeout
+RUN_CODE_WAIT_TIMEOUT = 30  # seconds the judge has to finish one run before the run is reported as failed
 RUN_CODE_QUEUE_LIMIT = 20  # max queued custom runs site-wide before rejecting new ones
 
 DMOJ_RATING_COLORS = True

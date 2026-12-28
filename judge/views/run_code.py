@@ -2,12 +2,14 @@ import logging
 import os
 import re
 import time
+import uuid
 import zipfile
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
 from django.http import JsonResponse
+from django.urls import reverse
 from django.views.generic import View
 
 from judge.judgeapi import custom_run_request
@@ -60,40 +62,97 @@ def store_custom_run_result(run_id, result):
     cache.set(CUSTOM_RUN_CACHE_KEY % run_id, result, settings.RUN_CODE_RESULT_TTL)
 
 
-def run_custom(source_code, language, stdin='', expected_output=None):
-    """Run code on the DMOJ judge via the bridge. Blocks until the result
-    arrives in cache or times out. Raises RuntimeError on dispatch failure."""
-    run_id = custom_run_request(source_code, language, stdin, expected_output)
+def format_result(result):
+    # Exit code comes from the judge (parsed from process feedback);
+    # fall back to Judge0 semantics only when it is missing.
+    if result.get('exit_code') is None:
+        result['exit_code'] = 0 if result['status'] == 'AC' else 1
+    result['status'] = _judge0_status(result['status'], result.get('exit_code'))
+    # stderr carries the runtime-error detail (exception, signal);
+    # surface it in compile_output so both frontends show it.
+    stderr = result.get('stderr') or ''
+    if stderr and not result.get('compile_output'):
+        result['compile_output'] = stderr
+    # g++ colors its diagnostics; the site renders plain text.
+    if result.get('compile_output'):
+        result['compile_output'] = ANSI_RE.sub('', result['compile_output'])
+    return result
+
+
+# --- Run jobs ---
+# A job is one press of the Run button. No request waits for the judge: starting a job sends its
+# first run and returns a token, and every poll of that token collects a finished run and sends the next.
+
+RUN_JOB_CACHE_KEY = 'run_job:%s'
+RUN_JOB_LOCK_KEY = 'run_job_lock:%s'
+
+
+class RunFailed(Exception):
+    pass
+
+
+def _save_job(token, job):
+    runs_left = len(job['pending']) + 1
+    cache.set(RUN_JOB_CACHE_KEY % token, job, settings.RUN_CODE_WAIT_TIMEOUT * runs_left + settings.RUN_CODE_RESULT_TTL)
+
+
+def _send_next(job):
+    run = job['pending'].pop(0)
+    language = Language.objects.get(id=job['language'])
+    run_id = custom_run_request(job['source'], language, run['input'], run.get('output'))
     if run_id is None:
-        raise RuntimeError('Judge is not available')
+        raise RunFailed('Judge is not available')
+    job.update(run_id=run_id, input=run['input'], deadline=time.time() + settings.RUN_CODE_WAIT_TIMEOUT)
 
-    key = CUSTOM_RUN_CACHE_KEY % run_id
-    deadline = time.monotonic() + settings.RUN_CODE_WAIT_TIMEOUT
-    while time.monotonic() < deadline:
-        result = cache.get(key)
-        if result is not None:
+
+def start_run_job(user, source_code, language, runs, show_input=False):
+    """Send the first of the runs ({'input': str, 'output': str|None}) to the judge and return the job token."""
+    job = {'user': user.id, 'source': source_code, 'language': language.id, 'pending': list(runs), 'results': [],
+           'show_input': show_input}
+    _send_next(job)
+    token = uuid.uuid4().hex
+    _save_job(token, job)
+    return token
+
+
+def poll_run_job(user, token):
+    """Return the results once every run has finished, or None while the job is still running."""
+    key = RUN_JOB_CACHE_KEY % token
+    job = cache.get(key)
+    if job is None or job['user'] != user.id:
+        raise KeyError(token)
+    lock = RUN_JOB_LOCK_KEY % token
+    if not cache.add(lock, 1, 10):
+        # Another poll of this job is collecting a result right now.
+        return None
+    try:
+        result = cache.get(CUSTOM_RUN_CACHE_KEY % job['run_id'])
+        if result is None:
+            if time.time() > job['deadline']:
+                cache.delete(key)
+                raise RunFailed('Timed out waiting for the judge')
+            return None
+        cache.delete(CUSTOM_RUN_CACHE_KEY % job['run_id'])
+        result = format_result(result)
+        if job['show_input']:
+            result['input'] = job['input']
+        job['results'].append(result)
+        if not job['pending']:
             cache.delete(key)
-            # Exit code comes from the judge (parsed from process feedback);
-            # fall back to Judge0 semantics only when it is missing.
-            if result.get('exit_code') is None:
-                result['exit_code'] = 0 if result['status'] == 'AC' else 1
-            result['status'] = _judge0_status(result['status'], result.get('exit_code'))
-            # stderr carries the runtime-error detail (exception, signal);
-            # surface it in compile_output so both frontends show it.
-            stderr = result.get('stderr') or ''
-            if stderr and not result.get('compile_output'):
-                result['compile_output'] = stderr
-            # g++ colors its diagnostics; the site renders plain text.
-            if result.get('compile_output'):
-                result['compile_output'] = ANSI_RE.sub('', result['compile_output'])
-            return result
-        time.sleep(0.25)
-    raise RuntimeError('Timed out waiting for the judge')
+            return job['results']
+        try:
+            _send_next(job)
+        except RunFailed:
+            cache.delete(key)
+            raise
+        _save_job(token, job)
+        return None
+    finally:
+        cache.delete(lock)
 
 
-def call_judge0(source_code, language, stdin='', expected_output=None):
-    """Legacy name kept so existing call sites keep working."""
-    return run_custom(source_code, language, stdin, expected_output)
+def job_response(token):
+    return JsonResponse({'job': token, 'poll': reverse('run_code_result', args=[token])}, status=202)
 
 
 # --- Sample data reading ---
@@ -178,7 +237,7 @@ def get_sample_data(problem):
 # --- Views ---
 
 class ProblemRunCodeView(LoginRequiredMixin, View):
-    """Run code against sample tests or custom input via Judge0.
+    """Start a run against the sample tests or custom input. The reply carries the URL to poll for results.
 
     POST params:
         source: source code
@@ -213,28 +272,32 @@ class ProblemRunCodeView(LoginRequiredMixin, View):
         except Language.DoesNotExist:
             return JsonResponse({'error': 'Invalid language'}, status=400)
 
+        if mode == 'sample':
+            runs = [{'input': sample.get('input', ''), 'output': sample.get('output')}
+                    for sample in get_sample_data(prob)]
+            if not runs:
+                return JsonResponse({'results': [], 'no_samples': True})
+        else:
+            runs = [{'input': request.POST.get('input', '')}]
+
         try:
-            if mode == 'sample':
-                return self._run_samples(source_code, language, prob)
-            else:
-                custom_input = request.POST.get('input', '')
-                result = run_custom(source_code, language, custom_input)
-                return JsonResponse({'results': [result]})
+            return job_response(start_run_job(request.user, source_code, language, runs, show_input=mode == 'sample'))
         except Exception:
             logger.exception('Run code failed for problem %s', problem)
             return JsonResponse({'error': 'Execution failed. Please try again.'}, status=500)
 
-    def _run_samples(self, source_code, language, problem):
-        samples = get_sample_data(problem)
-        if not samples:
-            return JsonResponse({'results': [], 'no_samples': True})
 
-        results = []
-        for sample in samples:
-            stdin = sample.get('input', '')
-            expected = sample.get('output')
-            result = run_custom(source_code, language, stdin, expected)
-            result['input'] = stdin
-            results.append(result)
+class RunCodeResultView(LoginRequiredMixin, View):
+    """Poll a job started by ProblemRunCodeView or the custom test page."""
 
+    def get(self, request, job):
+        try:
+            results = poll_run_job(request.user, job)
+        except KeyError:
+            return JsonResponse({'error': 'Run not found'}, status=404)
+        except Exception:
+            logger.exception('Run code failed for job %s', job)
+            return JsonResponse({'error': 'Execution failed. Please try again.'}, status=500)
+        if results is None:
+            return JsonResponse({'pending': True})
         return JsonResponse({'results': results})

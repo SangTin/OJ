@@ -123,7 +123,7 @@ def custom_run_request(source_code, language, stdin='', expected_output=None):
     """Send a custom run to the bridge. Returns the run id, or None on failure.
 
     The result is delivered asynchronously via the Django cache under the
-    key 'custom_run:<run_id>' — see judge.views.run_code.poll_custom_run.
+    key 'custom_run:<run_id>' — see judge.views.run_code.poll_run_job.
     """
     run_id = uuid.uuid4().hex
     packet = {
