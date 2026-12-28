@@ -1,0 +1,15 @@
+{% from "seasonal/flower.html" import flower %}
+{# Stands on the line under the tabs, at the right end. #}
+<div style="position: relative;" aria-hidden="true">
+    <svg class="season-stand" viewBox="0 0 72 48" width="54" height="36"
+         style="position: absolute; right: 12px; bottom: 8px; pointer-events: none;">
+        <path fill="#3f8a31" stroke="#2f6b25" stroke-width="1.5" stroke-linejoin="round" d="M4 25 24 17 44 25V39L24 47 4 39Z"/>
+        <path fill="#5fae4a" stroke="#2f6b25" stroke-width="1.5" stroke-linejoin="round" d="M4 25 24 17 44 25 24 33Z"/>
+        <path fill="none" stroke="#f4e3b0" stroke-width="1.8" d="M11 22.300 31 30.300V44.200M17 19.800 37 27.800V41.800M37 22.300 17 30.300V44.200M31 19.800 11 27.800V41.800"/>
+        <path fill="none" stroke="#7a5230" stroke-width="2.2" stroke-linecap="round" d="M56 47C55 36 58 28 53 17M56 32 64 21M55 25 48 17"/>
+        {{ flower('peach', 'translate(53 12) scale(.62)') }}
+        {{ flower('peach', 'translate(65 18) scale(.56)') }}
+        {{ flower('peach', 'translate(46 13) scale(.42)') }}
+        {{ flower('peach', 'translate(59 30) scale(.4)') }}
+    </svg>
+</div>

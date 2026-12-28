@@ -3,12 +3,12 @@ from functools import partial
 from django.conf import settings
 from django.contrib.auth.context_processors import PermWrapper
 from django.contrib.sites.shortcuts import get_current_site
-from django.utils import timezone
 from django.utils.functional import SimpleLazyObject, new_method_proxy
 
 from judge import event_poster as event
 from judge.utils.caniuse import CanIUse, SUPPORT
 from judge.utils.proctoring import exam_notifications
+from judge.utils.seasons import seasonal_theme
 from .models import NavigationBar, Profile
 
 
@@ -59,12 +59,6 @@ def __nav_tab(path):
     return result[0].get_ancestors(include_self=True).values_list('key', flat=True) if result else []
 
 
-def is_christmas(request):
-    # Nothing should distract users from a contest.
-    today = timezone.localdate()
-    return today.month == 12 and 20 <= today.day <= 31 and not getattr(request, 'participation', None)
-
-
 def general_info(request):
     path = request.get_full_path()
     info = {
@@ -74,7 +68,7 @@ def general_info(request):
         'REGISTRATION_OPEN': settings.REGISTRATION_OPEN,
         'perms': PermWrapper(request.user),
         'HAS_WEBAUTHN': bool(settings.WEBAUTHN_RP_ID),
-        'christmas': is_christmas(request),
+        **seasonal_theme(request),
     }
     if hasattr(request.user, 'profile'):
         info['NOTIFICATION_SECRET'] = request.profile.notification_secret

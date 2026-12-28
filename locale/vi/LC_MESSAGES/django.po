@@ -10734,6 +10734,27 @@ msgstr "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau mộ
 msgid "Your exam has ended."
 msgstr "Bài thi của bạn đã kết thúc."
 
+msgid "Christmas"
+msgstr "Giáng sinh"
+
+msgid "New Year"
+msgstr "Năm mới"
+
+msgid "Tết"
+msgstr "Tết"
+
+msgid "Follow the calendar"
+msgstr "Tự động theo lịch"
+
+msgid "Seasonal decoration"
+msgstr "Trang trí theo mùa"
+
+msgid ""
+"Decorates the logo and the home page. Users taking part in a contest never "
+"see it."
+msgstr ""
+"Trang trí logo và trang chủ. Người đang tham gia kỳ thi không bao giờ thấy."
+
 msgid "protect problem statements"
 msgstr "bảo vệ đề bài"
 

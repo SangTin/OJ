@@ -1,0 +1,10 @@
+{# Vietnamese Tết flowers around the origin, about 24 units wide: peach (đào) in pink, apricot (mai) in yellow. #}
+{% macro flower(kind, transform='') %}
+    {% set petal, heart = ('#f27f9c', '#c22f55') if kind == 'peach' else ('#f7bf1e', '#c9730a') %}
+    <g{% if transform %} transform="{{ transform }}"{% endif %}>
+        {% for angle in range(0, 360, 72) %}
+            <path transform="rotate({{ angle }})" fill="{{ petal }}" d="M0 0C-7 -4 -6.5 -12 -1.6 -12.4L0 -11L1.6 -12.4C6.5 -12 7 -4 0 0Z"/>
+        {% endfor %}
+        <circle r="2.6" fill="{{ heart }}"/>
+    </g>
+{% endmacro %}

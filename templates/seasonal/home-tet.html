@@ -1,0 +1,34 @@
+{% from "seasonal/flower.html" import flower %}
+<style>
+    .blossoms {
+        position: fixed;
+        inset: 0;
+        z-index: 400;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .blossoms svg {
+        position: absolute;
+        top: -2em;
+        opacity: 0.75;
+        animation: blossomfall 18s linear infinite;
+    }
+
+    @keyframes blossomfall {
+        to { transform: translate(60px, calc(100vh + 4em)) rotate(300deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .blossoms { display: none; }
+    }
+</style>
+{# Position (%), size (px), and how far into the fall each flower starts (s). #}
+<div class="blossoms" aria-hidden="true">
+    {% for left, size, elapsed in [(4, 16, 2), (12, 20, 10), (21, 14, 5), (30, 22, 14), (39, 16, 1), (48, 14, 12),
+                                   (57, 20, 7), (66, 14, 16), (75, 22, 4), (84, 16, 11), (92, 14, 6), (97, 20, 15)] %}
+        <svg viewBox="-13 -13 26 26" width="{{ size }}" height="{{ size }}" style="left: {{ left }}%; animation-delay: -{{ elapsed }}s;">
+            {{ flower('peach' if loop.index % 2 else 'apricot') }}
+        </svg>
+    {% endfor %}
+</div>

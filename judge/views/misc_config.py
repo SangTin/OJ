@@ -7,13 +7,14 @@ from django.views.generic import FormView
 
 from judge.models import MiscConfig
 from judge.utils.account_approval import APPROVAL_CONFIG_KEY
+from judge.utils.seasons import SEASON_CHOICES, SEASON_CONFIG_KEY
 from judge.utils.views import TitleMixin
 from judge.views.widgets import static_uploader
 
 _TEXT_KEYS = [
     'meta_keywords', 'meta_description', 'analytics', 'top_notification',
     'announcement', 'footer', 'home_page_top', 'discord_invite_link',
-    'discord_invite_shieldio', 'description_example',
+    'discord_invite_shieldio', 'description_example', SEASON_CONFIG_KEY,
 ]
 # Stored as '1' when checked; the key is removed when unchecked.
 _BOOL_KEYS = [APPROVAL_CONFIG_KEY]
@@ -35,6 +36,12 @@ class MiscConfigForm(forms.Form):
         required=False,
         label=_('Site favicon'),
         help_text=_('The site favicon. Leave empty to keep current.'),
+    )
+    seasonal_theme = forms.ChoiceField(
+        required=False,
+        label=_('Seasonal decoration'),
+        choices=SEASON_CHOICES,
+        help_text=_('Decorates the logo and the home page. Users taking part in a contest never see it.'),
     )
     meta_keywords = forms.CharField(
         required=False,
