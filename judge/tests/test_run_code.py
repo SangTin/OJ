@@ -78,6 +78,8 @@ class RunCodeTests(RunCase):
             ({'status': 'RTE', 'stderr': 'boom', 'exit_code': 3}, 12, 3, 'boom'),
             ({'status': 'CE', 'compile_output': '\x1b[01m\x1b[Kerror\x1b[m\x1b[K: bad'}, 6, 1, 'error: bad'),
             ({'status': 'TLE'}, 5, 1, ''),
+            ({'status': 'MLE'}, 15, 1, ''),
+            ({'status': 'OLE'}, 16, 1, ''),
             ({'status': 'IE', 'error': 'Judge disconnected while running'}, 13, 1, ''),
             ({'status': 'unknown'}, 13, 1, ''),
         )
@@ -88,6 +90,14 @@ class RunCodeTests(RunCase):
                 result, = self.poll(response).json()['results']
                 self.assertEqual((result['status']['id'], result['exit_code'], result['compile_output']),
                                  (status, exit_code, shown))
+
+    def test_each_limit_is_named(self):
+        for status, name in (('TLE', 'Time'), ('MLE', 'Memory'), ('OLE', 'Output')):
+            with self.subTest(status=status):
+                response = self.start(mode='custom')
+                self.finish(status)
+                result, = self.poll(response).json()['results']
+                self.assertEqual(result['status']['description'], name + ' Limit Exceeded')
 
     def test_samples_run_one_at_a_time_in_order(self):
         self.samples = [{'order': 1, 'input': '1 2', 'output': 'three'}, {'order': 2, 'input': '4 5', 'output': 'nine'}]

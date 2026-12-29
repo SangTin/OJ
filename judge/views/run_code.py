@@ -26,8 +26,9 @@ JUDGE0_STATUS = {
     'AC': (3, 'Accepted'),
     'WA': (4, 'Wrong Answer'),
     'TLE': (5, 'Time Limit Exceeded'),
-    'MLE': (5, 'Time Limit Exceeded'),
-    'OLE': (5, 'Time Limit Exceeded'),
+    # Judge0 has no status of its own for these two.
+    'MLE': (15, 'Memory Limit Exceeded'),
+    'OLE': (16, 'Output Limit Exceeded'),
     'RTE': (12, 'Runtime Error (NZEC)'),
     'IR': (12, 'Runtime Error (NZEC)'),
     'CE': (6, 'Compilation Error'),

@@ -177,8 +177,8 @@
                                         $('#code_output').text(errDetail);
                                     }
                             }
-                            // if not null and != 0 and not undefined
-                            if (resp.exit_code) {
+                            // Only a program that crashed (status 12) is explained by its exit code.
+                            if (resp.status.id === 12 && resp.exit_code) {
                                 run_status.text(`Exit code ${resp.exit_code}`).show();
                             } else {
                                 run_status.text(resp.status.description).show();
