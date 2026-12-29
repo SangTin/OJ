@@ -349,8 +349,8 @@ class JudgeHandler(ZlibPacketHandler):
         if self._no_response_job:
             self._no_response_job.cancel()
             self._no_response_job = None
-        self._working = False
-        self._custom_run = False
+        # The judge list marks this judge free under its lock. Doing it here would let another thread hand
+        # over a submission first, and the list would then take the judge for free while it is grading.
         self.judges.on_custom_run_free(self, run_id)
 
     def on_custom_run_result(self, packet):

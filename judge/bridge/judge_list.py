@@ -307,4 +307,5 @@ class JudgeList(object):
         with self.lock:
             self.custom_run_map.pop(run_id, None)
             judge._working = False
+            judge._custom_run = False
             self._handle_free_judge(judge)

@@ -1,6 +1,9 @@
+import threading
+import time
+
 from django.test import SimpleTestCase
 
-from judge.bridge.judge_handler import SubmissionUnavailable
+from judge.bridge.judge_handler import JudgeHandler, SubmissionUnavailable
 from judge.bridge.judge_list import JudgeList
 from judge.judge_priority import DEFAULT_PRIORITY, REJUDGE_PRIORITY
 
@@ -159,6 +162,36 @@ class JudgeListCustomRunTestCase(SimpleTestCase):
         self.assertEqual(list(self.judges.node_map), [1])
         replacement, = self.register('judge')
         self.assertEqual(replacement.submissions, [1])
+
+
+class CustomRunEndTestCase(SimpleTestCase):
+    def test_submission_arriving_as_a_run_ends_is_not_joined_by_another(self):
+        judges = JudgeList()
+
+        class Judge(MockJudge):
+            _no_response_job = None
+            _finish_custom_run = JudgeHandler._finish_custom_run
+
+        judge = Judge('judge')
+        judge.judges = judges
+        judges.register(judge)
+
+        def submit(id):
+            judges.judge(id, 'problem', 'storage', 'lang', 'source', None, DEFAULT_PRIORITY)
+
+        self.assertTrue(judges.custom_run('run', 'lang', 'source', '', None, 1, 1))
+        submit(1)
+        # The run ends while the list is locked by a thread that is handing out another submission.
+        with judges.lock:
+            ending = threading.Thread(target=judge._finish_custom_run, args=('run',))
+            ending.start()
+            time.sleep(0.1)
+            submit(2)
+        ending.join(5)
+
+        self.assertEqual(judge.submissions, [1])
+        self.assertEqual(judge._working, 1)
+        self.assertEqual(list(judges.node_map), [2])
 
 
 class JudgeListRolesTestCase(SimpleTestCase):
