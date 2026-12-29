@@ -7,6 +7,7 @@ from django.conf import settings
 from django.core.paginator import EmptyPage, InvalidPage
 from django.http import Http404, HttpResponseRedirect
 from django.utils.functional import cached_property
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.inspect import method_has_no_args
 
 
@@ -178,9 +179,11 @@ class InfinitePaginationMixin:
         if not self.use_infinite_pagination or not fallback_url:
             return None
 
-        scheme, netloc, path, query, fragment = urlsplit(fallback_url)
-        if scheme or netloc or not path.startswith('/'):
+        # Browsers read more spellings of another site's address than urlsplit does, such as ////example.com.
+        if not fallback_url.startswith('/') or not url_has_allowed_host_and_scheme(fallback_url, allowed_hosts=None):
             return None
+
+        path, query, fragment = urlsplit(fallback_url)[2:]
 
         params = [(key, value) for key, value in parse_qsl(query, keep_blank_values=True) if key != 'page_jump_invalid']
         params.append(('page_jump_invalid', '1'))

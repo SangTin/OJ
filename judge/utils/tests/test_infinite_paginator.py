@@ -1,7 +1,7 @@
 from django.core.paginator import EmptyPage
-from django.test import SimpleTestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, override_settings
 
-from judge.utils.infinite_paginator import infinite_paginate
+from judge.utils.infinite_paginator import InfinitePaginationMixin, infinite_paginate
 
 
 class InfinitePaginatorTestCase(SimpleTestCase):
@@ -81,3 +81,21 @@ class InfinitePaginatorTestCase(SimpleTestCase):
         self.assertEqual(infinite_paginate(range(1, 101), 1, 10, 2).page_range, [1, 2, False])
         self.assertEqual(infinite_paginate(range(1, 101), 5, 10, 2).page_range, [1, False, 4, 5, 6, False])
         self.assertEqual(infinite_paginate(range(1, 101), 10, 10, 2).page_range, [1, False, 6, 7, 8, 9, 10])
+
+
+class InvalidPageJumpTestCase(SimpleTestCase):
+    def fallback(self, url):
+        view = InfinitePaginationMixin()
+        view.request = RequestFactory().get('/problems/', {'fallback_url': url})
+        return view.get_invalid_page_jump()
+
+    def test_returns_to_a_page_of_this_site(self):
+        self.assertEqual(self.fallback('/problems/?page=2&order=name'),
+                         '/problems/?page=2&order=name&page_jump_invalid=1')
+        self.assertEqual(self.fallback('/problems/?page_jump_invalid=1#top'), '/problems/?page_jump_invalid=1#top')
+
+    def test_never_leaves_the_site(self):
+        for url in ('https://example.com/', '//example.com/', '///example.com/', '////example.com/x',
+                    '/\\example.com/', '\\\\example.com/', 'javascript:alert(1)', 'problems/', ''):
+            with self.subTest(url=url):
+                self.assertIsNone(self.fallback(url))
