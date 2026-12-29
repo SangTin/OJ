@@ -10,9 +10,10 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
 from django.http import JsonResponse
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.generic import View
 
-from judge.judgeapi import custom_run_request
+from judge.judgeapi import CustomRunRejected, custom_run_request
 from judge.models import Language, Problem
 from judge.models.problem_data import ProblemData, ProblemTestCase, problem_data_storage
 
@@ -82,6 +83,7 @@ def format_result(result):
 # --- Run jobs ---
 # A job is one press of the Run button. No request waits for the judge: starting a job sends its
 # first run and returns a token, and every poll of that token collects a finished run and sends the next.
+# Submissions go first: while they keep every judge busy the run waits, and each poll offers it again.
 
 RUN_JOB_CACHE_KEY = 'run_job:%s'
 RUN_JOB_LOCK_KEY = 'run_job_lock:%s'
@@ -91,24 +93,55 @@ class RunFailed(Exception):
     pass
 
 
+class JudgeBusy(RunFailed):
+    pass
+
+
 def _save_job(token, job):
-    runs_left = len(job['pending']) + 1
-    cache.set(RUN_JOB_CACHE_KEY % token, job, settings.RUN_CODE_WAIT_TIMEOUT * runs_left + settings.RUN_CODE_RESULT_TTL)
+    # Each run may wait for a free judge and then for its result.
+    longest = 2 * settings.RUN_CODE_WAIT_TIMEOUT * (len(job['pending']) + 1)
+    cache.set(RUN_JOB_CACHE_KEY % token, job, longest + settings.RUN_CODE_RESULT_TTL)
 
 
 def _send_next(job):
-    run = job['pending'].pop(0)
+    """Offer the next run to the judge. It stays pending, with no run_id, while every judge is busy."""
+    now = time.time()
+    if job.get('run_id'):
+        job.update(run_id=None, deadline=now + settings.RUN_CODE_WAIT_TIMEOUT)
+    run = job['pending'][0]
     language = Language.objects.get(id=job['language'])
-    run_id = custom_run_request(job['source'], language, run['input'], run.get('output'))
+    try:
+        run_id = custom_run_request(job['source'], language, run['input'], run.get('output'))
+    except CustomRunRejected:
+        if now > job['deadline']:
+            raise JudgeBusy('No judge was free in time')
+        return
     if run_id is None:
         raise RunFailed('Judge is not available')
+    job['pending'].pop(0)
     job.update(run_id=run_id, input=run['input'], deadline=time.time() + settings.RUN_CODE_WAIT_TIMEOUT)
+
+
+def _collect_result(job):
+    """Move the result of the current run into the job. Returns False while the judge is still running it."""
+    key = CUSTOM_RUN_CACHE_KEY % job['run_id']
+    result = cache.get(key)
+    if result is None:
+        if time.time() > job['deadline']:
+            raise RunFailed('Timed out waiting for the judge')
+        return False
+    cache.delete(key)
+    result = format_result(result)
+    if job['show_input']:
+        result['input'] = job['input']
+    job['results'].append(result)
+    return True
 
 
 def start_run_job(user, source_code, language, runs, show_input=False):
     """Send the first of the runs ({'input': str, 'output': str|None}) to the judge and return the job token."""
     job = {'user': user.id, 'source': source_code, 'language': language.id, 'pending': list(runs), 'results': [],
-           'show_input': show_input}
+           'show_input': show_input, 'run_id': None, 'deadline': time.time() + settings.RUN_CODE_WAIT_TIMEOUT}
     _send_next(job)
     token = uuid.uuid4().hex
     _save_job(token, job)
@@ -126,27 +159,21 @@ def poll_run_job(user, token):
         # Another poll of this job is collecting a result right now.
         return None
     try:
-        result = cache.get(CUSTOM_RUN_CACHE_KEY % job['run_id'])
-        if result is None:
-            if time.time() > job['deadline']:
-                cache.delete(key)
-                raise RunFailed('Timed out waiting for the judge')
+        # Another poll may have moved the job on before this one got the lock.
+        job = cache.get(key)
+        if job is None:
+            raise KeyError(token)
+        if job['run_id'] and not _collect_result(job):
             return None
-        cache.delete(CUSTOM_RUN_CACHE_KEY % job['run_id'])
-        result = format_result(result)
-        if job['show_input']:
-            result['input'] = job['input']
-        job['results'].append(result)
         if not job['pending']:
             cache.delete(key)
             return job['results']
-        try:
-            _send_next(job)
-        except RunFailed:
-            cache.delete(key)
-            raise
+        _send_next(job)
         _save_job(token, job)
         return None
+    except RunFailed:
+        cache.delete(key)
+        raise
     finally:
         cache.delete(lock)
 
@@ -295,6 +322,8 @@ class RunCodeResultView(LoginRequiredMixin, View):
             results = poll_run_job(request.user, job)
         except KeyError:
             return JsonResponse({'error': 'Run not found'}, status=404)
+        except JudgeBusy:
+            return JsonResponse({'error': _('The judge is busy grading. Please try again in a moment.')}, status=503)
         except Exception:
             logger.exception('Run code failed for job %s', job)
             return JsonResponse({'error': 'Execution failed. Please try again.'}, status=500)

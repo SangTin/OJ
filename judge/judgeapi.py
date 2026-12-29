@@ -119,8 +119,14 @@ def disconnect_judge(judge, force=False):
     judge_request({'name': 'disconnect-judge', 'judge-id': judge.name, 'force': force}, reply=False)
 
 
+class CustomRunRejected(Exception):
+    """No judge is free to run code right now."""
+
+
 def custom_run_request(source_code, language, stdin='', expected_output=None):
     """Send a custom run to the bridge. Returns the run id, or None on failure.
+
+    Raises CustomRunRejected when the bridge has no free judge; the same run can be sent again later.
 
     The result is delivered asynchronously via the Django cache under the
     key 'custom_run:<run_id>' — see judge.views.run_code.poll_run_job.
@@ -142,6 +148,8 @@ def custom_run_request(source_code, language, stdin='', expected_output=None):
     except BaseException:
         logger.exception('Failed to send custom run request')
         return None
+    if response and response.get('name') == 'custom-run-rejected':
+        raise CustomRunRejected()
     if not response or response.get('name') != 'custom-run-received' or response.get('run-id') != run_id:
         return None
     return run_id

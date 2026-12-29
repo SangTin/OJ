@@ -11348,3 +11348,6 @@ msgstr "Xác nhận kết thúc"
 
 msgid "This problem cannot be solved in the exam room."
 msgstr "Không thể làm bài này trong phòng thi."
+
+msgid "The judge is busy grading. Please try again in a moment."
+msgstr "Máy chấm đang bận chấm bài. Vui lòng thử lại sau ít phút."
