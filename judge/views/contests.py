@@ -1667,8 +1667,10 @@ class EditContest(ContestMixin, LoginRequiredMixin, TitleMixin, UpdateView):
                 revisions.set_comment(_('Edited from site'))
                 revisions.set_user(self.request.user)
 
-                if any(f in form.changed_data for f in ('frozen_last_minutes', 'format_name')):
-                    transaction.on_commit(rescore_contest.s(self.object.key).delay)
+                repriced = [problem.id for problem, fields in form_set.changed_objects if 'points' in fields]
+                if repriced or any(f in form.changed_data for f in ('frozen_last_minutes', 'format_name',
+                                                                    'start_time', 'end_time')):
+                    transaction.on_commit(rescore_contest.s(self.object.key, repriced).delay)
 
             return HttpResponseRedirect(self.get_success_url())
         else:

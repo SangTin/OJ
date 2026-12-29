@@ -22,9 +22,23 @@ logger = logging.getLogger('judge.celery')
 
 
 @shared_task(bind=True)
-def rescore_contest(self, contest_key):
+def rescore_contest(self, contest_key, problem_ids=()):
+    """Add up every participation again.
+
+    ``problem_ids`` are the contest problems whose points changed: the points of their submissions are
+    worked out again first. Those of other problems stay, as they may have been corrected by hand.
+    """
     contest = Contest.objects.get(key=contest_key)
     participations = contest.users
+
+    # A submission still being graded gets its points when grading ends.
+    changed = ContestSubmission.objects.filter(problem__contest=contest, problem_id__in=problem_ids,
+                                               submission__status='D').values_list('pk', flat=True)
+    for pk in list(changed):
+        contest_submission = ContestSubmission.objects.select_related('submission', 'problem__problem') \
+                                                      .filter(pk=pk).first()
+        if contest_submission is not None:
+            ContestSubmission.objects.filter(pk=pk).update(points=contest_submission.compute_points())
 
     rescored = 0
     with Progress(self, participations.count(), stage=_('Recalculating contest scores')) as p:

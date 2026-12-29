@@ -225,22 +225,21 @@ class ContestAdmin(AdminFastPaginationMixin, NoBatchDeleteMixin, SortableAdminBa
                 raise PermissionDenied
 
         super().save_model(request, obj, form, change)
-        # We need this flag because `save_related` deals with the inlines, but does not know if we have already rescored
-        self._rescored = False
-        if form.changed_data and any(
-            f in form.changed_data for f in ('frozen_last_minutes', 'format_config', 'format_name')
-        ):
-            self._rescore(obj.key)
-            self._rescored = True
+        # Rescoring waits for `save_related`, which knows whether the points of a problem changed too
+        self._needs_rescore = any(
+            f in form.changed_data for f in ('frozen_last_minutes', 'format_config', 'format_name',
+                                             'start_time', 'end_time')
+        )
 
         if form.changed_data and 'locked_after' in form.changed_data:
             self.set_locked_after(obj, form.cleaned_data['locked_after'])
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
-        # Only rescored if we did not already do so in `save_model`
-        if not self._rescored and any(formset.has_changed() for formset in formsets):
-            self._rescore(form.cleaned_data['key'])
+        repriced = [obj.id for formset in formsets if formset.model is ContestProblem
+                    for obj, fields in formset.changed_objects if {'points', 'partial'} & set(fields)]
+        if self._needs_rescore or any(formset.has_changed() for formset in formsets):
+            self._rescore(form.instance.key, repriced)
 
     def has_change_permission(self, request, obj=None):
         if not request.user.has_perm('judge.edit_own_contest'):
@@ -249,9 +248,9 @@ class ContestAdmin(AdminFastPaginationMixin, NoBatchDeleteMixin, SortableAdminBa
             return True
         return obj.is_editable_by(request.user)
 
-    def _rescore(self, contest_key):
+    def _rescore(self, contest_key, problem_ids):
         from judge.tasks import rescore_contest
-        transaction.on_commit(rescore_contest.s(contest_key).delay)
+        transaction.on_commit(rescore_contest.s(contest_key, problem_ids).delay)
 
     @admin.display(description=_('Mark contests as visible'))
     def make_visible(self, request, queryset):

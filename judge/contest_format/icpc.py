@@ -136,7 +136,7 @@ class ICPCContestFormat(DefaultContestFormat):
         participation.frozen_tiebreaker = frozen_last
 
         participation.format_data = format_data
-        participation.save()
+        participation.save_results()
 
     def get_format_data_for_api(self, entry, problem_points, frozen=False):
         if not entry:

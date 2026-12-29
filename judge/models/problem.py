@@ -527,7 +527,8 @@ class Problem(models.Model):
             self.ac_rate = 100.0 * ac_queryset.count() / submissions
         else:
             self.ac_rate = 0
-        self.save()
+        # This instance may be older than an edit made meanwhile, so write nothing but the statistics.
+        self.save(update_fields=['user_count', 'ac_rate'])
 
     update_stats.alters_data = True
 

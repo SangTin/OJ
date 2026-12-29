@@ -551,10 +551,13 @@ def write_tool(user, name, arguments):
             if removed.filter(submission__isnull=False).exists():
                 raise ValidationError('Cannot remove a contest problem with submissions.')
             removed.delete()
+            repriced = []
             for item, entry in zip(problems, entries):
                 old = existing.get(item.problem_id)
                 if old:
                     old.order = item.order
+                    if any(field in entry and entry[field] != getattr(old, field) for field in ('points', 'partial')):
+                        repriced.append(old.pk)
                     for field, value in entry.items():
                         if field != 'code':
                             setattr(old, field, value)
@@ -564,7 +567,7 @@ def write_tool(user, name, arguments):
                 item.save()
             saved.save()  # Trigger standard contest cache invalidation after relation updates.
             from judge.tasks import rescore_contest
-            transaction.on_commit(rescore_contest.s(saved.key).delay)
+            transaction.on_commit(rescore_contest.s(saved.key, repriced).delay)
         return {'id': saved.pk, identifier: getattr(saved, identifier), 'url': saved.get_absolute_url()}
 
 

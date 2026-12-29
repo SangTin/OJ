@@ -65,7 +65,7 @@ class LegacyIOIContestFormat(DefaultContestFormat):
         participation.score = round(score, self.contest.points_precision)
         participation.tiebreaker = last_submission_time
         participation.format_data = format_data
-        participation.save()
+        participation.save_results()
 
     def get_short_form_display(self):
         yield _('The maximum score submission for each problem will be used.')

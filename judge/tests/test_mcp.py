@@ -132,7 +132,7 @@ class MCPToolsTests(TestCase):
         self.assertEqual(item.output_prefix_override, 18)
         self.assertEqual(item.max_submissions, 7)
         self.assertEqual(ContestProblem.objects.filter(contest=self.contest).count(), 1)
-        task.s.assert_called_once_with(self.contest.key)
+        task.s.assert_called_once_with(self.contest.key, [item.pk])
         task.s.return_value.delay.assert_called_once_with()
 
     def test_public_problem_organization_change_requires_visibility_permission(self):

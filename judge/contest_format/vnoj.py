@@ -156,7 +156,7 @@ class VNOJContestFormat(DefaultContestFormat):
                 format_data[prob] = new_prob_data
 
         participation.format_data = format_data
-        participation.save()
+        participation.save_results()
 
     def get_format_data_for_api(self, entry, problem_points, frozen=False):
         if not entry:

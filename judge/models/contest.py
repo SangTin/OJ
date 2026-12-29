@@ -491,7 +491,8 @@ class Contest(models.Model):
     def update_user_count(self):
         self.user_count = self.users.filter(virtual=0).count()
         self.virtual_count = self.users.filter(virtual__gt=0).count()
-        self.save()
+        # This instance may be older than an edit made meanwhile, so write nothing but the counts.
+        self.save(update_fields=['user_count', 'virtual_count'])
 
     update_user_count.alters_data = True
 
@@ -708,6 +709,12 @@ class ContestParticipation(models.Model):
 
     def recompute_results(self):
         with transaction.atomic():
+            # Lock the row so that results arriving together are added up one after the other, and
+            # reread the disqualification: this instance may have been loaded before it changed.
+            row = ContestParticipation.objects.select_for_update().filter(pk=self.pk).values('is_disqualified').first()
+            if row is None:
+                return
+            self.is_disqualified = row['is_disqualified']
             self.contest.format.update_participation(self)
             if self.is_disqualified:
                 self.score = -9999
@@ -715,6 +722,12 @@ class ContestParticipation(models.Model):
                 self.tiebreaker = 0
                 self.save(update_fields=['score', 'cumtime', 'tiebreaker'])
     recompute_results.alters_data = True
+
+    def save_results(self):
+        """Save what a contest format computes, leaving the other fields to whoever edits them."""
+        self.save(update_fields=['score', 'cumtime', 'tiebreaker', 'frozen_score', 'frozen_cumtime',
+                                 'frozen_tiebreaker', 'format_data'])
+    save_results.alters_data = True
 
     def check_ban(self):
         if not settings.VNOJ_SHOULD_BAN_FOR_CHEATING_IN_CONTESTS or self.contest.is_organization_private:
@@ -740,6 +753,7 @@ class ContestParticipation(models.Model):
 
     def set_disqualified(self, disqualified):
         self.is_disqualified = disqualified
+        self.save(update_fields=['is_disqualified'])
         self.recompute_results()
         if self.contest.is_rated and self.contest.ratings.exists():
             self.contest.rate()
@@ -860,6 +874,14 @@ class ContestSubmission(models.Model):
     is_pretest = models.BooleanField(verbose_name=_('is pretested'),
                                      help_text=_('Whether this submission was ran only on pretests.'),
                                      default=False)
+
+    def compute_points(self):
+        submission, problem = self.submission, self.problem
+        points = round(submission.case_points / submission.case_total * problem.points
+                       if submission.case_total > 0 else 0, 3)
+        if not (problem.partial and problem.problem.partial) and points != problem.points:
+            return 0
+        return points
 
     class Meta:
         verbose_name = _('contest submission')

@@ -89,7 +89,7 @@ class ECOOContestFormat(DefaultContestFormat):
         participation.score = round(score, self.contest.points_precision)
         participation.tiebreaker = 0
         participation.format_data = format_data
-        participation.save()
+        participation.save_results()
 
     def get_short_form_display(self):
         yield _('The score on your **last** non-CE submission for each problem will be used.')
