@@ -130,7 +130,14 @@ class JudgeList(object):
     def register(self, judge):
         with self.lock:
             # Disconnect all judges with the same name, see <https://github.com/DMOJ/online-judge/issues/828>
-            self.disconnect(judge, force=True)
+            # They leave the list now, so nothing is sent to a dead connection before its own thread notices.
+            for old in [other for other in self.judges if other.name == judge.name and other is not judge]:
+                logger.warning('Judge connected again, dropping its previous connection: %s', judge.name)
+                self.judges.discard(old)
+                try:
+                    old.disconnect(force=True)
+                except OSError:
+                    logger.info('Previous connection was already closed: %s', judge.name)
             self.judges.add(judge)
             self._update_min_tier()
             self._handle_free_judge(judge)

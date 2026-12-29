@@ -4,8 +4,10 @@ from django.test import TestCase
 from django.urls import reverse
 
 from judge.bridge.judge_handler import JudgeHandler
+from judge.bridge.judge_list import JudgeList
 from judge.forms import ProblemSubmitForm
 from judge.models import Judge, Language
+from judge.models.runtime import RuntimeVersion
 from judge.models.tests.util import create_problem, create_user
 
 
@@ -61,3 +63,30 @@ class JudgeRolesTests(TestCase):
         self.assertTrue(handler._authenticate('judge', 'key'))
         self.assertFalse(handler.grades_submissions)
         self.assertFalse(handler.runs_code)
+
+
+class JudgeOnlineTests(TestCase):
+    def setUp(self):
+        self.judge = Judge.objects.create(name='judge', auth_key='key', online=True)
+        language = Language.objects.create(key='TEST', name='Test', extension='txt')
+        RuntimeVersion.objects.create(judge=self.judge, language=language, name='test', version='1', priority=0)
+        self.judges = JudgeList()
+        self.old, self.new = self.connection(), self.connection()
+
+    def connection(self):
+        handler = JudgeHandler.__new__(JudgeHandler)
+        handler.name, handler.judge, handler.judges = 'judge', self.judge, self.judges
+        return handler
+
+    def state(self):
+        self.judge.refresh_from_db()
+        return self.judge.online, RuntimeVersion.objects.filter(judge=self.judge).count()
+
+    def test_old_connection_ending_late_leaves_the_judge_online(self):
+        self.judges.judges.add(self.new)
+        self.old._disconnected()
+        self.assertEqual(self.state(), (True, 1))
+
+    def test_last_connection_ending_takes_the_judge_offline(self):
+        self.old._disconnected()
+        self.assertEqual(self.state(), (False, 0))

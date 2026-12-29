@@ -1,5 +1,6 @@
 import threading
 import time
+from unittest.mock import patch
 
 from django.test import SimpleTestCase
 
@@ -192,6 +193,41 @@ class CustomRunEndTestCase(SimpleTestCase):
         self.assertEqual(judge.submissions, [1])
         self.assertEqual(judge._working, 1)
         self.assertEqual(list(judges.node_map), [2])
+
+
+class JudgeReconnectTestCase(SimpleTestCase):
+    def setUp(self):
+        self.judges = JudgeList()
+        self.old, self.new = MockJudge('judge'), MockJudge('judge')
+        self.judges.register(self.old)
+
+    def submit(self, id):
+        self.judges.judge(id, 'problem', 'storage', 'lang', 'source', None, DEFAULT_PRIORITY)
+
+    def test_previous_connection_is_closed_and_replaced(self):
+        other = MockJudge('other')
+        self.judges.register(other)
+        with patch.object(self.old, 'disconnect') as closed, patch.object(other, 'disconnect') as untouched:
+            self.judges.register(self.new)
+        closed.assert_called_once_with(force=True)
+        untouched.assert_not_called()
+        self.assertEqual(self.judges.judges, {self.new, other})
+
+    def test_previous_connection_that_is_already_dead(self):
+        with patch.object(self.old, 'disconnect', side_effect=OSError):
+            self.judges.register(self.new)
+        self.assertEqual(self.judges.judges, {self.new})
+
+    def test_submissions_go_to_the_new_connection(self):
+        self.submit(1)
+        self.judges.register(self.new)
+        self.submit(2)
+        # The thread of the previous connection notices only now.
+        self.judges.remove(self.old)
+        self.submit(3)
+        self.assertEqual((self.old.submissions, self.new.submissions), ([1], [2]))
+        self.assertEqual(self.judges.submission_map, {2: self.new})
+        self.assertEqual(list(self.judges.node_map), [3])
 
 
 class JudgeListRolesTestCase(SimpleTestCase):

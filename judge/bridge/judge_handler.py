@@ -163,8 +163,12 @@ class JudgeHandler(ZlibPacketHandler):
                                           executors=list(self.executors.keys())))
 
     def _disconnected(self):
-        Judge.objects.filter(id=self.judge.id).update(online=False)
-        RuntimeVersion.objects.filter(judge=self.judge).delete()
+        with self.judges.lock:
+            # The judge may already be back on a newer connection, which must stay online.
+            if any(judge.name == self.name for judge in self.judges):
+                return
+            Judge.objects.filter(id=self.judge.id).update(online=False)
+            RuntimeVersion.objects.filter(judge=self.judge).delete()
 
     def _update_ping(self):
         try:
