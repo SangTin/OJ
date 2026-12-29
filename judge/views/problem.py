@@ -1059,7 +1059,7 @@ class ProblemImportPolygon(PermissionRequiredMixin, TitleMixin, FormView):
                 importer = PolygonImporter(
                     package=package,
                     code=code,
-                    authors=[self.request.profile],
+                    authors=[] if do_update else [self.request.profile],
                     curators=[],
                     do_update=do_update,
                     interactive=False,

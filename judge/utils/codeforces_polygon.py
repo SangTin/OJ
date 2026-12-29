@@ -850,21 +850,28 @@ class PolygonImporter:
     @transaction.atomic
     def update_or_create_problem(self):
         self.log('Creating/Updating problem in database.')
-        problem, _ = Problem.objects.update_or_create(code=self.meta['code'], defaults={
-            'code': self.meta['code'],
+        from_package = {
             'name': self.meta['name'],
             'time_limit': self.meta['time_limit'],
             'memory_limit': self.meta['memory_limit'],
             'description': self.meta['description'],
             'partial': self.meta['partial'],
+        }
+        # An update only brings what the package contains; what was set on the site stays.
+        problem, created = Problem.objects.get_or_create(code=self.meta['code'], defaults={
+            **from_package,
             'group': ProblemGroup.objects.order_by('id').first(),  # Uncategorized
             'points': 0.01,
         })
-        problem.save()
-        problem.allowed_languages.set(Language.objects.filter(include_in_problem=True))
-        problem.authors.set(self.meta['authors'])
-        problem.curators.set(self.meta['curators'])
-        problem.types.set([ProblemType.objects.order_by('id').first()])  # Uncategorized
+        for field, value in from_package.items():
+            setattr(problem, field, value)
+        if created:
+            problem.allowed_languages.set(Language.objects.filter(include_in_problem=True))
+            problem.types.set([ProblemType.objects.order_by('id').first()])  # Uncategorized
+        if created or self.meta['authors']:
+            problem.authors.set(self.meta['authors'])
+        if created or self.meta['curators']:
+            problem.curators.set(self.meta['curators'])
         problem.save()
 
         ProblemTranslation.objects.filter(problem=problem).delete()
