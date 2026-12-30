@@ -15,7 +15,7 @@
 </div>
 
 <div class="h-scrollable-table">
-<table class="storage-table table"{% if archived %} data-archive-retention-days="{{ archive_retention_days }}"{% endif %}>
+<table class="storage-table table record-table"{% if archived %} data-archive-retention-days="{{ archive_retention_days }}"{% endif %}>
     <thead>
         <tr>
             <th style="width: 30px; text-align: center;"></th>
@@ -42,41 +42,39 @@
                        data-author-ids="{{ author_ids(problem) }}"
                        style="transform: scale(1.2); cursor: pointer;">
             </td>
-            <td class="problem-code">
+            <td data-label="{{ _('Problem Code') }}" class="problem-code">
                 <a href="{{ url('problem_detail', problem.code) }}">{{ problem.code }}</a>
             </td>
-            <td class="problem-name">
+            <td data-label="{{ _('Problem Name') }}" class="problem-name">
                 <a href="{{ url('problem_detail', problem.code) }}">{{ problem.i18n_name or problem.name }}</a>
             </td>
-            <td>
-                {{ link_users((problem.authors.all()|list + problem.curators.all()|list)|unique(attribute='id')) }}
-            </td>
+            <td data-label="{{ _('Authors') }}">{{ link_users((problem.authors.all()|list + problem.curators.all()|list)|unique(attribute='id')) }}</td>
             {% if not archived %}
-            <td class="size-cell">
+            <td data-label="{{ _('Total Size') }}" class="size-cell">
                 {{ problem.data_size|filesizeformat }}
             </td>
             {% endif %}
             {# Timestamps are rendered absolute and rewritten to "3 days ago" by the shared table JS. #}
-            <td>
+            <td data-label="{{ _('Last Submission') }}">
                 {% if problem.last_submission_date %}
                     <span class="time-rel time-ago" data-iso="{{ problem.last_submission_date|date("c") }}"
                     >{{ problem.last_submission_date|date("Y-m-d H:i:s") }}</span>
                 {% else %}—{% endif %}
             </td>
             {% if archived %}
-            <td>
+            <td data-label="{{ _('Archived') }}">
                 <span class="time-rel time-ago" data-iso="{{ problem.archived_at|date("c") }}"
                 >{{ problem.archived_at|date("Y-m-d H:i:s") }}</span>
             </td>
-            <td>
+            <td data-label="{{ _('Deletes In') }}">
                 {# Filled in by the table JS: archived_at plus the retention window on the table element. #}
                 <span class="time-rel time-left" data-iso="{{ problem.archived_at|date("c") }}"></span>
             </td>
-            <td class="size-cell">
+            <td data-label="{{ _('Archived Size') }}" class="size-cell">
                 {% if problem.archived_size %}{{ problem.archived_size|filesizeformat }}{% else %}—{% endif %}
             </td>
             {% endif %}
-            <td>
+            <td data-label="{{ _('Download') }}">
                 {% if archived %}
                     {% if problem.archived_size %}
                     <a href="{{ url('problem_download_archived_data', problem.code) }}"
@@ -96,7 +94,7 @@
                 {% endif %}
             </td>
             {% if archived %}
-            <td>
+            <td data-label="{{ _('Restore') }}">
                 <form method="post" style="margin: 0;"
                       action="{{ url('organization_archived_problem_restore', organization.slug, problem.code) }}">
                     {% csrf_token %}
@@ -106,7 +104,7 @@
                 </form>
             </td>
             {% endif %}
-            <td>
+            <td data-label="{{ _('Delete') }}">
                 <a href="{{ url('problem_delete', problem.code) }}?next={{ request.get_full_path()|urlencode }}"
                    class="btn btn-xs btn-danger delete-btn"
                    data-author-ids="{{ author_ids(problem) }}"

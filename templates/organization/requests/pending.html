@@ -32,7 +32,7 @@
             {% csrf_token %}
             {{ formset.management_form }}
             <div class="h-scrollable-table table-responsive">
-            <table class="table">
+            <table class="table record-table">
                 <tr>
                     <th>{{ _('User') }}</th>
                     <th>{{ _('Time') }}</th>
@@ -45,13 +45,13 @@
                 {% for form in formset %}
                     <tr id="request-{{ form.instance.id }}">
                         <td>{{ form.id }}{{ link_user(form.instance.user) }}</td>
-                        <td><a href="{{ url('request_organization_detail', object.slug, form.instance.id) }}">
+                        <td data-label="{{ _('Time') }}"><a href="{{ url('request_organization_detail', object.slug, form.instance.id) }}">
                             {{ form.instance.time|date(_("N j, Y, H:i")) }}
                         </a></td>
-                        <td>{{ form.state }}</td>
-                        <td class="reason">{{ form.instance.reason }}</td>
+                        <td data-label="{{ _('State') }}">{{ form.state }}</td>
+                        <td data-label="{{ _('Reason') }}" class="reason">{{ form.instance.reason }}</td>
                         {% if formset.can_delete %}
-                            <td>{{ form.DELETE }}</td>
+                            <td data-label="{{ _('Delete?') }}">{{ form.DELETE }}</td>
                         {% endif %}
                     </tr>
                 {% endfor %}

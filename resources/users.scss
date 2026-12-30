@@ -535,3 +535,25 @@ img.user-gravatar { display: block; border-radius: $widget_border_radius; }
         }
     }
 }
+
+// The points stay beside the names on a phone
+@media (max-width: 760px) {
+    .users-table.table {
+        :is(th, td) {
+            min-width: 0;
+            padding-inline: 3px;
+        }
+
+        th:is(.points, .problems) {
+            white-space: normal;
+        }
+
+        td:is(.username, .user-name) {
+            overflow-wrap: anywhere;
+        }
+
+        .kick-form .button {
+            padding-inline: 8px;
+        }
+    }
+}

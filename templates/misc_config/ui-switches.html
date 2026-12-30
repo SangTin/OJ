@@ -64,7 +64,7 @@
 
         <h3>{{ _('Accounts') }}</h3>
         <div class="h-scrollable-table table-responsive">
-            <table class="table ui-accounts">
+            <table class="table ui-accounts record-table">
                 <thead>
                     <tr>
                         <th>{{ _('User') }}</th>
@@ -78,10 +78,10 @@
                 {% for account in accounts %}
                     <tr>
                         <td>{{ link_user(account.user) }}</td>
-                        <td>{{ account.last.get_version_display() }}</td>
-                        <td>{% if account.answer %}{{ account.answer.get_reason_display() or _('No answer') }}{% endif %}</td>
-                        <td>{{ account.answer.note if account.answer else '' }}</td>
-                        <td>
+                        <td data-label="{{ _('Uses now') }}">{{ account.last.get_version_display() }}</td>
+                        <td data-label="{{ _('Reason') }}">{% if account.answer %}{{ account.answer.get_reason_display() or _('No answer') }}{% endif %}</td>
+                        <td data-label="{{ _('Note') }}">{{ account.answer.note if account.answer else '' }}</td>
+                        <td data-label="{{ _('Switches') }}">
                             <details>
                                 <summary>{{ account.switches|length }}, {{ _('last') }} {{ when(account.last) }}</summary>
                                 <ul>

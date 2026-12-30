@@ -1000,3 +1000,27 @@ form.contest-join-pseudotab {
         }
     }
 }
+
+@media (max-width: 760px) {
+    .contest-problems .table {
+        :is(th, td) {
+            padding-inline: 4px;
+        }
+
+        th {
+            white-space: normal;
+        }
+
+        th.name, td[style*="text-align: left"] {
+            min-width: 7em;
+            padding-left: 4px !important;
+        }
+    }
+}
+
+@media (max-width: 760px) {
+    .contest-clartifications .record-table td[style*="text-align: left"] {
+        min-width: 0;
+        padding-left: 0 !important;
+    }
+}

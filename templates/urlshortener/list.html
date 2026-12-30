@@ -29,7 +29,7 @@
 
         <div class="h-scrollable-table table-responsive">
             {% spaceless %}
-            <table class="users-table table striped shortener-list">
+            <table class="users-table table striped shortener-list record-table">
                 <thead>
                     <tr>
                         <th class="header">{{ _('Short URL') }}</th>
@@ -49,21 +49,21 @@
                                     <i class="fa fa-clipboard"></i>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="{{ _('Original URL') }}">
                                 <a href="{{ shortener.original_url }}" target="_blank" rel="noopener noreferrer" title="{{ shortener.original_url }}">
                                     {{ shortener.original_url[:50] }}{% if shortener.original_url|length > 50 %}...{% endif %}
                                 </a>
                             </td>
-                            <td>{{ shortener.access_count }}</td>
-                            <td>
+                            <td data-label="{{ _('Accesses') }}">{{ shortener.access_count }}</td>
+                            <td data-label="{{ _('Status') }}">
                                 {% if shortener.is_active %}
                                     <span{% if IS_MODERN_UI %} class="case-AC"{% else %} style="color: #155724;"{% endif %}>{{ _('Active') }}</span>
                                 {% else %}
                                     <span{% if IS_MODERN_UI %} class="case-WA"{% else %} style="color: #721c24;"{% endif %}>{{ _('Inactive') }}</span>
                                 {% endif %}
                             </td>
-                            <td>{{ shortener.created_time|date("Y-m-d H:i") }}</td>
-                            <td>
+                            <td data-label="{{ _('Created') }}">{{ shortener.created_time|date("Y-m-d H:i") }}</td>
+                            <td data-label="{{ _('Actions') }}">
                                 <a href="{{ url('urlshortener_detail', shortener.short_code) }}" title="{{ _('View') }}" style="margin-right: 8px;">
                                     <i class="fa fa-eye"></i>
                                 </a>

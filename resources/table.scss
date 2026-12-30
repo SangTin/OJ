@@ -217,9 +217,57 @@
     overflow-wrap: anywhere;
 }
 
-// On a phone these tables scroll; a column of text keeps room for a few words on each line
+// ==========================================
+// A list of records. On a phone each one becomes a block of name and value,
+// the names come from data-label:
+//   <table class="table record-table"> ... <td data-label="Time">
+// ==========================================
+
 @media (max-width: 760px) {
-    .request-log :is(th, td):last-child, #judge-status :is(th, td):last-child, .shortener-list td:nth-child(2) {
-        min-width: 14em;
+    .table.record-table {
+        &, > tbody {
+            display: block;
+        }
+
+        > thead, tr:has(> th) {
+            display: none;
+        }
+
+        tr {
+            display: block;
+            padding: 10px 0;
+            border-bottom: 1px solid $color_primary25;
+        }
+
+        td {
+            display: block;
+            width: auto !important;
+            min-width: 0;
+            padding: 3px 0 !important;
+            border: 0;
+            text-align: left !important;
+            overflow-wrap: anywhere;
+        }
+
+        td:empty {
+            display: none;
+        }
+
+        td[data-label]:not(:empty) {
+            display: flow-root;
+            padding-left: 8.5em !important;
+
+            &::before {
+                content: attr(data-label);
+                float: left;
+                width: 8em;
+                margin-left: -8.5em;
+                color: $color_primary50;
+            }
+        }
+
+        a, summary {
+            white-space: normal;
+        }
     }
 }

@@ -76,10 +76,28 @@
         color: inherit;
     }
 
-    // Room for a few words on a phone; the table scrolls
+    // On a phone a long code goes to the next line, so that every column fits
     @media (max-width: 760px) {
+        td.problem-code {
+            min-width: 7.5em;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
         td.problem-name {
-            min-width: 9em;
+            min-width: 7em;
+        }
+
+        :is(td, th):is(.problem-code, .problem-name, .types, .solved) {
+            padding-right: 6px;
+        }
+
+        :is(td, th):is(.points, .editorial) {
+            padding-inline: 3px;
+        }
+
+        th.editorial {
+            white-space: normal;
         }
     }
 

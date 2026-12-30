@@ -135,6 +135,12 @@ label[for=judge] { display: block; font-weight: 600; margin-bottom: 4px; }
 
 .tool-fields { table-layout: fixed; }
 .balloons #contest-clartifications :is(th, td):nth-child(n+3) { text-align: left; }
+@media (max-width: 760px) {
+    .balloons #contest-clartifications :is(th, td) {
+        padding-inline: 4px;
+        overflow-wrap: anywhere;
+    }
+}
 .submission-tabs .tab-icon { display: none; }
 .auth-page #use-webauthn { background: $color_primary10; color: $color_link75 !important; }
 .auth-page .block-header { clear: both; }
@@ -390,4 +396,8 @@ tr[id^=request-] td:nth-child(2) {
 
 :root {
     accent-color: $brand;
+}
+
+#preset-filter {
+    flex-wrap: wrap;
 }
