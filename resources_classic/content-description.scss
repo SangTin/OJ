@@ -66,6 +66,11 @@ a.view-pdf {
     display: -webkit-flex;
     display: -ms-flexbox;
     display: flex;
+    align-items: center;
+
+    .view-pdf {
+        padding-top: 0;
+    }
 
     .spacer {
         display: inline-block;

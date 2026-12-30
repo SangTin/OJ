@@ -322,4 +322,12 @@ math {
         width: auto;
         padding: 0 5px;
     }
+
+    // The links take two lines on a phone
+    footer {
+        height: auto;
+        min-height: 40px;
+        padding-bottom: 8px;
+        box-sizing: border-box;
+    }
 }

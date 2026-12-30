@@ -161,7 +161,8 @@
 }
 
 form.contest-join-pseudotab {
-    display: inline;
+    display: flex;
+    align-items: center;
     padding: 6px 8px !important;
     line-height: 1.7em;
     margin-left: 0.5em;
@@ -190,6 +191,17 @@ form.contest-join-pseudotab {
     }
 
     padding: 0 5px;
+}
+
+.ranking-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+
+    .ranking-csv {
+        margin-left: auto;
+    }
 }
 
 #ranking-table {

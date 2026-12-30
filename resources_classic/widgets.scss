@@ -214,8 +214,13 @@ textarea:focus {
         padding: 0;
         list-style: outside none none;
         display: flex;
-        overflow-x: auto;
-        overflow-y: hidden;
+        flex-wrap: wrap;
+
+        > div, > #show-all-orgs-form {
+            align-self: center;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
 
         > li {
             position: relative;
