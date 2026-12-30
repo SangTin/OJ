@@ -9,6 +9,12 @@
         .bar-row b { text-align: right; }
         .ui-accounts td, .ui-accounts th { text-align: left; vertical-align: top; }
     </style>{% endif %}
+    <style>
+        .ui-share { position: relative; height: 22px; margin: 0 0 44px; border-radius: 4px; background: #a8b3bf; }
+        .ui-share span { display: block; height: 100%; border-radius: 4px 0 0 4px; background: #0a55c4; }
+        .ui-share i { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: currentColor; }
+        .ui-share small { position: absolute; top: 30px; transform: translateX(-50%); font-size: 14px; font-weight: 600; }
+    </style>
 {% endblock %}
 
 {% macro bars(rows) %}
@@ -33,6 +39,14 @@
             <p><b>{{ stayed }}{% if tried %} ({{ (stayed / tried * 100)|round|int }}%){% endif %}</b> {{ _('still use the modern UI') }}</p>
             <p><b>{{ left }}{% if tried %} ({{ 100 - (stayed / tried * 100)|round|int }}%){% endif %}</b> {{ _('went back to the classic UI') }}</p>
         </div>
+        {% if tried %}
+            {# The line is only there to compare with; nothing happens when it is reached. #}
+            <div class="ui-share" role="img" aria-label="{{ _('Share of people who still use the modern UI, with a line at %(goal)s%%', goal=goal) }}">
+                <span style="width: {{ (stayed / tried * 100)|round(1) }}%"></span>
+                <i style="left: {{ goal }}%"></i>
+                <small style="left: {{ goal }}%">{{ goal }}%</small>
+            </div>
+        {% endif %}
         {% if recent %}
             <p class="ui-recent">{{ _('Not counted yet, because they started later: %(count)s.', count=recent) }}</p>
         {% endif %}

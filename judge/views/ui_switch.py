@@ -7,7 +7,7 @@ from django.views import View
 from django.views.generic import TemplateView
 
 from judge.models import UISwitch
-from judge.utils.ui_switch import QUESTION_COOKIE, TRIAL_DAYS, summarize
+from judge.utils.ui_switch import GOAL_PERCENT, QUESTION_COOKIE, TRIAL_DAYS, summarize
 from judge.utils.views import TitleMixin
 
 
@@ -49,7 +49,7 @@ class UISwitchResults(TitleMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update(summarize(), trial_days=TRIAL_DAYS)
+        context.update(summarize(), trial_days=TRIAL_DAYS, goal=GOAL_PERCENT)
         context['hidden_accounts'] = max(0, len(context['accounts']) - self.list_length)
         context['accounts'] = context['accounts'][:self.list_length]
         return context

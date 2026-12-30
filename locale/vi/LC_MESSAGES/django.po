@@ -11509,3 +11509,7 @@ msgstr "Chưa tính vì mới thử gần đây: %(count)s người."
 #, python-format
 msgid "%(count)s more accounts are counted above but not listed."
 msgstr "Còn %(count)s tài khoản đã tính ở trên nhưng không liệt kê."
+
+#, python-format
+msgid "Share of people who still use the modern UI, with a line at %(goal)s%%"
+msgstr "Tỉ lệ người vẫn dùng bản mới, có vạch ở %(goal)s%%"

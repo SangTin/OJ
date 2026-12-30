@@ -17,6 +17,8 @@ QUESTION_SECONDS = 600
 
 # Somebody counts as having tried the modern UI after this many days.
 TRIAL_DAYS = 7
+# Drawn as a line on the results page. Reaching it changes nothing by itself.
+GOAL_PERCENT = 70
 
 # The first group that matches the name of the URL wins.
 PAGE_GROUPS = (

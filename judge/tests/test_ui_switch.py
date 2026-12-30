@@ -231,3 +231,4 @@ class ResultsTest(UISwitchTestCase):
             page = self.client.get(url)
             self.assertContains(page, '&lt;b&gt;menu&lt;/b&gt;')
             self.assertContains(page, 'switcher')
+            self.assertContains(page, 'left: 70%')
