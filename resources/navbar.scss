@@ -142,7 +142,7 @@ nav {
 
             &.active {
                 color: var(--accent-color);
-                border-bottom-color: var(--accent-color);
+                border-bottom-color: $color_accent;
                 font-weight: 600;
             }
         }

@@ -192,7 +192,7 @@
             {% else %}
                 <form action="{{ url('contest_join', contest.key) }}" method="post">
                     {% csrf_token %}
-                    <input type="submit" class="unselectable button full participate-button join-warning"
+                    <input type="submit" class="unselectable button full participate-button join-warning main-action"
                         value="{{ _('Join') }}">
                 </form>
             {% endif %}
@@ -214,7 +214,7 @@
             {% else %}
                 <form action="{{ url('contest_register', contest.key) }}" method="post">
                     {% csrf_token %}
-                    <input type="submit" class="unselectable button full participate-button register-warning"{% if not IS_MODERN_UI %} style="background: linear-gradient(to bottom, #87ab69 0, #4b6043 100%) repeat-x"{% endif %}
+                    <input type="submit" class="unselectable button full participate-button register-warning main-action"{% if not IS_MODERN_UI %} style="background: linear-gradient(to bottom, #87ab69 0, #4b6043 100%) repeat-x"{% endif %}
                             value="{{ _('Register') }}">
                 </form>
             {% endif %}

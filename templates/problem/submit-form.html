@@ -95,7 +95,7 @@
             <button type="button" id="run-code-btn" class="button">
                 <i class="fa fa-play"></i> {{ _('Run') }}
             </button>
-            <input type="submit" value="{{ _('Submit!') }}" class="button"
+            <input type="submit" value="{{ _('Submit!') }}" class="button main-action"
                    {% if request.in_contest and submission_limit and not submissions_left %}disabled{% endif %}>
         </div>
     {% endif %}

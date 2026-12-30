@@ -297,6 +297,7 @@ select {
         &.active > a, &.active > span {
             color: $color_link75;
             background: $color_pageBg;
+            box-shadow: inset 0 4px 0 $color_accent;
         }
     }
 }
@@ -824,3 +825,15 @@ details {
 }
 
 #content-body .alert .close { color: inherit; opacity: 1; }
+
+// What the page is for: join, submit. One at most in a view, the rest stay blue
+.button.main-action:not(.disabled, :disabled) {
+    &, input[type=submit] {
+        color: $color_accent_on !important;
+        background: $color_accent;
+    }
+
+    &:hover, &:hover input[type=submit] {
+        background: $color_accent_hover;
+    }
+}

@@ -72,7 +72,7 @@
     {% if request.user.is_authenticated %}
         {% if request.participation and request.participation.contest_id == contest.id and request.participation.is_proctored %}
             <form action="{{ url('contest_workspace', contest.key) }}" method="get"
-                  class="contest-join-pseudotab unselectable button">
+                  class="contest-join-pseudotab unselectable button main-action">
                 <input type="submit" value="{{ _('Back to the exam room') if exam_locked else _('Enter exam room') }}">
             </form>
         {% endif %}
@@ -88,7 +88,7 @@
                 {% elif not contest.disallow_virtual %}
                     {# Allow users to virtual join #}
                     <form action="{{ url('contest_join', contest.key) }}" method="post"
-                          class="contest-join-pseudotab unselectable button">
+                          class="contest-join-pseudotab unselectable button main-action">
                         {% csrf_token %}
                         <input type="submit" value="{{ _('Virtual join') }}" class="contest-join">
                     </form>
@@ -117,7 +117,7 @@
                         {# Too late to get the full time #}
                     {% elif contest.can_join and (has_joined or not contest.require_registration or contest.can_register) %}
                         <form action="{{ url('contest_join', contest.key) }}" method="post"
-                            class="contest-join-pseudotab unselectable button">
+                            class="contest-join-pseudotab unselectable button main-action">
                             {% csrf_token %}
                             <input type="submit"
                                 class="contest-join{% if not has_joined %} first-join{% endif %}"
@@ -125,7 +125,7 @@
                         </form>
                     {% elif contest.can_register and not has_joined %}
                         <form action="{{ url('contest_register', contest.key) }}" method="post"
-                            class="contest-join-pseudotab unselectable button"{% if not IS_MODERN_UI %} style="background: linear-gradient(to bottom, #87ab69 0, #4b6043 100%) repeat-x"{% endif %}>
+                            class="contest-join-pseudotab unselectable button main-action"{% if not IS_MODERN_UI %} style="background: linear-gradient(to bottom, #87ab69 0, #4b6043 100%) repeat-x"{% endif %}>
                             {% csrf_token %}
                             <input type="submit"
                                 class="register-warning"
@@ -137,7 +137,7 @@
         {% endif %}
     {% elif (contest.can_join and not contest.require_registration) or contest.can_register %}
         <form action="{{ url('auth_login') }}" method="get"
-              class="contest-join-pseudotab unselectable button">
+              class="contest-join-pseudotab unselectable button main-action">
             <input type="hidden" name="next" value="{{ LOGIN_RETURN_PATH|urlencode }}">
             <input type="submit" value="{{ _('Log in to participate') }}">
         </form>
