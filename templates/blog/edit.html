@@ -22,6 +22,7 @@
     </script>
     {{ form.media.js }}
     <script src="{{ static('libs/featherlight/featherlight.min.js') }}"></script>
+    {% if IS_MODERN_UI %}{% include "comments/editor-keyboard.html" %}{% endif %}
 {% endblock %}
 
 {% block media %}
@@ -34,7 +35,7 @@
 <div>
     {% if edit and request.user.is_staff %}
         <div class="alert alert-warning alert-dismissable">
-            <a class="close">x</a>
+            <a class="close{% if IS_MODERN_UI %} post-editor-close{% endif %}"{% if IS_MODERN_UI %} tabindex="0"{% endif %}>x</a>
             <a href="{{ url('admin:judge_blogpost_change', object.id) }}">{{ _('Edit blog post in admin panel for more options') }}</a>
         </div>
     {% elif not edit %}
@@ -47,11 +48,11 @@
             {% csrf_token %}
         </form>
     {% endif %}
-    <form action="" method="post" class="form-area" style="display: flex; justify-content: center; flex-direction: column;">
+    <form action="" method="post" class="form-area{% if IS_MODERN_UI %} post-editor{% endif %}"{% if not IS_MODERN_UI %} style="display: flex; justify-content: center; flex-direction: column;"{% endif %}>
         {% csrf_token %}
         <table class="django-as-table">{{ form.as_table() }}</table>
         <hr>
-        <div style="display: flex; justify-content: flex-end; gap: 0.5em;">
+        <div{% if not IS_MODERN_UI %} style="display: flex; justify-content: flex-end; gap: 0.5em;"{% endif %}>
             {% if delete %}<input type="submit" value="{{ _('Delete') }}" class="button" id="delete-button" form="deleteForm">{% endif %}
             <input type="submit" value="{% if edit %} {{ _('Update') }} {% else %} {{ _('Create') }} {% endif %}" class="button">
         </div>

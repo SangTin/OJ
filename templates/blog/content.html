@@ -18,7 +18,7 @@
 {% endblock %}
 
 {% block title_row %}
-<div id="post-{{ post.id }}" style="display: flex; gap: 0.5em;">
+<div id="post-{{ post.id }}"{% if IS_MODERN_UI %} class="post-heading"{% else %} style="display: flex; gap: 0.5em;"{% endif %}>
     <div class="vote">
         {% if logged_in %}
             <a href="javascript:blog_upvote({{ post.id }})"
@@ -37,14 +37,14 @@
             class="downvote-link fa fa-chevron-down fa-fw"></a>
         {% endif %}
     </div>
-    <div style="width: 100%;">
-        <h2 style="display:inline">
+    <div{% if not IS_MODERN_UI %} style="width: 100%;"{% endif %}>
+        <h2{% if not IS_MODERN_UI %} style="display:inline"{% endif %}>
             {% block content_title %}
                 {% if content_title %}{{ content_title }}{% else %}{{ title }}{% endif %}
             {% endblock %}
         </h2>
         {% if post.organization %}
-            <span class="organization-tag" style="display: inline;">
+            <span class="organization-tag"{% if not IS_MODERN_UI %} style="display: inline;"{% endif %}>
                 <a href="{{ post.organization.get_absolute_url() }}">
                     <i class="fa fa-lock"></i> {{ post.organization.name }}
                 </a>
@@ -65,6 +65,11 @@
                 {% endtrans %}
             </span>
         </div>
+        {% if IS_MODERN_UI %}
+            {% for tag in post.tags.all() %}
+                <a class="post-tag" href="{{ url('blog_modern_list') }}?tag={{ tag.slug }}">{{ tag.name }}</a>
+            {% endfor %}
+        {% endif %}
     </div>
 </div>
 {% endblock %}
@@ -91,7 +96,7 @@
             <div class="comments-loading">{{ _('Loading...') }}</div>
         {% endif %}
     </div>
-    <div style="clear: both;"></div>
+    {% if not IS_MODERN_UI %}<div style="clear: both;"></div>{% endif %}
 {% endblock %}
 
 {% block bodyend %}

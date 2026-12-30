@@ -20,6 +20,11 @@
                 if (window.MathJax && MathJax.typesetPromise)
                     MathJax.typesetPromise([$container[0]]);
                 if (pendingScrollHash && $(pendingScrollHash).length) {
+                    {% if IS_MODERN_UI %}
+                    // A fragment inserted after navigation may not match :target.
+                    var linked = $(pendingScrollHash).addClass('linked-comment');
+                    $(window).one('hashchange', function () { linked.removeClass('linked-comment'); });
+                    {% endif %}
                     $(pendingScrollHash)[0].scrollIntoView({behavior: 'instant', block: 'start'});
                     pendingScrollHash = null;
                 } else if (scrollToContainer) {

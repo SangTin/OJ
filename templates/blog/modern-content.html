@@ -29,7 +29,7 @@
 {% block media %}
     {% include "comments/media-css.html" %}
     {% compress css %}
-        {{ select_css_theme('blog-post.css', 'dark/blog-post.css') }}
+        {% if IS_MODERN_UI %}{% with css='blog-post.css' %}{% include "blog/theme-css.html" %}{% endwith %}{% else %}{{ select_css_theme('blog-post.css', 'dark/blog-post.css') }}{% endif %}
     {% endcompress %}
 {% endblock %}
 
@@ -112,9 +112,9 @@
     </div>
 
     <div class="blog-post-layout">
-        <aside class="blog-toc-sidebar-container">
+        <aside class="blog-toc-sidebar-container"{% if IS_MODERN_UI %} data-title="{{ _('Table of Contents') }}"{% endif %}>
         </aside>
-        <article class="blog-post-content">
+        <article class="blog-post-content{% if IS_MODERN_UI %} content-description{% endif %}">
             {% cache 86400 'post_content' post.id MATH_ENGINE %}
                 {{ post.content|markdown('blog', MATH_ENGINE)|reference|str|safe}}
             {% endcache %}

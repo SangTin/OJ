@@ -1,0 +1,4 @@
+{# Both themes are loaded, so the theme button can switch between them without a reload. #}
+<link class="light-style" rel="stylesheet" href="{{ static(css) }}"{% if SITE_THEME_NAME == 'dark' %} media="none"{% endif %}>
+<link class="dark-style" rel="stylesheet" href="{{ static('dark/' + css) }}"
+      {%- if SITE_THEME_NAME == 'light' %} media="none"{% elif SITE_THEME_NAME == 'auto' %} media="(prefers-color-scheme: dark)"{% endif %}>

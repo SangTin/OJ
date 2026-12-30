@@ -1,0 +1,13 @@
+<script>
+    $(function () {
+        // Martor renders its tabs and tools as anchors without hrefs and divs.
+        const tools = '.tab-martor-menu > a.item, .martor-toolbar .buttons > div.button:not(.dropdown, .markdown-image-upload), .expand-editor';
+        $('.post-editor, .comment-submit').find(tools).attr('tabindex', '0');
+        $(document).off('keydown.readingEditor').on('keydown.readingEditor', tools + ', .post-editor-close, .comment-submit .close, .comment-toggle', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                this.click();
+            }
+        });
+    });
+</script>

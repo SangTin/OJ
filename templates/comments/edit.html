@@ -7,6 +7,7 @@
 
 {% block js_media %}
     {{ form.media.js }}
+    {% if IS_MODERN_UI %}{% include "comments/editor-keyboard.html" %}{% endif %}
 {% endblock %}
 {% block body %}
     <div class="form-area">{% include "comments/edit-ajax.html" %}</div>

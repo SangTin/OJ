@@ -32,7 +32,7 @@
         };
 
         var isDarkMode = function () {
-            var theme = $('body').data('theme');
+            var theme = $('body').attr('data-theme');
             if (theme === 'auto') {
                 return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             } else if (theme === 'dark') {
@@ -63,11 +63,11 @@
             }
 
             setupTheme();
-            if ($('body').data('theme') === 'auto' && window.matchMedia) {
-                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
-                    setupTheme();
-                });
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setupTheme);
             }
+            // The theme button of the site switches without a reload.
+            window.addEventListener('theme-change', setupTheme);
 
             editor.getSession().setMode('ace/mode/markdown');
             editor.getSession().setUseWrapMode(true);

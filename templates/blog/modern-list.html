@@ -6,9 +6,11 @@
 {% block media %}
   <link rel="alternate" type="application/atom+xml" href="{{ url('blog_atom') }}" title="Atom Blog Feed">
   <link rel="alternate" type="application/rss+xml" href="{{ url('blog_rss') }}" title="RSS Blog Feed">
+  {% if not IS_MODERN_UI %}
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  {% endif %}
   {% compress css %}
-    {{ select_css_theme('blog-modern.css', 'dark/blog-modern.css') }}
+    {% if IS_MODERN_UI %}{% with css='blog-modern.css' %}{% include "blog/theme-css.html" %}{% endwith %}{% else %}{{ select_css_theme('blog-modern.css', 'dark/blog-modern.css') }}{% endif %}
   {% endcompress %}
 {% endblock %}
 
@@ -84,7 +86,7 @@
         <article class="magazine-card" id="post-{{ post.id }}" data-post-id="{{ post.id }}">
           <div class="card-header">
             <div class="card-badges">
-              {% if post.sticky %}<span class="badge badge-pinned"><i class="fa fa-thumb-tack"></i></span>{% endif %}
+              {% if post.sticky %}<span class="badge badge-pinned"><i class="fa {% if IS_MODERN_UI %}fa-star{% else %}fa-thumb-tack{% endif %}"></i></span>{% endif %}
               {% if not post.visible %}<span class="badge badge-draft"><i class="fa fa-eye-slash"></i></span>{% endif %}
               {% if post.global_post %}<span class="badge badge-global"><i class="fa fa-globe"></i></span>{% endif %}
             </div>
@@ -136,7 +138,7 @@
           {% if post.vote_score != 0 %}disabled{% endif %}
           {% if post.vote_score == 1 %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}
           title="{{ _('Upvote') }}">
-                      <i class="fa fa-arrow-up"></i>
+                      <i class="fa {% if IS_MODERN_UI %}fa-chevron-up{% else %}fa-arrow-up{% endif %}"></i>
                     </button>
         <button class="vote-btn {% if post.vote_score == -1 %}voted{% endif %}"
           data-action="downvote"
@@ -145,7 +147,7 @@
           {% if post.vote_score != 0 %}disabled{% endif %}
           {% if post.vote_score == -1 %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}
           title="{{ _('Downvote') }}">
-                      <i class="fa fa-arrow-down"></i>
+                      <i class="fa {% if IS_MODERN_UI %}fa-chevron-down{% else %}fa-arrow-down{% endif %}"></i>
                     </button>
                   </div>
                 {% endif %}

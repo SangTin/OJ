@@ -54,18 +54,18 @@
             <li id="event-tab" class="tab"><a href="#"><i class="tab-icon fa fa-rss"></i> {{ _('Events') }}</a></li>
         </ul>
     </div>
-    {% if season in ('new-year', 'tet') and request.path == url('home') %}{% include "seasonal/greeting.html" %}{% endif %}
+    {% if season in ('new-year', 'tet') and request.path == url('home') %}{% if IS_MODERN_UI %}<div class="season-greeting">{% endif %}{% include "seasonal/greeting.html" %}{% if IS_MODERN_UI %}</div>{% endif %}{% endif %}
     <div id="blog-container">
         <div class="blog-content sidebox">
             {% include "blog/blog-list-tabs.html" %}
-            {% if season and request.path == url('home') %}{% include "seasonal/stand-" ~ season ~ ".html" %}{% endif %}
-            <div class="sidebox-content" style="border: unset;">
+            {% if season and request.path == url('home') %}{% if IS_MODERN_UI %}<div class="season-figure">{% endif %}{% include "seasonal/stand-" ~ season ~ ".html" %}{% if IS_MODERN_UI %}</div>{% endif %}{% endif %}
+            <div class="sidebox-content"{% if not IS_MODERN_UI %} style="border: unset;"{% endif %}>
                 {% if show_all_blogs and gcse_url %}
-                <div id="blog-search" style="margin-bottom: 5px">
-                    <form action="/" method="get" role="search" style="display: flex; gap: 10px; align-items: center; height: 2.3em" id="blog-search-form">
-                        <label style="font-weight: bold; font-size: 1.4em">{{ _("Search blog") }}</label>
-                        <input autocomplete="off" type="text" name="q" placeholder="{{ _('Search with Google') }}"  style="flex: 1 0; display: inline-block; height: 100%">
-                        <button type="submit" style="height: 100%">{{ _("Search") }}</button>
+                <div id="blog-search"{% if not IS_MODERN_UI %} style="margin-bottom: 5px"{% endif %}>
+                    <form action="/" method="get" role="search"{% if not IS_MODERN_UI %} style="display: flex; gap: 10px; align-items: center; height: 2.3em"{% endif %} id="blog-search-form">
+                        <label{% if not IS_MODERN_UI %} style="font-weight: bold; font-size: 1.4em"{% endif %}>{{ _("Search blog") }}</label>
+                        <input autocomplete="off" type="text" name="q" placeholder="{{ _('Search with Google') }}" {% if not IS_MODERN_UI %} style="flex: 1 0; display: inline-block; height: 100%"{% endif %}>
+                        <button type="submit"{% if not IS_MODERN_UI %} style="height: 100%"{% endif %}>{{ _("Search") }}</button>
                     </form>
                     <div class="gcse-searchresults-only"></div>
                 </div>
@@ -164,14 +164,14 @@
                 {% include "blog/top-contrib.html" %}
             {% endif %}
             <div class="blog-sidebox sidebox">
-                <h3 style="display: flex; justify-content: space-between; white-space: nowrap;">
-                    <span style="margin-right: 10px;">
+                <h3{% if not IS_MODERN_UI %} style="display: flex; justify-content: space-between; white-space: nowrap;"{% endif %}>
+                    <span{% if not IS_MODERN_UI %} style="margin-right: 10px;"{% endif %}>
                         {{ _('Comment stream') }}
                     </span>
                     {% if misc_config.discord_invite_link and misc_config.discord_invite_shieldio %}
-                        <span style="margin: 0.1em 0.3em -6px;">
+                        <span{% if not IS_MODERN_UI %} style="margin: 0.1em 0.3em -6px;"{% endif %}>
                             <a href="{{ misc_config.discord_invite_link }}">
-                                <img style="max-width: none;" src="{{ misc_config.discord_invite_shieldio }}" alt="Discord">
+                                <img{% if not IS_MODERN_UI %} style="max-width: none;"{% endif %} src="{{ misc_config.discord_invite_shieldio }}" alt="Discord">
                             </a>
                         </span>
                     {% endif %}
@@ -180,7 +180,7 @@
                     <ul>
                         {% for comment in comments %}
                             <li>
-                                <span style="padding-left:0.25em" class="poster">
+                                <span{% if not IS_MODERN_UI %} style="padding-left:0.25em"{% endif %} class="poster">
                                     {{ link_user(comment.author) }}
                                 </span> &rarr;
                                 <a href="{{ comment.link }}#comment-{{ comment.id }}">{{ comment.page_title }}</a>
