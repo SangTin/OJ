@@ -448,6 +448,7 @@
                     <ul>
                         <li>
                             <a href="{{ url('user_page') }}" class="user-menu-btn">
+                                <img src="{{ gravatar(request.user, 56) }}" alt="" width="28" height="28">
                                 <span class="user-menu-name">{{ request.user.username }}</span>
                                 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
                             </a>

@@ -77,7 +77,21 @@
         border-top: 1px solid $color_primary25;
     }
 
-    .gravatar-main, .gravatar-mobile { display: none; }
+    .info {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    // One picture beside the comment at every width; the markup has a second one for phones
+    .gravatar-mobile { display: none; }
+
+    .gravatar-main img {
+        display: block;
+        width: 36px;
+        height: 36px;
+        border-radius: $widget_border_radius;
+    }
 
     .detail {
         flex: 1;

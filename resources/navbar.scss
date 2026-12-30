@@ -230,11 +230,24 @@ nav {
         color: var(--text-main);
         font-weight: 600;
 
+        img {
+            flex: none;
+            border-radius: $widget_border_radius;
+        }
+
         .user-menu-name {
             max-width: 10em;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+
+            // The picture is enough on a phone; the name stays for screen readers
+            @media (max-width: 430px) {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                clip-path: inset(50%);
+            }
         }
     }
 
