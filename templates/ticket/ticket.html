@@ -176,7 +176,7 @@
                 var count = 0;
                 AUTOFILL_OPTIONS.forEach(function(opt, i) {
                     if (query && !opt.en.toLowerCase().includes(query) && !opt.vi.toLowerCase().includes(query)) return;
-                    var $item = $('<div class="autofill-item">').attr('data-idx', i);
+                    var $item = $('<div class="autofill-item"{% if IS_MODERN_UI %} tabindex="0"{% endif %}>').attr('data-idx', i);
                     if (i === selectedIdx) $item.addClass('active');
                     $item.append($('<div class="item-en">').text(opt.en));
                     $item.append($('<div class="item-vi">').text(opt.vi));
@@ -219,6 +219,17 @@
             });
 
             $(document).on('click', closePopup);
+            {% if IS_MODERN_UI %}
+            $('.autofill').on('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closePopup();
+                    $('.autofill-trigger').focus();
+                } else if ($(e.target).is('.autofill-trigger, .autofill-item') && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    $(e.target).click();
+                }
+            });
+            {% endif %}
 
             function insertSelected() {
                 if (selectedIdx === null) return;
@@ -276,7 +287,7 @@
                     </div>
                     {% if autofill_replies %}
                         <div class="autofill">
-                            <h4 style="margin-top: 1.2em;">Autofill</h4>
+                            <h4{% if not IS_MODERN_UI %} style="margin-top: 1.2em;"{% endif %}>Autofill</h4>
                             <div class="autofill-popup-wrap">
                                 <div class="autofill-trigger" tabindex="0" role="combobox">
                                     <span class="trigger-text">Select reply...</span>

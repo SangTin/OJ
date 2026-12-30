@@ -31,11 +31,11 @@
     </script>
 {% endblock %}
 
-{% block body %}
+{% block body %}{% if IS_MODERN_UI %}<div class="auth-page">{% endif %}
     <form action="" method="post" class="form-area">
         {% csrf_token %}
-        <table border="0" style="text-align:left">{{ form.as_table() }}</table>
-        <input type="submit" style="float:right;" value="{{ _('Continue >') }}">
+        <table{% if IS_MODERN_UI %}{% if form.errors %} role="alert"{% endif %}{% endif %} border="0" style="text-align:left">{{ form.as_table() }}</table>
+        <input type="submit"{% if not IS_MODERN_UI %} style="float:right;"{% endif %} value="{{ _('Continue >') }}">
     </form>
 
     <div class="map-wrap">
@@ -44,4 +44,4 @@
             <div class="map-axis-y"></div>
         </div>
     </div>
-{% endblock %}
+{% if IS_MODERN_UI %}</div>{% endif %}{% endblock %}

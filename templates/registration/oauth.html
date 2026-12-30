@@ -1,5 +1,5 @@
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         h4 {
             padding-top: 1em;
         }
@@ -21,7 +21,7 @@
         .github-icon i {
             color: black;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% if oauth.has_google_auth or oauth.has_facebook_auth or oauth.has_github_auth %}
@@ -35,18 +35,18 @@
             {% set next = '' %}
         {% endif %}
         {% if oauth.has_google_auth %}
-            <a href="{{ url('social:begin', "google-oauth2") }}?next={{ next }}" class="social google-icon">
-                <i class="fa fa-google-plus-square"></i>
+            <a href="{{ url('social:begin', "google-oauth2") }}?next={{ next }}" class="{% if IS_MODERN_UI %}button social-login {% endif %}social google-icon">
+                {% if IS_MODERN_UI %}{{ _('Google') }}{% else %}<i class="fa fa-google-plus-square"></i>{% endif %}
             </a>
         {% endif %}
         {% if oauth.has_facebook_auth %}
-            <a href="{{ url('social:begin', "facebook") }}?next={{ next }}" class="social facebook-icon">
-                <i class="fa fa-facebook-square"></i>
+            <a href="{{ url('social:begin', "facebook") }}?next={{ next }}" class="{% if IS_MODERN_UI %}button social-login {% endif %}social facebook-icon">
+                {% if IS_MODERN_UI %}{{ _('Facebook') }}{% else %}<i class="fa fa-facebook-square"></i>{% endif %}
             </a>
         {% endif %}
         {% if oauth.has_github_auth %}
-            <a href="{{ url('social:begin', "github-secure") }}?next={{ next }}" class="social github-icon">
-                <i class="fa fa-github-square"></i>
+            <a href="{{ url('social:begin', "github-secure") }}?next={{ next }}" class="{% if IS_MODERN_UI %}button social-login {% endif %}social github-icon">
+                {% if IS_MODERN_UI %}{{ _('GitHub') }}{% else %}<i class="fa fa-github-square"></i>{% endif %}
             </a>
         {% endif %}
     </div>

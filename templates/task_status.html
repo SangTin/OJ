@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+{% if IS_MODERN_UI %}    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ static(LIGHT_STYLE_CSS) }}" {% if SITE_THEME_NAME == 'dark' %} media="none" {% endif %}>
+    <link rel="stylesheet" href="{{ static(DARK_STYLE_CSS) }}" {% if SITE_THEME_NAME == 'light' %} media="none" {% elif SITE_THEME_NAME == 'auto' %} media="(prefers-color-scheme: dark)" {% endif %}>{% endif %}
     <meta charset="UTF-8">
     <title>Task Progress - {{ SITE_LONG_NAME }}</title>
-    <link rel="stylesheet" href="{{ static('task_status.css') }}">
+{% if not IS_MODERN_UI %}    <link rel="stylesheet" href="{{ static('task_status.css') }}">{% endif %}
     <script src="{{ static('libs/jquery-3.4.1.min.js') }}"></script>
     <script type="text/javascript">
         $(function () {
@@ -73,7 +76,7 @@
         });
     </script>
 </head>
-<body>
+<body{% if IS_MODERN_UI %} class="standalone-page"{% endif %}>
 <div class="container">
     <div class="jumbotron" data-task-id="{{ task_id }}" data-task-status="{{ task_status }}"
          data-redirect="{{ redirect }}">

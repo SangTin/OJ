@@ -12,6 +12,12 @@
     </script>
 {% endblock %}
 
+{% block title_row %}
+    {% if IS_MODERN_UI %}
+        {% with organization=object %}{% include "organization/tabs.html" %}{% endwith %}
+    {% else %}{{ super() }}{% endif %}
+{% endblock %}
+
 {% block body %}
     <form action="" method="post" class="form-area">
         {% csrf_token %}

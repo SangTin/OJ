@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .post {
             margin: 0 0.5em;
         }
@@ -32,7 +32,7 @@
             text-align: right;
             border-top: none !important;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block js_media %}
@@ -60,11 +60,11 @@
 
 {% block body %}
     {% block before_posts %}{% endblock %}
-    <div id="blog-container">
+    <div id="blog-container"{% if IS_MODERN_UI %} class="org-home"{% endif %}>
         <div class="blog-content sidebox">
             <h3>{{ _('About') }} {{ organization.name }} <i class="fa fa-info-circle"></i></h3>
             <div class="sidebox-content">
-                <div style="margin: 1.4em;">
+                <div{% if not IS_MODERN_UI %} style="margin: 1.4em;"{% endif %}>
                     {% cache 3600 'organization_html' organization.id MATH_ENGINE %}
                         {{ organization.about|markdown('organization-about', MATH_ENGINE)|reference|str|safe }}
                     {% endcache %}
@@ -84,6 +84,9 @@
             {% endif %}
         </div>
         <div class="blog-sidebar">
+            {% if IS_MODERN_UI %}
+                <a href="{{ organization.get_users_url() }}">{{ _('Members') }} · {{ organization.member_count }}</a>
+            {% endif %}
             <div class="blog-sidebox sidebox">
                 <h3>{{ _('Controls') }} <i class="fa fa-question-circle"></i></h3>
                 <div class="sidebox-content" style="padding: 1em;">

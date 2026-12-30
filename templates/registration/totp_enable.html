@@ -1,7 +1,7 @@
 {% extends "common-content.html" %}
 
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .inline-header {
             font-size: 1.1em;
             padding: 4px 8px;
@@ -43,7 +43,7 @@
         .scratch-codes {
             white-space: pre-line;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block content_js_media %}
@@ -64,7 +64,7 @@
     </script>
 {% endblock %}
 
-{% block body %}
+{% block body %}{% if IS_MODERN_UI %}<div class="auth-page">{% endif %}
     <div class="auth-flow-form" style="padding-top: 0;">
         <form id="totp-enable-form" action="" method="post" class="form-area">
             {% csrf_token %}
@@ -76,7 +76,7 @@
             </div>
             <hr>
             {% if form.totp_or_scratch_code.errors or form.non_field_errors() %}
-                <div class="form-errors">
+                <div class="form-errors"{% if IS_MODERN_UI %} role="alert"{% endif %}>
                     {{ form.totp_or_scratch_code.errors }}
                     {{ form.non_field_errors() }}
                 </div>
@@ -104,7 +104,7 @@
                     <pre><code><span class="fullwidth">{{ scratch_codes|join('\n') }}</span></code></pre>
                 </div>
                 {% if is_hardcore %}
-                    <div class="alert alert-danger">
+                    <div class="alert alert-danger"{% if IS_MODERN_UI %} role="alert"{% endif %}>
                         <b>{{ _('Important:') }}</b>
                         {% trans trimmed site_name=SITE_NAME %}
                             If you lose your authentication device and are unable to use your scratch codes,
@@ -116,4 +116,4 @@
             {% endif %}
         </form>
     </div>
-{% endblock %}
+{% if IS_MODERN_UI %}</div>{% endif %}{% endblock %}

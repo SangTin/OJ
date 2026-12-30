@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .table td.language {
             white-space: nowrap;
         }
@@ -16,7 +16,7 @@
         .table td {
             text-align: left;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block title_ruler %}{% endblock %}
@@ -28,7 +28,7 @@
 
 {% block body %}
     <div class="h-scrollable-table table-responsive">
-        <table class="table striped">
+        <table class="table striped{% if IS_MODERN_UI %} runtimes{% endif %}">
             <thead>
             <tr>
                 <th>{{ _('ID') }}</th>

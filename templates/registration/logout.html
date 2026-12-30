@@ -1,4 +1,4 @@
 {% extends "base.html" %}
-{% block body %}
+{% block body %}{% if IS_MODERN_UI %}<div class="auth-page">{% endif %}
     <h3>{{ _('See you later!') }}</h3>
-{% endblock %}
+{% if IS_MODERN_UI %}</div>{% endif %}{% endblock %}

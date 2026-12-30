@@ -36,8 +36,13 @@
     </style>
 {% endblock %}
 
+{% block title_row %}
+    {% if IS_MODERN_UI %}
+        {% with organization=object %}{% include "organization/tabs.html" %}{% endwith %}
+    {% else %}{{ super() }}{% endif %}
+{% endblock %}
 {% block body %}
-    <form action="" method="post" class="form-area" style="display: flex; justify-content: center; flex-direction: column;">
+    <form action="" method="post" class="form-area{% if IS_MODERN_UI %} tool-form{% endif %}" style="display: flex; justify-content: center; flex-direction: column;">
         {% csrf_token %}
         <table border="0" class="django-as-table">{{ form.as_table() }}</table>
         <div style="display: flex; justify-content: flex-end;">
@@ -87,11 +92,11 @@
         </tbody>
     </table>
     {% else %}
-    <p style="color: #999;">{{ _('No quota grants yet.') }}</p>
+    <p{% if not IS_MODERN_UI %} style="color: #999;"{% endif %}{% if IS_MODERN_UI %} class="grayed"{% endif %}>{{ _('No quota grants yet.') }}</p>
     {% endif %}
 
     <h4>{{ _('Add Quota Grant') }}</h4>
-    <form method="post" action="{{ url('organization_quota_add', organization.slug) }}" class="form-area" style="display: flex; justify-content: center; flex-direction: column;">
+    <form method="post" action="{{ url('organization_quota_add', organization.slug) }}" class="form-area{% if IS_MODERN_UI %} tool-form{% endif %}" style="display: flex; justify-content: center; flex-direction: column;">
         {% csrf_token %}
         <table class="django-as-table">{{ quota_form.as_table() }}</table>
         <div style="display: flex; justify-content: flex-end; margin-top: 0.5em;">

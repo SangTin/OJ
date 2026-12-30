@@ -20,7 +20,7 @@
 {% endblock %}
 
 {% block media %}
-    <link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">
+{% if not IS_MODERN_UI %}    <link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">{% endif %}
     <style>
         label[for="tags"] {
             padding-bottom: 0.25em;
@@ -35,7 +35,7 @@
 
 {% block body %}
     <div>
-        <form action="" method="post" class="form-area" style="display: flex; justify-content: center; flex-direction: column;">
+        <form action="" method="post" class="form-area{% if IS_MODERN_UI %} tool-form{% endif %}" style="display: flex; justify-content: center; flex-direction: column;">
             {% csrf_token %}
             <label for="tags"><b>{{ _('Tags') }}</b></label>
             <span class="helptext">You can click on a group's name to show/hide that group.</span>

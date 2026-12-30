@@ -5,7 +5,7 @@
 {%- endmacro -%}
 
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .row-selected {
             background: #dff0d8;
         }
@@ -18,7 +18,7 @@
             padding-bottom: 0.25em;
             display: block;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block js_media %}

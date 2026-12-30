@@ -2,7 +2,7 @@
 
 <!-- Adapted from registration_form.html -->
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .sortedm2m-container, .sortedm2m-container p.selector-filter {
             width: 300px;
         }
@@ -109,7 +109,7 @@
         h4 {
             padding-top: 1em;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block js_media %}
@@ -124,7 +124,7 @@
     </script>
 {% endblock %}
 
-{% block body %}
+{% block body %}{% if IS_MODERN_UI %}<div class="auth-page">{% endif %}
 <div id="center-float">
     <form id="edit-form" action="" method="post" class="form-area">
         {% csrf_token %}
@@ -132,7 +132,7 @@
         <div class="block-header">{{ form.username.label }}</div>
         <span class="fullwidth{% if form.username.errors %}-error{% endif %}">{{ form.username }}</span>
         {% if form.username.errors %}
-            <div class="form-field-error">{{ form.username.errors }}</div>
+            <div class="form-field-error"{% if IS_MODERN_UI %} role="alert"{% endif %}>{{ form.username.errors }}</div>
         {% endif %}
 
         <div class="block-header">{{ form.password.label }}
@@ -143,17 +143,17 @@
         </div>
         <span class="fullwidth{% if form.password.errors %}-error{% endif %}">{{ form.password }}</span>
         {% if form.password.errors %}
-            <div class="form-field-error">{{ form.password.errors }}</div>
+            <div class="form-field-error"{% if IS_MODERN_UI %} role="alert"{% endif %}>{{ form.password.errors }}</div>
         {% endif %}
 
         <div class="block-header">{{ form.password_confirm.label }}</div>
         <span class="fullwidth{% if form.password_confirm.errors %}-error{% endif %}">{{ form.password_confirm }}</span>
         {% if form.password_confirm.errors %}
-            <div class="form-field-error">{{ form.password_confirm.errors }}</div>
+            <div class="form-field-error"{% if IS_MODERN_UI %} role="alert"{% endif %}>{{ form.password_confirm.errors }}</div>
         {% endif %}
 
         <hr>
-        <button style="float:right;" type="submit">Register!</button>
+        <button{% if not IS_MODERN_UI %} style="float:right;"{% endif %} type="submit">Register!</button>
     </form>
 </div>
-{% endblock %}
+{% if IS_MODERN_UI %}</div>{% endif %}{% endblock %}

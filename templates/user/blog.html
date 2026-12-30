@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .post {
             margin: 0 0.5em;
         }
@@ -25,7 +25,7 @@
         .comment-count-link {
             color: #555;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block title_row %}
@@ -37,7 +37,7 @@
 
 {% block body %}
     {% block before_posts %}{% endblock %}
-    <div id="blog-container">
+    <div id="blog-container"{% if IS_MODERN_UI %} class="profile-posts"{% endif %}>
         <div class="blog-content sidebox">
             <div class="sidebox-content" style="border: unset;">
                 {% for post in posts %}

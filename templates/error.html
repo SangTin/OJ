@@ -1,7 +1,10 @@
 <html>
 <head>
+{% if IS_MODERN_UI %}    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ static(LIGHT_STYLE_CSS) }}" {% if SITE_THEME_NAME == 'dark' %} media="none" {% endif %}>
+    <link rel="stylesheet" href="{{ static(DARK_STYLE_CSS) }}" {% if SITE_THEME_NAME == 'light' %} media="none" {% elif SITE_THEME_NAME == 'auto' %} media="(prefers-color-scheme: dark)" {% endif %}>{% endif %}
     <title>{{ code }} - {{ id }}</title>
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         body {
             color: #000000;
             background-color: #ffffff;
@@ -25,9 +28,9 @@
             -webkit-font-smoothing: none;
             white-space: pre-wrap;
         }
-    </style>
+    </style>{% endif %}
 </head>
-<body>
+<body{% if IS_MODERN_UI %} class="standalone-page"{% endif %}>
 <h2>SIGSEGV: {{ id }}</h2>
 <pre>{{ description }}
 site: fatal signal: Segmentation fault

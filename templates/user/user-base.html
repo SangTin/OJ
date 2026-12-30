@@ -20,8 +20,8 @@
                 </div>
             {% endif %}
             <div><b>
-                    {{ _('Problems solved:') }} {{ user.problem_count }}
-            </b></div>
+                    {{ _('Problems solved:') }}{% if IS_MODERN_UI %}</b><span>{% endif %} {{ user.problem_count }}
+            {% if IS_MODERN_UI %}</span>{% else %}</b>{% endif %}</div>
 
             {% if not user.is_unlisted %}
                 <div><b class="semibold">{{ _('Rank by points:') }}</b> #{{ rank }}</div>

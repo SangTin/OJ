@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
 {% block body %}
-    <pre style="font-weight: 400; font-size: 1.4em;">{{ message }}</pre>
+    <pre{% if not IS_MODERN_UI %} style="font-weight: 400; font-size: 1.4em;"{% endif %}{% if IS_MODERN_UI %} class="generic-message"{% endif %}>{{ message }}</pre>
     <a href="javascript:history.back()">{{ _('Go back') }}</a>
 {% endblock %}

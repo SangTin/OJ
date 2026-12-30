@@ -1,4 +1,4 @@
 {% extends "base.html" %}
-{% block body %}
+{% block body %}{% if IS_MODERN_UI %}<div class="auth-page">{% endif %}
     <p>{{ _('%(key)s is an invalid activation key.', key=activation_key) }}</p>
-{% endblock %}
+{% if IS_MODERN_UI %}</div>{% endif %}{% endblock %}

@@ -131,7 +131,7 @@
     {% endif %}
 </div>
 
-<style>
+{% if not IS_MODERN_UI %}<style>
     .user-import .user-import-columns { width: auto; }
     .user-import .user-import-columns th { text-align: left; font-family: monospace; padding-right: 1em; }
     .user-import .user-import-help { margin: 0.5em 0 1em; }
@@ -148,4 +148,4 @@
     .user-import .user-import-confirm label { display: block; margin: 0.8em 0; }
     .user-import .user-import-buttons { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
     .user-import .user-import-buttons button[disabled] { opacity: 0.5; cursor: not-allowed; }
-</style>
+</style>{% endif %}

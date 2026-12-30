@@ -49,9 +49,9 @@
 
     {% if authored %}
         <div class="user-problem-group">
-            <h3 class="unselectable toggle closed">
+            <h3 class="unselectable toggle closed">{% if IS_MODERN_UI %}<button type="button">{% endif %}
                 <span class="fa fa-chevron-right fa-fw"></span>{{ _('Authored problems') }} ({{ authored|length }})
-            </h3>
+            {% if IS_MODERN_UI %}</button>{% endif %}</h3>
             <table style="display: none" class="table striped toggled">
                 <thead>
                 <tr>
@@ -91,11 +91,11 @@
 
     {% for group in best_submissions %}
         <div class="user-problem-group">
-            <h3 class="unselectable toggle closed"><span class="fa fa-chevron-right fa-fw"></span>
+            <h3 class="unselectable toggle closed">{% if IS_MODERN_UI %}<button type="button">{% endif %}<span class="fa fa-chevron-right fa-fw"></span>
                 {%- with points_str=group.points|floatformat(-3) -%}
                     {{ _('%(group)s (%(val)s points)', group=group.name, val=points_str) }}
                 {%- endwith -%}
-            </h3>
+            {% if IS_MODERN_UI %}</button>{% endif %}</h3>
             <table style="display: none" class="table striped toggled">
                 <thead>
                 <tr>
@@ -110,7 +110,7 @@
                             <a href="{{ url('problem_detail', entry.code) }}">{{ entry.name }}</a>
                         </td>
                         <td>
-                            <a href="{{ url('user_submissions', entry.code, user.user.username) }}">
+                            <a{% if IS_MODERN_UI %} class="solved-score {{ 'AC' if entry.points == entry.total else 'TLE' if entry.points else 'WA' }}"{% endif %} href="{{ url('user_submissions', entry.code, user.user.username) }}">
                                 {%- with points_str=entry.points|floatformat(-3), total_str=entry.total|floatformat(-3) -%}
                                     {{ _('%(points)s / %(total)s', points=points_str, total=total_str) }}
                                 {%- endwith -%}

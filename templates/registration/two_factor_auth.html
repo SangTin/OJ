@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         #totp-or-scratch-code-container {
             margin: 0.5em 0;
         }
@@ -13,7 +13,7 @@
         .totp-or-scratch-code-panel-message {
             width: 300px;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block js_media %}
@@ -57,12 +57,12 @@
     </script>
 {% endblock %}
 
-{% block body %}
+{% block body %}{% if IS_MODERN_UI %}<div class="auth-page">{% endif %}
     <div class="auth-flow-form">
         <form action="" method="post" class="form-area" id="2fa-form">
             {% csrf_token %}
             {% if form.errors %}
-                <div id="form-errors">
+                <div id="form-errors"{% if IS_MODERN_UI %} role="alert"{% endif %}>
                     <p class="error">
                         {%- if form.errors['totp_token'] -%}
                             {{ ' '.join(form.errors['totp_token']) }}
@@ -89,13 +89,13 @@
                 <button style="display: inline" id="use-webauthn" type="button">{{ _('Use security key') }}</button>
             {% endif %}
             {% if request.profile.is_totp_enabled %}
-                <button style="float:right;" type="submit">{{ _('Login!') }}</button>
+                <button{% if not IS_MODERN_UI %} style="float:right;"{% endif %} type="submit">{{ _('Login!') }}</button>
             {% elif request.profile.scratch_codes %}
-                <button style="float:right;" type="submit">{{ _('Use scratch code') }}</button>
+                <button{% if not IS_MODERN_UI %} style="float:right;"{% endif %} type="submit">{{ _('Use scratch code') }}</button>
             {% endif %}
         </form>
         {% if not is_hardcore and misc_config.discord_invite_link and misc_config.discord_invite_shieldio %}
             <p class="totp-or-scratch-code-panel-message">{{ _('If you lost your authentication device and are unable to use your scratch codes, feel free to shoot us a message at: ') }}<a href="{{ misc_config.discord_invite_link }}"><img src="{{ misc_config.discord_invite_shieldio }}"></a></p>
         {% endif %}
     </div>
-{% endblock %}
+{% if IS_MODERN_UI %}</div>{% endif %}{% endblock %}

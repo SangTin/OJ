@@ -176,7 +176,7 @@
                     </div>
 
                     <div id="assignee-box" class="filter-select2">
-                        <label for="filter-user">{{ _('Assignee') }}</label>
+                        <label for="filter-{% if IS_MODERN_UI %}assignee{% else %}user{% endif %}">{{ _('Assignee') }}</label>
                         <select id="filter-assignee" style="width: 100%" multiple name="assignee">
                             {% for username in filter_status.assignee %}
                                 <option value="{{ username }}" selected>{{ username }}</option>

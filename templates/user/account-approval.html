@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .account-approval-actions form {
             display: inline;
         }
@@ -26,7 +26,7 @@
             align-items: center;
             margin-bottom: 1em;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block body %}
@@ -68,7 +68,7 @@
                         <td>{{ profile.user.username }}</td>
                         <td>{{ profile.user.first_name }}</td>
                         <td>{{ profile.user.email }}</td>
-                        <td>{% if profile.user.is_active %}<i class="fa fa-check" style="color: green"></i>{% else %}<i class="fa fa-times" style="color: gray" title="{{ _('The user has not clicked the activation link yet.') }}"></i>{% endif %}</td>
+                        <td>{% if profile.user.is_active %}<i class="fa fa-check"{% if not IS_MODERN_UI %} style="color: green"{% endif %}></i>{% else %}<i class="fa fa-times"{% if not IS_MODERN_UI %} style="color: gray"{% endif %} title="{{ _('The user has not clicked the activation link yet.') }}"></i>{% endif %}</td>
                         <td>{% for org in profile.organizations.all() %}{{ org.name }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
                         <td>{{ profile.user.date_joined|date(_("N j, Y, H:i")) }}</td>
                         <td class="account-approval-actions" style="white-space: nowrap">

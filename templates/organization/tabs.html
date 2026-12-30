@@ -6,24 +6,14 @@
     </li>
 {% endmacro %}
 
-<div class="page-title">
-    {% if request.organization is not defined %}
-        <h2>{{ content_title or title }}</h2>
-        <br>
-        <div class="tabs">
-            <ul>
+{% macro org_links() %}
                 {{ make_tab('home', 'fa-info-circle', url('organization_home', organization.slug), _('Home')) }}
                 {{ make_tab('users', 'fa-university', organization.get_users_url(), _('Users')) }}
                 {{ make_tab('problem-list', 'fa-puzzle-piece', url('problem_list_organization', organization.slug), _('Problems list')) }}
                 {{ make_tab('contest-list', 'fa-trophy', url('contest_list_organization', organization.slug), _('Contests list')) }}
                 {{ make_tab('submission-list', 'fa-list', url('submission_list_organization', organization.slug), _('Submissions')) }}
-            </ul>
-    {% else %}
-        <div class="tabs">
-        <h2>{{ content_title or title }}</h2>
-    {% endif %}
-        <span class="spacer"></span>
-        <ul>
+{% endmacro %}
+{% macro admin_links() %}
             {% if organization.is_admin(request.profile) %}
                 {% if request.user.has_perm('judge.create_organization_problem') %}
                     {{ make_tab('create', 'fa-plus', url('problem_create_organization', organization.slug), _('Create new problem')) }}
@@ -33,8 +23,34 @@
                 {% endif %}
                 {{ make_tab('tags', 'fa-tags', url('organization_tag_list', organization.slug), _('Manage tags')) }}
             {% endif %}
+{% endmacro %}
+{% if IS_MODERN_UI %}
+    {% extends "tabs-base.html" %}
+    {% set band = 'contest' %}
+    {% set hide_tab_action = true %}
+    {% block tabs %}
+        {% if request.organization is not defined %}{{ org_links() }}{% endif %}
+        {{ admin_links() }}
+    {% endblock %}
+{% else %}
+<div class="page-title">
+    {% if request.organization is not defined %}
+        <h2>{{ content_title or title }}</h2>
+        <br>
+        <div class="tabs">
+            <ul>
+                {{ org_links() }}
+            </ul>
+    {% else %}
+        <div class="tabs">
+        <h2>{{ content_title or title }}</h2>
+    {% endif %}
+        <span class="spacer"></span>
+        <ul>
+            {{ admin_links() }}
         </ul>
     </div>
 </div>
 
-{% include "organization/notice.html" %}
+{% endif %}
+{% block after_tabs %}{% include "organization/notice.html" %}{% endblock %}

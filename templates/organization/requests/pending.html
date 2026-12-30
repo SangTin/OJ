@@ -1,4 +1,9 @@
 {% extends "base.html" %}
+{% block title_row %}
+    {% if IS_MODERN_UI %}
+        {% with organization=object %}{% include "organization/tabs.html" %}{% endwith %}
+    {% else %}{{ super() }}{% endif %}
+{% endblock %}
 {% block body %}
     <style>
         table {

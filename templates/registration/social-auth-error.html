@@ -1,6 +1,6 @@
 {% extends "generic-message.html" %}
 
-{% block body %}
+{% block body %}{% if IS_MODERN_UI %}<div class="auth-page">{% endif %}
     {{ super() }}
     | <a href="{{ url('auth_login') }}">{{ _('Log in') }}</a>
-{% endblock %}
+{% if IS_MODERN_UI %}</div>{% endif %}{% endblock %}

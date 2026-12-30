@@ -1,7 +1,7 @@
 {% extends "user/base-users.html" %}
 
 {% block users_media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .kick-form .button {
             margin: -8px 0;
         }
@@ -17,14 +17,14 @@
         td.organization-user-actions {
             white-space: nowrap;
         }
-    </style>
+    </style>{% endif %}
 
     {% if is_admin %}
-        <style>
+        {% if not IS_MODERN_UI %}<style>
             th.username, td.user-name {
                 border-right: none;
             }
-        </style>
+        </style>{% endif %}
     {% endif %}
 {% endblock %}
 

@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block body %}
+{% block body %}{% if IS_MODERN_UI %}<div class="auth-page">{% endif %}
     <div class="auth-flow-form">
         <form action="" method="post" class="form-area">
             {% csrf_token %}
             {% if form.errors %}
-                <div id="form-errors" style="max-width: fit-content;">
+                <div id="form-errors"{% if IS_MODERN_UI %} role="alert"{% endif %} style="max-width: fit-content;">
                     <p class="error">{{ _('Invalid username or password.') }}</p>
                     {% for error in form.non_field_errors() %}
                         <p class="error">{{error}}</p>
@@ -25,24 +25,24 @@
             {% endif %}
             <table border="0" style="text-align:left">
                 <tr>
-                    <th><i class="fa fa-user fa-fw"></i>
+                    <th>{% if IS_MODERN_UI %}<label for="{{ form.username.id_for_label }}">{{ _('Username') }}</label>{% else %}<i class="fa fa-user fa-fw"></i>{% endif %}
                     </th>
                     <td>{{ form.username }}
                     </td>
                 </tr>
                 <tr>
-                    <th><i class="fa fa-key fa-fw"></i>
+                    <th>{% if IS_MODERN_UI %}<label for="{{ form.password.id_for_label }}">{{ _('Password') }}</label>{% else %}<i class="fa fa-key fa-fw"></i>{% endif %}
                     </th>
                     <td>{{ form.password }}
                     </td>
                 </tr>
             </table>
             <hr>
-            <button style="float:right;" type="submit">{{ _('Login!') }}</button>
+            <button{% if not IS_MODERN_UI %} style="float:right;"{% endif %} type="submit">{{ _('Login!') }}</button>
             <input type="hidden" name="next" value="{{ next }}">
         </form>
         <a href="{{ url('password_reset') }}">{{ _('Forgot your password?') }}</a>
 
         {% include "registration/oauth.html" %}
     </div>
-{% endblock %}
+{% if IS_MODERN_UI %}</div>{% endif %}{% endblock %}

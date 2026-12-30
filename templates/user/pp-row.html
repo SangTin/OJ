@@ -2,7 +2,7 @@
     <div class="score">{{ breakdown.sub_points|floatformat(0) }} / {{ breakdown.sub_total|floatformat(0) }}</div>
     <div class="state">
         <span title="{{ breakdown.sub_long_status }}" class="status">{{ breakdown.sub_short_status }}</span>
-        |
+        {% if not IS_MODERN_UI %}|{% endif %}
         <span class="language">{{ breakdown.sub_lang }}</span>
     </div>
 </div>

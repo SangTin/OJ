@@ -3,7 +3,7 @@
 {% block media %}
     {% include "timezone/media-css.html" %}
     {{ form.media.css }}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .sortedm2m-container, .sortedm2m-container p.selector-filter {
             width: 300px;
         }
@@ -128,7 +128,7 @@
         .github-icon i {
             color: black;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block js_media %}
@@ -153,7 +153,7 @@
     {% endif %}
 {% endblock %}
 
-{% block body %}
+{% block body %}{% if IS_MODERN_UI %}<div class="auth-page">{% endif %}
 <div id="center-float">
             {% if not oauth_only %}
             <form id="edit-form" action="" method="post" class="form-area">
@@ -162,20 +162,20 @@
                 <div class="block-header">{{ _('Full name') }}<small>({{ _('can be blank') }})</small></div>
                 <span class="fullwidth{% if form.full_name.errors %}-error{% endif %}">{{ form.full_name }}</span>
                 {% if form.full_name.errors %}
-                    <div class="form-field-error">{{ form.full_name.errors }}</div>
+                    <div class="form-field-error"{% if IS_MODERN_UI %} role="alert"{% endif %}>{{ form.full_name.errors }}</div>
                 {% endif %}
 
 
                 <div class="block-header">{{ _('Username') }}</div>
                 <span class="fullwidth{% if form.username.errors %}-error{% endif %}">{{ form.username }}</span>
                 {% if form.username.errors %}
-                    <div class="form-field-error">{{ form.username.errors }}</div>
+                    <div class="form-field-error"{% if IS_MODERN_UI %} role="alert"{% endif %}>{{ form.username.errors }}</div>
                 {% endif %}
 
                 <div class="block-header">{{ _('Email') }}<small>({{ _('please choose a popular email provider, e.g. gmail') }})</small></div>
                 <span class="fullwidth{% if form.email.errors %}-error{% endif %}">{{ form.email }}</span>
                 {% if form.email.errors %}
-                    <div class="form-field-error">{{ form.email.errors }}</div>
+                    <div class="form-field-error"{% if IS_MODERN_UI %} role="alert"{% endif %}>{{ form.email.errors }}</div>
                 {% endif %}
 
                 <div class="block-header">{{ _('Password') -}}
@@ -190,14 +190,14 @@
                 </div>
                 <span class="fullwidth{% if form.password1.errors %}-error{% endif %}">{{ form.password1 }}</span>
                 {% if form.password1.errors %}
-                    <div class="form-field-error">{{ form.password1.errors }}</div>
+                    <div class="form-field-error"{% if IS_MODERN_UI %} role="alert"{% endif %}>{{ form.password1.errors }}</div>
                 {% endif %}
                 <div class="block-header">{{ _('Password') }}<sup style="font-size: 0.7em;padding-left: 0.2em;">2</sup>{# -#}
                     <small>{{ _('(again, for confirmation)') }}</small>
                 </div>
                 <span class="fullwidth{% if form.password2.errors %}-error{% endif %}">{{ form.password2 }}</span>
                 {% if form.password2.errors %}
-                    <div class="form-field-error">{{ form.password2.errors }}</div>
+                    <div class="form-field-error"{% if IS_MODERN_UI %} role="alert"{% endif %}>{{ form.password2.errors }}</div>
                 {% endif %}
 
                 <div class="block-header">{{ _('Timezone') }}<small>{{ _('(select your closest major city)') }}</small></div>
@@ -216,7 +216,7 @@
                 <div class="block-header">{{ _('Affiliated organizations') }}<small>({{ _('can be blank') }})</small></div>
                 {{ form.organizations }}
                 {% if form.organizations.errors %}
-                    <div class="form-field-error">{{ form.organizations.errors }}</div>
+                    <div class="form-field-error"{% if IS_MODERN_UI %} role="alert"{% endif %}>{{ form.organizations.errors }}</div>
                 {% endif %}
 
                 {% if form.newsletter %}
@@ -229,12 +229,12 @@
                 {% if form.captcha %}
                     <div style="margin-top: 0.5em">{{ form.captcha }}</div>
                     {% if form.captcha.errors %}
-                        <div class="form-field-error">{{ form.captcha.errors }}</div>
+                        <div class="form-field-error"{% if IS_MODERN_UI %} role="alert"{% endif %}>{{ form.captcha.errors }}</div>
                     {% endif %}
                 {% endif %}
 
                 <hr>
-                <button style="float:right;" type="submit">{{ _('Register!') }}</button>
+                <button{% if not IS_MODERN_UI %} style="float:right;"{% endif %} type="submit">{{ _('Register!') }}</button>
             </form>
             {% endif %}
             {% include "registration/oauth.html" %}
@@ -251,4 +251,4 @@
                 <div class="map-axis-y"></div>
             </div>
         </div>
-{% endblock %}
+{% if IS_MODERN_UI %}</div>{% endif %}{% endblock %}

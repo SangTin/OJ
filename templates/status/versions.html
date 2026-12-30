@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block body %}
-    <table id="judge-versions" class="table">
+    {% if IS_MODERN_UI %}<div class="h-scrollable-table">{% endif %}<table id="judge-versions" class="table">
         <tr>
             <th></th>
             {% for judge in judges %}
@@ -38,5 +38,5 @@
                 {% endfor %}
             </tr>
         {% endfor %}
-    </table>
+    </table>{% if IS_MODERN_UI %}</div>{% endif %}
 {% endblock %}

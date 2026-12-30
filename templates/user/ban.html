@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block body %}
-    <form action="" method="post">
+    <form{% if IS_MODERN_UI %} class="form-area ban-form"{% endif %} action="" method="post">
         {% csrf_token %}
         {{ form }}
         <input type="submit" value="Submit">

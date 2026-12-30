@@ -3,7 +3,7 @@
 {% block user_media %}
     {% include "timezone/media-css.html" %}
     {{ form.media.css }}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .sortedm2m-container, .sortedm2m-container p.selector-filter {
             width: 300px;
         }
@@ -87,7 +87,7 @@
             padding-top: 5px;
             font-size: 12px;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block js_media %}
@@ -277,7 +277,7 @@
 {% endblock %}
 
 {% block body %}
-    <div class="centered-form">
+    <div class="centered-form{% if IS_MODERN_UI %} profile-settings{% endif %}">
         <form id="edit-form" action="" method="post" class="form-area">
             {% if form.errors or form_user.errors %}
                 <div class="alert alert-danger alert-dismissable">
@@ -371,18 +371,18 @@
                             </label>
                         </td></tr>
                         <tr><td>
-                            <a href="https://www.gravatar.com/" target="_blank" class="inline-header" rel="noopener">
+                            <a href="https://www.gravatar.com/" target="_blank" class="inline-header{% if IS_MODERN_UI %} button inline-button{% endif %}" rel="noopener">
                                 {{ _('Change your avatar') }}
                             </a>
                         </td></tr>
                         <tr><td>
-                            <a href="{{ url('password_change') }}" class="inline-header">
+                            <a href="{{ url('password_change') }}" class="inline-header{% if IS_MODERN_UI %} button inline-button{% endif %}">
                                 {{ _('Change your password') }}
                             </a>
                         </td></tr>
                         {% if can_download_data %}
                             <tr><td>
-                                <a href="{{ url('user_prepare_data') }}" class="inline-header">
+                                <a href="{{ url('user_prepare_data') }}" class="inline-header{% if IS_MODERN_UI %} button inline-button{% endif %}">
                                     {{ _('Download your data') }}
                                 </a>
                             </td></tr>
@@ -395,7 +395,7 @@
                             <div class="block-header grayed">{{ _('Two-factor authentication is enabled:') }}</div>
                             <div class="block-buttons">
                                 {% if require_staff_2fa and request.user.is_staff and not profile.is_webauthn_enabled %}
-                                    <a id="disable-2fa-button" class="button inline-button">{{ _('Disable') }}</a>
+                                    <a{% if IS_MODERN_UI %} href="#"{% endif %} id="disable-2fa-button" class="button inline-button">{{ _('Disable') }}</a>
                                 {% else %}
                                     <a href="{{ url('disable_2fa') }}"
                                        class="button inline-button">{{ _('Disable') }}</a>
@@ -431,6 +431,18 @@
                         {% endif %}
                     </div>
                     <span class="grayed">
+                    {% if IS_MODERN_UI %}
+                        <div id="api-token-td">
+                            <b>{{ _('API token') }}</b>
+                            <span id="api-token">{% if profile.api_token %}{{ _('Hidden') }}{% endif %}</span>
+                            <a id="generate-api-token-button" href="{{ url('generate_api_token') }}" class="button inline-button">
+                                {{ _('Regenerate') if profile.api_token else _('Generate') }}
+                            </a>
+                            {% if profile.api_token %}
+                                <a id="remove-api-token-button" href="{{ url('remove_api_token') }}" class="button inline-button">{{ _('Remove') }}</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
                     {% if HAS_WEBAUTHN %}
                         <div style="padding-bottom:0.4em" class="block-header grayed">
                             {{- _('Security keys:') -}}
