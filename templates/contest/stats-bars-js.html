@@ -1,0 +1,61 @@
+<script type="text/javascript">
+    // One row for each label: its name, a bar and a number
+    function bar_row(label, parts, whole, text) {
+        var $bar = $('<div>', {'class': 'bar'});
+        parts.forEach(function (part) {
+            if (part.value) {
+                $('<span>', {'class': part.result || '', title: part.title || ''})
+                    .css('width', (part.value / whole * 100) + '%').appendTo($bar);
+            }
+        });
+        return $('<div>', {'class': 'bar-row'}).append(
+            $('<span>', {'class': 'name', title: label}).text(label), $bar, $('<b>').text(text));
+    }
+
+    // max: the value that fills the bar and marks a percentage; without it the largest value fills the bar
+    function draw_bars(data, $chart, max) {
+        var values = data.datasets.length ? data.datasets[0].data : [];
+        var whole = max || Math.max.apply(null, values.concat(1));
+        data.labels.forEach(function (label, i) {
+            $chart.append(bar_row(label, [{value: values[i]}], whole, max ? Math.round(values[i]) + '%' : values[i]));
+        });
+    }
+
+    // The errors that are not a wrong answer share one colour, so they share one part of the bar too
+    function draw_result_bars(data, $chart) {
+        var parts = [
+            {result: 'AC', name: 'AC', codes: ['AC']},
+            {result: '_AC', name: 'PAC', codes: ['PAC']},
+            {result: 'WA', name: 'WA', codes: ['WA']},
+            {result: 'OTH', name: {{ _('Other errors')|htmltojs }}, codes: null},
+        ];
+        var known = ['AC', 'PAC', 'WA'];
+        var rows = data.labels.map(function (label, i) {
+            return parts.map(function (part) {
+                var sets = data.datasets.filter(function (set) {
+                    return set.data[i] && (part.codes ? part.codes.includes(set.label) : !known.includes(set.label));
+                });
+                return {
+                    result: part.result,
+                    value: sets.reduce(function (sum, set) { return sum + set.data[i]; }, 0),
+                    title: sets.map(function (set) { return set.label + ': ' + set.data[i]; }).join(', '),
+                };
+            });
+        });
+        var totals = rows.map(function (row) {
+            return row.reduce(function (sum, part) { return sum + part.value; }, 0);
+        });
+        var whole = Math.max.apply(null, totals.concat(1));
+
+        var $legend = $('<div>', {'class': 'bar-legend'}).appendTo($chart);
+        parts.forEach(function (part, k) {
+            if (rows.some(function (row) { return row[k].value; })) {
+                $('<span>').append($('<i>', {'class': 'swatch ' + part.result}), document.createTextNode(part.name))
+                    .appendTo($legend);
+            }
+        });
+        data.labels.forEach(function (label, i) {
+            $chart.append(bar_row(label, rows[i], whole, totals[i]));
+        });
+    }
+</script>

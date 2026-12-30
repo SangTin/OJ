@@ -784,6 +784,13 @@ class AllSubmissions(InfinitePaginationMixin, SubmissionsListBase):
 
 
 class ForceContestMixin(object):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if getattr(self.request, 'vnoj_ui_version', 'classic') == 'modern' and 'problem' not in self.kwargs:
+            context.update(contest=self.contest, can_edit=self.contest.is_editable_by(self.request.user),
+                           now=self.contest._now, has_moss_api_key=settings.MOSS_API_KEY is not None)
+        return context
+
     @property
     def is_contest_scoped(self):
         # Force this view to behave as a contest-scoped view

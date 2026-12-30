@@ -81,23 +81,23 @@
         </a>
         <span class="contest-tags">
             {% if not contest.is_visible %}
-                <span style="background-color: #000000; color: #ffffff" class="contest-tag">
+                <span {% if IS_MODERN_UI %}class="contest-tag tag-hidden"{% else %}style="background-color: #000000; color: #ffffff" class="contest-tag"{% endif %}>
                     <i class="fa fa-eye-slash"></i> {{ _('hidden') }}
                 </span>
             {% endif %}
             {% if contest.is_organization_private and contest.organization %}
-                <span style="background-color: #cccccc" class="contest-tag">
-                    <a href="{{ contest.organization.get_absolute_url() }}" style="color: #000000">
+                <span {% if IS_MODERN_UI %}class="contest-tag"{% else %}style="background-color: #cccccc" class="contest-tag"{% endif %}>
+                    <a href="{{ contest.organization.get_absolute_url() }}"{% if not IS_MODERN_UI %} style="color: #000000"{% endif %}>
                         <i class="fa fa-lock"></i> {{ contest.organization.name }}
                     </a>
                 </span>
             {% elif contest.is_private %}
-                <span style="background-color: #666666; color: #ffffff" class="contest-tag">
+                <span {% if IS_MODERN_UI %}class="contest-tag tag-private"{% else %}style="background-color: #666666; color: #ffffff" class="contest-tag"{% endif %}>
                     <i class="fa fa-lock"></i> {{ _('private') }}
                 </span>
             {% endif %}
             {% if contest.is_rated %}
-                <span style="background-color: #e54c14; color: #ffffff" class="contest-tag">
+                <span {% if IS_MODERN_UI %}class="contest-tag tag-rated"{% else %}style="background-color: #e54c14; color: #ffffff" class="contest-tag"{% endif %}>
                     <i class="fa fa-bar-chart"></i> {{ _('rated') }}
                 </span>
             {% endif %}
@@ -204,7 +204,7 @@
     <td>
         {% if request.profile not in contest.authors.all() and request.profile not in contest.curators.all() and request.profile not in contest.testers.all() %}
             {% if request.profile and contest.id in request.profile.registered_contest_ids %}
-                <span style="color: #87ab69"><b>Already registered</b></span>
+                <span {% if IS_MODERN_UI %}class="registered"{% else %}style="color: #87ab69"{% endif %}><b>Already registered</b></span>
             {% elif not contest.can_register %}
                 {% if contest.time_before_register %}
                     <span class="time">{{ _('Registration opens in %(countdown)s', countdown=as_countdown(contest.time_before_register)) }}</span>
@@ -214,7 +214,7 @@
             {% else %}
                 <form action="{{ url('contest_register', contest.key) }}" method="post">
                     {% csrf_token %}
-                    <input type="submit" class="unselectable button full participate-button register-warning" style="background: linear-gradient(to bottom, #87ab69 0, #4b6043 100%) repeat-x"
+                    <input type="submit" class="unselectable button full participate-button register-warning"{% if not IS_MODERN_UI %} style="background: linear-gradient(to bottom, #87ab69 0, #4b6043 100%) repeat-x"{% endif %}
                             value="{{ _('Register') }}">
                 </form>
             {% endif %}

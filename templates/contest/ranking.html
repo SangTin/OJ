@@ -7,7 +7,9 @@
 {% endblock %}
 
 {% block users_media %}
-    {% if is_ICPC_format %}
+    {% if IS_MODERN_UI %}
+        {# The score colours are in contest.scss #}
+    {% elif is_ICPC_format %}
         {% include "contest/media-icpc-css.html" %}
     {% else %}
         {% include "contest/media-css.html" %}
@@ -67,6 +69,14 @@
         window.RANKING_DATA = {{ ranking_json|safe }};
         window.CONTEST_CAN_SEE_SUBMISSIONS = {{ 'true' if can_see_full_submission_list else 'false' }};
         window.CONTEST_SHOW_VIRTUAL = {{ 'true' if show_virtual else 'false' }};
+        {% if IS_MODERN_UI %}
+        window.RANKING_LABELS = {
+            'Rank': {{ _('Rank')|htmltojs }},
+            'Username': {{ _('Username')|htmltojs }},
+            'Points': {{ _('Points')|htmltojs }},
+            'Total AC': {{ _('Total AC')|htmltojs }},
+        };
+        {% endif %}
         window.OFFICIAL_CONTEST_MODE = {{ 'true' if request.official_contest_mode else 'false' }};
         window.CONTEST_REPLAY_VIRTUAL_TOOLTIP = {{ _("Virtual participations aren't supported in replay, turn it off first.")|htmltojs }};
     </script>
@@ -518,7 +528,7 @@
 {% endblock %}
 
 {% block before_users_table %}
-    <div style="margin-bottom: 1.25em">
+    <div class="ranking-toolbar" style="margin-bottom: 1.25em">
         {% if tab == 'ranking' %}
             <div id="org-dropdown-check-list">
                 <button id="filter-by-organization-button" class="inline-button">
@@ -551,14 +561,14 @@
             </span>
             {% endif %}
             {% if not is_ICPC_format %}
-            <a href="#" onclick="download_table_as_csv()" style="float: right;">{{ _('Download as CSV') }}</a>
+            <a href="#" class="ranking-csv" onclick="download_table_as_csv()">{{ _('Download as CSV') }}</a>
             {% endif %}
         {% endif %}
     </div>
 {% endblock %}
 
 {% block users_table %}
-    <div id="ranking-container"></div>
+    <div id="ranking-container"{% if IS_MODERN_UI and is_ICPC_format %} class="icpc"{% endif %}></div>
 {% endblock %}
 
 {% block body %}
@@ -582,7 +592,7 @@
         </div>
     {% endif %}
     {{ super() }}
-    {% if is_ICPC_format %}
+    {% if is_ICPC_format and not IS_MODERN_UI %}
     <table id="cell_legend" class="table" style="width: 10em; margin-left: 0">
         <thead>
             <tr>

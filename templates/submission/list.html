@@ -100,6 +100,19 @@
                     $('#statistics-table').hide();
                     return;
                 }
+                {% if IS_MODERN_UI %}
+                    $('#status-list').empty().append(raw_data.categories.map(function (entry) {
+                        // The class gives the colour the same result has in the list
+                        var result = {PAC: '_AC', ERR: 'OTH'}[entry.code] || entry.code;
+                        return $('<li>').append(
+                            $('<span>', {'class': 'swatch ' + result}),
+                            $('<span>', {'class': 'name'}).text(entry.name),
+                            $('<b>').text(entry.count)
+                        );
+                    }));
+                    $('#total-submission-count').text(raw_data.total);
+                    return;
+                {% endif %}
                 var colors = {{ results_colors_json }};
 
                 var ctx = $('#status-graph').find('canvas')[0].getContext('2d');
@@ -287,7 +300,18 @@
 {% block title_ruler %}{% endblock %}
 
 {% block title_row %}
-    {% include "submission/submission-list-tabs.html" %}
+    {% if IS_MODERN_UI and contest and request.resolver_match.url_name in ('contest_all_submissions', 'contest_all_user_submissions') %}
+        {% with tab='submissions', content_title=contest.name, hide_tab_action=true %}
+            {% include "contest/contest-tabs.html" %}
+        {% endwith %}
+        <div class="submission-tabs">
+            {% with left_align_tabs=true %}
+                {% include "submission/submission-list-tabs.html" %}
+            {% endwith %}
+        </div>
+    {% else %}
+        {% include "submission/submission-list-tabs.html" %}
+    {% endif %}
 {% endblock %}
 
 {% block media %}
@@ -384,9 +408,13 @@
                     <div id="statistics-table">
                         <h3>{{ _('Statistics') }} <i class="fa fa-pie-chart"></i></h3>
                         <div class="sidebox-content">
+                            {%- if IS_MODERN_UI %}
+                            <ul id="status-list"></ul>
+                            {%- else %}
                             <div id="status-graph">
                                 <canvas width="230" height="170"></canvas>
                             </div>
+                            {%- endif %}
                             <div class="total">
                                 {{ _('Total:') }} <span id="total-submission-count"></span>
                             </div>

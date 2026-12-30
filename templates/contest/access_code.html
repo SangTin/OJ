@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         #access-code-form {
             margin: 50px auto 0;
             display: block;
@@ -31,7 +31,7 @@
             padding-top: 15px;
             border-top: 1px solid #ddd;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block body %}

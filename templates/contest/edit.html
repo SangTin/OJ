@@ -1,5 +1,15 @@
 {% extends "base.html" %}
 
+{% block title_ruler %}{% if not IS_MODERN_UI or not contest %}{{ super() }}{% endif %}{% endblock %}
+
+{% block title_row %}
+    {%- if IS_MODERN_UI and contest %}
+        {% set tab = 'edit' %}
+        {% set content_title = contest.name %}
+        {% include "contest/contest-tabs.html" %}
+    {%- else %}{{ super() }}{% endif %}
+{%- endblock %}
+
 {% block js_media %}
     {% include "leave-warning.html" %}
     <script src="/static/vnoj/flatpickr/flatpickr.js"></script>

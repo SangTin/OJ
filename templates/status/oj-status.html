@@ -112,11 +112,11 @@
 {% endblock %}
 
 {% block body %}
-    <div id="daterange" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc;">
+    <div id="daterange"{% if not IS_MODERN_UI %} style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc;"{% endif %}{% if IS_MODERN_UI %} tabindex="0"{% endif %}>
         <i class="fa fa-calendar"></i>&nbsp;
         <span></span> <i class="fa fa-caret-down"></i>
     </div>
-    <table id="stats-table" class="table">
+    {% if IS_MODERN_UI %}<div class="h-scrollable-table">{% endif %}<table id="stats-table" class="table">
         <tr>
             <th colspan="2">{{ _('Submissions by Day') }}</th>
         </tr>
@@ -163,5 +163,5 @@
                 </div>
             </td>
         </tr>
-    </table>
+    </table>{% if IS_MODERN_UI %}</div>{% endif %}
 {% endblock %}

@@ -1,4 +1,5 @@
 {% extends "tabs-base.html" %}
+{% set band = 'contest' %}
 
 {% block post_tab_spacer %}
     {# Short and long pages keep the same width, so the tabs stay in place from page to page. #}
@@ -9,7 +10,7 @@
 
 {% block tabs %}
     {{ make_tab('detail', 'fa-info-circle', url('contest_view', contest.key), _('Info')) }}
-    {% if can_edit %}
+    {% if can_edit and not IS_MODERN_UI %}
         {% if contest.proctor_enabled or tab == 'proctor' %}
             {{ make_tab('proctor', 'fa-eye', url('contest_proctor_monitor', contest.key), _('Proctoring')) }}
         {% endif %}
@@ -30,16 +31,44 @@
     {% if contest.format_name == 'icpc' and (can_edit or perms.judge.view_contest_balloons) %}
         {{ make_tab('balloons', 'fa-bullseye', url('contest_balloons', contest.key), _('Balloons')) }}
     {% endif %}
-    {% if can_edit %}
+    {% if can_edit and IS_MODERN_UI %}
+        {% if contest.proctor_enabled or tab == 'proctor' %}
+            {{ make_tab('proctor', 'fa-eye', url('contest_proctor_monitor', contest.key), _('Proctoring')) }}
+        {% endif %}
+        {# One menu for the pages of the people who run the contest, so the tabs fit on one line #}
+        {% set manage_pages = [('stats', url('contest_stats', contest.key), _('Statistics')),
+                               ('edit', url('contest_edit', contest.key), _('Edit'))] %}
+        {% if perms.judge.clone_contest %}
+            {% set manage_pages = manage_pages + [('clone', url('contest_clone', contest.key), _('Clone'))] %}
+        {% endif %}
+        {% if perms.judge.moss_contest and has_moss_api_key %}
+            {% set manage_pages = manage_pages + [('moss', url('contest_moss', contest.key), _('MOSS'))] %}
+        {% endif %}
+        {% set open_page = manage_pages|selectattr(0, 'equalto', tab)|list|first %}
+        <li class="tab tab-menu{% if open_page %} active{% endif %}">
+            <details>
+                <summary>{{ _('Manage') }}{% if open_page %}: {{ open_page[2] }}{% endif %}</summary>
+                <ul>
+                    {% for name, link, label in manage_pages %}
+                        <li><a href="{{ link }}"{% if name == tab %} aria-current="page"{% endif %}>{{ label }}</a></li>
+                    {% endfor %}
+                </ul>
+            </details>
+        </li>
+    {% elif can_edit %}
         {% if perms.judge.moss_contest and has_moss_api_key %}
             {{ make_tab('moss', 'fa-gavel', url('contest_moss', contest.key), _('MOSS')) }}
         {% endif %}
         {{ make_tab('edit', 'fa-edit', url('contest_edit', contest.key), _('Edit')) }}
     {% endif %}
-    {% if perms.judge.clone_contest and can_edit %}
+    {% if perms.judge.clone_contest and can_edit and not IS_MODERN_UI %}
         {{ make_tab('clone', 'fa-copy', url('contest_clone', contest.key), _('Clone')) }}
     {% endif %}
 
+    {% if not IS_MODERN_UI %}{{ self.tab_action() }}{% endif %}
+{% endblock %}
+
+{% block tab_action %}
     {% if request.user.is_authenticated %}
         {% if request.participation and request.participation.contest_id == contest.id and request.participation.is_proctored %}
             <form action="{{ url('contest_workspace', contest.key) }}" method="get"
@@ -96,7 +125,7 @@
                         </form>
                     {% elif contest.can_register and not has_joined %}
                         <form action="{{ url('contest_register', contest.key) }}" method="post"
-                            class="contest-join-pseudotab unselectable button" style="background: linear-gradient(to bottom, #87ab69 0, #4b6043 100%) repeat-x">
+                            class="contest-join-pseudotab unselectable button"{% if not IS_MODERN_UI %} style="background: linear-gradient(to bottom, #87ab69 0, #4b6043 100%) repeat-x"{% endif %}>
                             {% csrf_token %}
                             <input type="submit"
                                 class="register-warning"

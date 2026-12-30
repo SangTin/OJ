@@ -227,9 +227,9 @@
                     {% if request.user.is_authenticated %}
                         <th><i class="fa fa-check"></i></th>
                     {% endif %}
-                    <th>{{ _('Problem') }}</th>
-                    <th>Time limit</th>
-                    <th>Memory limit</th>
+                    <th{% if IS_MODERN_UI %} class="name"{% endif %}>{{ _('Problem') }}</th>
+                    <th>{% if IS_MODERN_UI %}{{ _('Time limit') }}{% else %}Time limit{% endif %}</th>
+                    <th>{% if IS_MODERN_UI %}{{ _('Memory limit') }}{% else %}Memory limit{% endif %}</th>
                     {% if not is_ICPC_format %}
                         <th>{{ _('Points') }}</th>
                     {% endif %}

@@ -12,9 +12,20 @@
         window.stats = {{ stats }};
     </script>
     {% compress js %}
-        {% include "stats/media-js.html" %}
+        {% if IS_MODERN_UI %}
+            {% include "contest/stats-bars-js.html" %}
+        {% else %}
+            {% include "stats/media-js.html" %}
+        {% endif %}
         <script type="text/javascript">
             $(function () {
+                {% if IS_MODERN_UI %}
+                    draw_result_bars(window.stats.problem_status_count, $('#problem-status-count'));
+                    draw_bars(window.stats.problem_ac_rate, $('#problem-ac-rate'), 100);
+                    draw_bars(window.stats.language_count, $('#language-count'));
+                    draw_bars(window.stats.language_ac_rate, $('#language-ac-rate'), 100);
+                    return;
+                {% endif %}
                 draw_stacked_bar_chart(window.stats.problem_status_count, $('#problem-status-count'));
                 draw_bar_chart(window.stats.problem_ac_rate, $('#problem-ac-rate'));
                 draw_pie_chart(window.stats.language_count, $('#language-count'));
@@ -34,6 +45,19 @@
 {% endblock %}
 
 {% block body %}
+    {% if IS_MODERN_UI %}
+        <div class="stats-grid">
+            {% for id, title in [('problem-status-count', _('Problem Status Distribution')),
+                                 ('problem-ac-rate', _('Problem AC Rate')),
+                                 ('language-count', _('Submissions by Language')),
+                                 ('language-ac-rate', _('Language AC Rate'))] %}
+                <section>
+                    <h3>{{ title }}</h3>
+                    <div id="{{ id }}"></div>
+                </section>
+            {% endfor %}
+        </div>
+    {% else %}
     <h3>{{ _('Problem Status Distribution') }}</h3>
     <div id="problem-status-count" class="chart">
         <canvas></canvas>
@@ -54,4 +78,5 @@
     <div id="language-ac-rate" class="chart">
         <canvas></canvas>
     </div>
+    {% endif %}
 {% endblock %}

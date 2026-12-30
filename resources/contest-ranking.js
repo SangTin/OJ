@@ -19,6 +19,11 @@
             .replace(/"/g, '&quot;');
     }
 
+    // A page may give translations of the headers; without them the headers stay in English.
+    function headerText(text) {
+        return escapeHtml((window.RANKING_LABELS || {})[text] || text);
+    }
+
     // Replicates nice_repr(timedelta(seconds=X), 'noday') from Python.
     function fmtTime(seconds) {
         seconds = Math.max(0, Math.floor(seconds));
@@ -364,9 +369,9 @@
     function buildHeader(contest, problems, renderer) {
         var isICPC = contest.format === 'icpc';
         var html = '<thead><tr>';
-        html += '<th class="header rank">' + escapeHtml(contest.rank_header || 'Rank') + '</th>';
-        html += '<th class="header username">Username</th>';
-        html += '<th class="header points">Points</th>';
+        html += '<th class="header rank">' + escapeHtml(contest.rank_header || headerText('Rank')) + '</th>';
+        html += '<th class="header username">' + headerText('Username') + '</th>';
+        html += '<th class="header points">' + headerText('Points') + '</th>';
         html += renderer.extraHeaderCols({ contest: contest, penaltyLabel: 'Penalty' });
         for (var i = 0; i < problems.length; i++) {
             var prob = problems[i];
@@ -549,7 +554,7 @@
     }
 
     function buildTotalACRow(problems, totalAC, colspan, hasRating) {
-        var html = '<tr><td colspan="' + colspan + '">Total AC</td>';
+        var html = '<tr><td colspan="' + colspan + '">' + headerText('Total AC') + '</td>';
         for (var i = 0; i < problems.length; i++) {
             var prob = problems[i];
             var pid = String(prob.id);

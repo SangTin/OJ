@@ -1,8 +1,21 @@
 <script type="text/javascript" src="{{ static('libs/chart.js/Chart.js') }}"></script>
 <script type="text/javascript">
     function chartFontColor() {
-        return document.body.dataset.theme === 'dark' ? '#eee' : '#666';
+        var theme = document.body.dataset.theme;
+        var dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+        return dark ? '#eee' : '#666';
     }
+    {% if IS_MODERN_UI %}
+    // The body, which holds the theme, comes after this script
+    $(function () { Chart.defaults.global.defaultFontColor = chartFontColor(); });
+    window.addEventListener('theme-change', function () {
+        Chart.defaults.global.defaultFontColor = chartFontColor();
+        Object.values(Chart.instances).forEach(function (chart) {
+            chart.options.legend.labels.fontColor = chartFontColor();
+            chart.update(0);
+        });
+    });
+    {% endif %}
 
     function draw_pie_chart(data, $chart, opts) {
         var ctx = $chart.find('canvas')[0].getContext('2d');

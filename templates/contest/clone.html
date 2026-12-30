@@ -1,5 +1,15 @@
 {% extends "base.html" %}
 
+{% block title_ruler %}{% if not IS_MODERN_UI or not contest %}{{ super() }}{% endif %}{% endblock %}
+
+{% block title_row %}
+    {%- if IS_MODERN_UI and contest %}
+        {% set tab = 'clone' %}
+        {% set content_title = contest.name %}
+        {% include "contest/contest-tabs.html" %}
+    {%- else %}{{ super() }}{% endif %}
+{%- endblock %}
+
 {% block media %}
     <style>
         #contest-clone-panel {
