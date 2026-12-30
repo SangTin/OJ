@@ -1,8 +1,0 @@
-{# The star lantern (đèn ông sao) of the Mid-Autumn Festival around the origin, about 28 units wide. #}
-{% macro star_lantern(transform='') %}
-    <g{% if transform %} transform="{{ transform }}"{% endif %}>
-        <circle r="13" fill="none" stroke="#f2a900" stroke-width="2"/>
-        <path fill="#e23b3b" stroke="#ffc83d" stroke-width="1.1" stroke-linejoin="round" d="M0 -12L2.9 -4L11.4 -3.7L4.8 1.5L7.1 9.7L0 5L-7.1 9.7L-4.8 1.5L-11.4 -3.7L-2.9 -4Z"/>
-        <circle r="2.8" fill="#ffd45e"/>
-    </g>
-{% endmacro %}

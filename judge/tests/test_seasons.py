@@ -22,11 +22,12 @@ GREETING = 'class="greeting"'
 class CalendarTest(SimpleTestCase):
     def test_dates(self):
         for day, season in (
-            ((2026, 12, 19), None), ((2026, 12, 20), 'christmas'), ((2026, 12, 31), 'christmas'),
-            ((2027, 1, 1), 'new-year'), ((2027, 1, 3), 'new-year'), ((2027, 1, 4), None),
-            ((2027, 1, 28), None), ((2027, 1, 29), 'tet'), ((2027, 2, 6), 'tet'), ((2027, 2, 15), 'tet'),
-            ((2027, 2, 16), None), ((2028, 1, 26), 'tet'), ((2027, 6, 25), None), ((2099, 2, 6), None),
-            ((2027, 9, 9), None), ((2027, 9, 10), 'mid-autumn'), ((2027, 9, 15), 'mid-autumn'),
+            ((2026, 12, 22), None), ((2026, 12, 23), 'christmas'), ((2026, 12, 27), 'christmas'),
+            ((2026, 12, 28), None), ((2026, 12, 30), None), ((2026, 12, 31), 'new-year'),
+            ((2027, 1, 1), 'new-year'), ((2027, 1, 2), 'new-year'), ((2027, 1, 3), None),
+            ((2027, 1, 29), None), ((2027, 1, 30), 'tet'), ((2027, 2, 6), 'tet'), ((2027, 2, 12), 'tet'),
+            ((2027, 2, 13), None), ((2028, 1, 26), 'tet'), ((2027, 6, 25), None), ((2099, 2, 6), None),
+            ((2027, 9, 12), None), ((2027, 9, 13), 'mid-autumn'), ((2027, 9, 15), 'mid-autumn'),
             ((2027, 9, 16), 'mid-autumn'), ((2027, 9, 17), None), ((2099, 9, 15), None),
         ):
             with self.subTest(day=day):
@@ -109,8 +110,8 @@ class SeasonTest(TestCase):
                 page = self.page(*day, url='problem_list')
                 self.assertContains(page, 'data-scene="%s"' % scene)
                 self.assertNotContains(page, clock)
-        for day in (2027, 1, 1), (2028, 1, 3):
-            self.assertContains(self.page(*day, url='problem_list'), """style="--year: '%d'">""" % day[0])
+        for day, year in (((2026, 12, 31), 2027), ((2027, 1, 1), 2027), ((2028, 1, 2), 2028)):
+            self.assertContains(self.page(*day, url='problem_list'), """style="--year: '%d'">""" % year)
         page = self.page(2027, 6, 25, url='problem_list')
         self.assertNotContains(page, 'data-scene="')
         self.assertContains(page, clock)

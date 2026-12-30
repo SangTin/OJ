@@ -579,3 +579,8 @@ html:has(#navigation #nav-list.show-list) {
         }
     }
 }
+
+// The moon behind the logo at the Mid-Autumn Festival: the letters stay readable on it
+:root {
+    --moon: #{if($is_light_theme, #ffd76e, #8a6412)};
+}

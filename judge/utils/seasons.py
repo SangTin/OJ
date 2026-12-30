@@ -27,16 +27,16 @@ MID_AUTUMN_DAYS = {day.year: day for day in (
 
 
 def season_of(day):
-    if day.month == 12 and day.day >= 20:
+    if day.month == 12 and 23 <= day.day <= 27:
         return 'christmas'
-    if day.month == 1 and day.day <= 3:
+    if (day.month, day.day) in ((12, 31), (1, 1), (1, 2)):
         return 'new-year'
     tet = TET_DAYS.get(day.year)
-    # From about the 23rd of the last month to the 10th of the first.
-    if tet and tet - timedelta(days=8) <= day <= tet + timedelta(days=9):
+    # From about the 23rd of the last month, when the Kitchen Gods leave, to the 7th of the first.
+    if tet and tet - timedelta(days=7) <= day <= tet + timedelta(days=6):
         return 'tet'
     mid_autumn = MID_AUTUMN_DAYS.get(day.year)
-    if mid_autumn and mid_autumn - timedelta(days=5) <= day <= mid_autumn + timedelta(days=1):
+    if mid_autumn and mid_autumn - timedelta(days=2) <= day <= mid_autumn + timedelta(days=1):
         return 'mid-autumn'
     return None
 
