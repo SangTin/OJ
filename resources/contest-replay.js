@@ -404,8 +404,8 @@
                 padding: '6px 0', marginBottom: '8px', fontSize: '13px',
             });
             $slider = $('<input>').attr({ type: 'range', min: 0, max: Math.floor(duration), step: 1 })
-                .css({ flex: '1', cursor: 'pointer' });
-            $timeLabel = $('<span>').css({ minWidth: '110px', fontFamily: 'monospace' });
+                .css({ flex: '1', minWidth: 0, cursor: 'pointer' });
+            $timeLabel = $('<span>').css({ minWidth: '110px', fontFamily: 'monospace', whiteSpace: 'nowrap', flex: 'none' });
             var $endBtn = $('<button>').text(isVirtual ? 'Live' : 'End').css({ fontSize: '12px', padding: '2px 8px' });
             if (supportsFrozen) {
                 $freezeInput = $('<input>').attr({ type: 'number', min: 0, placeholder: 'Freeze min' })

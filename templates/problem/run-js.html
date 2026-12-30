@@ -38,7 +38,7 @@
             var statusId = (r.status || {}).id;
             var statusDesc = (r.status || {}).description || '';
             var parts = [];
-            if (r.time) parts.push(r.time + 's');
+            if (r.time) parts.push({% if IS_MODERN_UI %}Number(r.time).toFixed(3){% else %}r.time{% endif %} + 's');
             if (r.memory) parts.push(r.memory + 'KB');
             var timing = parts.join(', ');
 

@@ -191,7 +191,7 @@
                                 run_status.text(resp.status.description).show();
                             }
                             if (resp.time && resp.memory) {
-                                $('#run_info').text(`${resp.time}s, ${resp.memory}KB`).show();
+                                $('#run_info').text(`${ {% if IS_MODERN_UI %}Number(resp.time).toFixed(3){% else %}resp.time{% endif %} }s, ${resp.memory}KB`).show();
                             }
                             runDone();
                         }

@@ -717,6 +717,11 @@ a.close {
 
 .sidebox-content.sidebox-table .table {
     margin: 0;
+
+    // The numbers are short here, the names need the room
+    td.user-points {
+        min-width: 0;
+    }
 }
 
 .ws-closed {

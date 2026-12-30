@@ -35,6 +35,8 @@
     }
 
     .info-title {
+        box-sizing: border-box;
+        height: 40px;
         padding: 8px 0;
         font-weight: 600;
         font-size: 1em;
@@ -49,6 +51,28 @@
         padding: 8px;
         background: $color_primary0;
 
+        // What is typed reads like what is printed
+        &[contenteditable=true] {
+            font-family: $monospace-fonts;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        // How it went, then what it printed
+        &:has(> #code_output) {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+
+            > div {
+                order: -1;
+            }
+
+            > pre:empty {
+                display: none;
+            }
+        }
+
         pre {
             margin: 0;
             font-family: $monospace-fonts;
@@ -61,9 +85,14 @@
 }
 
 #copy_output {
-    background: $color_primary10;
+    padding: 4px 8px;
+    background: none;
     color: $color_link75 !important;
-    min-height: 44px;
+    font-size: 14px;
+
+    &:hover {
+        background: $color_primary10;
+    }
 }
 
 #content-left.customtest {
@@ -80,30 +109,6 @@
         > div { min-width: 0; }
         @media (max-width: 760px) { flex-direction: column-reverse; }
     }
-
-    .submit-bar {
-        float: right;
-        display: flex;
-        gap: 10px;
-        align-items: center;
-    }
-}
-
-textarea.customtest {
-    box-shadow: none !important;
-    border: 1px solid $color_primary25;
-    border-radius: 6px;
-    width: 100%;
-    font-size: 13px;
-    line-height: 1.4;
-    padding: 8px;
-    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
-    resize: none;
-    box-sizing: border-box;
-    margin-bottom: 0px;
-    color: $color_primary100;
-    background: $color_primary0;
-    flex: 1;
 }
 
 .loader-wrapper {

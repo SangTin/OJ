@@ -558,10 +558,16 @@ form.contest-join-pseudotab {
         gap: 0.5em;
     }
 
-    // A long name goes to the next line instead of running under the score
+    // The account sets the width; a longer full name goes on under it instead of running under the score
     .user-main {
-        flex: 0 1 auto;
-        min-width: 0;
+        flex: 1 0 auto;
+        white-space: nowrap;
+
+        .personal-info {
+            width: 0;
+            min-width: 100%;
+            white-space: normal;
+        }
     }
 
     .user-extra {
@@ -896,10 +902,6 @@ form.contest-join-pseudotab {
             min-width: 12em;
         }
 
-        .user-main {
-            flex: 0 1 auto;
-        }
-
         th, td {
             padding: 6px 4px;
         }
@@ -1022,4 +1024,9 @@ form.contest-join-pseudotab {
         min-width: 0;
         padding-left: 0 !important;
     }
+}
+
+// A contest without a description needs no line for it
+.content-description:not(:has(*)) + hr {
+    display: none;
 }

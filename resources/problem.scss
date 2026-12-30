@@ -765,7 +765,7 @@ ul.problem-list {
         font-size: 13px;
 
         td {
-            padding: 6px 8px;
+            padding: 8px 0;
             vertical-align: top;
             border-top: 1px solid rgba($color_primary100, 0.12);
         }
@@ -926,4 +926,22 @@ ul.problem-list {
 
 #filter-form .select2-container {
     width: 100% !important;
+}
+
+#run-custom-input-area {
+    margin-top: 14px !important;
+
+    #run-custom-input {
+        border-color: $color_primary33 !important;
+        border-radius: $widget_border_radius !important;
+        font-family: $monospace-fonts !important;
+    }
+}
+
+// The marks of the tests and of the summary, in the colours of the results
+#run-code-results .fa[style] {
+    &.fa-check { color: $color_score_good !important; }
+    &.fa-times { color: $color_score_bad !important; }
+    &.fa-minus { color: $color_primary50 !important; }
+    &.fa-check-circle { color: $color_link75 !important; }
 }
