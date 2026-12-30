@@ -29,7 +29,7 @@ MID_AUTUMN_DAYS = {day.year: day for day in (
 def season_of(day):
     if day.month == 12 and 23 <= day.day <= 27:
         return 'christmas'
-    if (day.month, day.day) in ((12, 31), (1, 1), (1, 2)):
+    if (day.month, day.day) == (1, 1):
         return 'new-year'
     tet = TET_DAYS.get(day.year)
     # From about the 23rd of the last month, when the Kitchen Gods leave, to the 7th of the first.
