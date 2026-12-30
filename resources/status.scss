@@ -25,3 +25,41 @@
     background-color: $color_status_none;
     color: $color_status_none_on;
 }
+
+// Two charts side by side, as small as the page needs
+#stats-table {
+    width: 100%;
+    table-layout: fixed;
+
+    :is(#by-language, #result) canvas {
+        max-width: 100%;
+        height: auto !important;
+    }
+
+    // On a phone every chart follows its own title
+    @media (max-width: 760px) {
+        display: block;
+
+        tbody {
+            display: flex;
+            flex-direction: column;
+        }
+
+        tr {
+            display: contents;
+        }
+
+        tr:nth-child(3) > :first-child { order: 1; }
+        tr:nth-child(4) > :first-child { order: 2; }
+        tr:nth-child(3) > :last-child { order: 3; }
+        tr:nth-child(4) > :last-child { order: 4; }
+        tr:nth-child(n + 5) > * { order: 5; }
+    }
+}
+
+div.daterangepicker {
+    .ranges li.active, td.active, td.active:hover {
+        background-color: $brand;
+        color: $brand_on;
+    }
+}

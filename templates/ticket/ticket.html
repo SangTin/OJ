@@ -287,14 +287,14 @@
                     </div>
                     {% if autofill_replies %}
                         <div class="autofill">
-                            <h4{% if not IS_MODERN_UI %} style="margin-top: 1.2em;"{% endif %}>Autofill</h4>
+                            <h4{% if not IS_MODERN_UI %} style="margin-top: 1.2em;"{% endif %}>{{ _('Autofill') }}</h4>
                             <div class="autofill-popup-wrap">
                                 <div class="autofill-trigger" tabindex="0" role="combobox">
-                                    <span class="trigger-text">Select reply...</span>
+                                    <span class="trigger-text">{{ _('Select reply...') }}</span>
                                     <i class="fa fa-chevron-down" style="font-size:0.7rem;margin-left:6px;"></i>
                                 </div>
                                 <div class="autofill-popup">
-                                    <input class="autofill-search" type="text" placeholder="Search...">
+                                    <input class="autofill-search" type="text" placeholder="{{ _('Search...') }}">
                                     <div class="autofill-list"></div>
                                 </div>
                             </div>
@@ -320,8 +320,9 @@
                 </div>
             </section>
         </div>
-        <aside class="ticket-sidebar">
-            <div class="ticket-info">
+        <aside class="ticket-sidebar{% if IS_MODERN_UI %} sidebox{% endif %}">
+            {% if IS_MODERN_UI %}<h3>{{ _('Information') }}</h3>{% endif %}
+            <div class="ticket-info{% if IS_MODERN_UI %} sidebox-content{% endif %}">
                 <div class="info-box">
                     <div class="info-title">{{ _('Associated object') }}</div>
                     <div class="info-data">

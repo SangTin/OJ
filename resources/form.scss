@@ -12,7 +12,7 @@
     overflow-wrap: anywhere;
 }
 
-.django-as-table, .form-area:not(.auth-page .form-area) > table:not(.table), .contest-section > table, .form-table {
+.django-as-table:not(.auth-page .django-as-table), .form-area:not(.auth-page .form-area) > table:not(.table), .contest-section > table, .form-table {
     table-layout: fixed;
     width: 100%;
     text-align: left;
@@ -108,7 +108,8 @@ br:has(+ .helptext) {
     font-size: 14px;
 }
 
-.errorlist, .errornote {
+// One look for whatever a form complains about
+.errorlist, .errornote, .form-errors, #form-errors, .form-field-error {
     margin: 4px 0;
     padding: 8px 12px;
     border: 0;
@@ -116,4 +117,12 @@ br:has(+ .helptext) {
     background: $color_danger25;
     color: $color_danger100;
     list-style: none;
+}
+
+// The list inside a frame that is coloured already
+:is(.form-errors, #form-errors, .form-field-error) :is(.errorlist, .error) {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
 }

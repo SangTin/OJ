@@ -145,3 +145,8 @@
         padding: 6px;
     }
 }
+
+// The arrow has its own place at the end of the field
+.select2-selection--single .select2-selection__clear {
+    margin-right: 10px;
+}

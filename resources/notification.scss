@@ -38,6 +38,7 @@
     .notification-panel {
         .notification-item:not(.unread) { background: $color_pageBg; }
         box-sizing: border-box;
+        padding-block: 0;
         max-height: 70vh;
         overflow-y: auto;
         white-space: normal;
@@ -49,6 +50,20 @@
             justify-content: space-between;
             padding: 10px 12px;
             border-bottom: 1px solid var(--header-border);
+        }
+
+        // Both stay in view while the list scrolls between them
+        .notification-panel-header, .notification-panel-footer {
+            position: sticky;
+            z-index: 1;
+            background: $color_pageBg;
+        }
+
+        .notification-panel-header { top: 0; }
+
+        .notification-panel-footer {
+            bottom: 0;
+            border-top: 1px solid var(--header-border);
         }
 
         .notification-panel-title { font-weight: 700; }

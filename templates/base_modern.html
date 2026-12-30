@@ -184,6 +184,14 @@
     <script src="{{ static('libs/jquery.unveil.js') }}"></script>
     <script src="{{ static('libs/moment.js') }}"></script>
     <script src="{{ static('libs/select2/select2.js') }}"></script>
+    <script>
+        $.fn.select2.defaults.set('language', {
+            searching: () => {{ _('Searching…')|htmltojs }},
+            noResults: () => {{ _('No results found')|htmltojs }},
+            loadingMore: () => {{ _('Loading more results…')|htmltojs }},
+            errorLoading: () => {{ _('The results could not be loaded.')|htmltojs }},
+        });
+    </script>
     {% include "extra_js.html" %}
     <script src="{{ static('common.js') }}"></script>
     <script src="{{ static('event.js') }}"></script>

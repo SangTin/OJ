@@ -4,13 +4,15 @@
     padding: 0;
 
     .card {
-        margin-bottom: 4px;
+        margin-bottom: 8px;
+        overflow: hidden;
+        border: 1px solid $color_primary25;
+        border-radius: 8px;
     }
 
     .card-toggle {
         display: block;
-        padding: 8px 12px;
-        border-radius: $widget_border_radius;
+        padding: 8px 14px;
         background: $color_primary10;
         color: $color_primary100;
         font-weight: 600;
@@ -24,6 +26,6 @@
     .card-body {
         display: none;
         overflow: hidden;
-        padding: 8px 12px;
+        padding: 10px 14px;
     }
 }

@@ -208,3 +208,18 @@
         margin: 0;
     }
 }
+
+.shortener-list :is(td:first-child, td:nth-child(n + 4)) {
+    white-space: nowrap;
+}
+
+.shortener-list td:nth-child(2) {
+    overflow-wrap: anywhere;
+}
+
+// On a phone these tables scroll; a column of text keeps room for a few words on each line
+@media (max-width: 760px) {
+    .request-log :is(th, td):last-child, #judge-status :is(th, td):last-child, .shortener-list td:nth-child(2) {
+        min-width: 14em;
+    }
+}

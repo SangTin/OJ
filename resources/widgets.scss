@@ -14,7 +14,7 @@
 }
 
 .facebook-this i {
-    color: #133783;
+    color: if($is_light_theme, #133783, #8fb4ff);
 }
 
 .social {
@@ -678,22 +678,35 @@ a.close {
     text-align: right;
 }
 
+// One section of a side column: a framed box whose title is a bar of its own
 .sidebox {
-    background: $color_primary10;
-    border-radius: 8px;
-    padding: 14px 16px 16px;
     margin-bottom: 16px;
+    overflow: hidden;
+    border: 1px solid $color_primary25;
+    border-radius: 8px;
+    background: $color_pageBg;
 
     h3 {
-        padding: 0 0 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 14px;
+        border-bottom: 1px solid $color_primary25;
+        border-radius: 0;
+        background: $color_primary10;
         color: $color_primary100;
-        font-size: 1.13em;
+        font-size: 1.07em;
         font-weight: 700;
 
         // The title already says what the box holds
         .fa {
             display: none;
         }
+    }
+
+    .sidebox-content {
+        padding: 12px 14px 14px;
     }
 
     .table td, .table th {

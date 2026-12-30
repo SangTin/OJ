@@ -279,7 +279,7 @@ class ProblemImportPolygonForm(Form):
     ignore_zero_point_cases = forms.BooleanField(required=False, label=_('Ignore zero-point cases'))
     append_main_solution_to_tutorial = forms.BooleanField(required=False, initial=True,
                                                           label=_('Append main solution to tutorial'))
-    main_tutorial_language = forms.CharField(required=False)
+    main_tutorial_language = forms.CharField(label=_('Main tutorial language'), required=False)
     do_update = forms.BooleanField(required=False, initial=False, disabled=True, widget=forms.HiddenInput())
 
     def __init__(self, code=None, *args, **kwargs):
@@ -505,6 +505,10 @@ class OrganizationForm(ModelForm):
             'name', 'slug', 'paid_credit', 'monthly_free_credit_limit', 'is_open',
             'about', 'logo_override_image', 'admins',
         ]
+        labels = {
+            'paid_credit': _('Paid credit'),
+            'monthly_free_credit_limit': _('Monthly free credit limit'),
+        }
         widgets = {'about': MartorWidget(attrs={'data-markdownfy-url': reverse_lazy('organization_preview')})}
         if HeavySelect2MultipleWidget is not None:
             widgets.update({
@@ -627,7 +631,7 @@ class CustomAuthenticationForm(AuthenticationForm, SocialAuthMixin):
 
 
 class UserBanForm(Form):
-    ban_reason = CharField()
+    ban_reason = CharField(label=_('Ban reason'))
 
 
 class NoAutoCompleteCharField(forms.CharField):

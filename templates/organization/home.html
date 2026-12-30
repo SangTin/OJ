@@ -87,6 +87,7 @@
             {% if IS_MODERN_UI %}
                 <a href="{{ organization.get_users_url() }}">{{ _('Members') }} · {{ organization.member_count }}</a>
             {% endif %}
+            {% if not IS_MODERN_UI or request.user.is_authenticated %}
             <div class="blog-sidebox sidebox">
                 <h3>{{ _('Controls') }} <i class="fa fa-question-circle"></i></h3>
                 <div class="sidebox-content" style="padding: 1em;">
@@ -143,6 +144,7 @@
                     {% endif %}
                 </div>
             </div>
+            {% endif %}
 
             {% if new_contests %}
                 <div class="blog-sidebox sidebox">

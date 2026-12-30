@@ -26,6 +26,7 @@
         $(function() {
             {% if lang_limit_formset %}
                 $('#form_set tr').formset({
+                addText: {{ _('Add a language')|htmltojs }},
                     prefix: '{{ lang_limit_formset.prefix }}',
                     deleteText: '<i class="fa fa-trash" aria-hidden="true"></i>'
                 });

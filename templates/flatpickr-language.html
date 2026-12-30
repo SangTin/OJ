@@ -1,0 +1,14 @@
+{% if IS_MODERN_UI and LANGUAGE_CODE == 'vi' %}
+    <script>
+        (function () {
+            var months = Array.from({length: 12}, function (_, i) { return 'Tháng ' + (i + 1); });
+            flatpickr.localize({
+                weekdays: {
+                    shorthand: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+                    longhand: ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'],
+                },
+                months: {shorthand: months, longhand: months},
+            });
+        })();
+    </script>
+{% endif %}

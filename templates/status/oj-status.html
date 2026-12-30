@@ -45,6 +45,12 @@
                             queue_time_chart.data = stats.queue_time;
                             queue_time_chart.update();
                         }
+                        {% if IS_MODERN_UI %}
+                        // Navy is lost on a dark page; the text colour is always readable
+                        stats.org_by_day.datasets.filter(d => d.type === 'line').forEach(d => {
+                            d.borderColor = d.backgroundColor = chartFontColor();
+                        });
+                        {% endif %}
                         if (org_by_day_chart == null) {
                             org_by_day_chart = draw_vertical_stacked_bar_chart(stats.org_by_day, $('#org-by-day'), true);
                         } else {

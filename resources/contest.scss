@@ -555,8 +555,10 @@ form.contest-join-pseudotab {
         gap: 0.5em;
     }
 
+    // A long name goes to the next line instead of running under the score
     .user-main {
-        flex: none;
+        flex: 0 1 auto;
+        min-width: 0;
     }
 
     .user-extra {
@@ -955,4 +957,46 @@ form.contest-join-pseudotab {
     cursor: pointer;
     &:hover { background: $color_primary25; }
     &.expanded { display: none; }
+}
+
+.moss-results :is(th, td):first-child {
+    text-align: left;
+}
+
+// The same columns in every table of the page, whether or not it counts the users
+@media (min-width: 761px) {
+    .contest-list {
+        table-layout: fixed;
+
+        th {
+            box-sizing: border-box;
+        }
+
+        th:nth-child(2) {
+            width: 180px !important;
+        }
+
+        th:nth-child(3):not(:last-child) {
+            width: 100px !important;
+        }
+
+        th:last-child {
+            width: 170px !important;
+        }
+
+        th:nth-child(3):last-child {
+            width: 270px !important;
+        }
+    }
+}
+
+@media (max-width: 760px) {
+    .moss-results :is(th, td) {
+        white-space: nowrap;
+
+        &:first-child {
+            min-width: 11em;
+            white-space: normal;
+        }
+    }
 }

@@ -4206,7 +4206,7 @@ msgstr "Bạn đang không tham gia kỳ thi \"%s\"."
 #: judge/views/contests.py:707
 #, python-format
 msgid "Contests in %(month)s"
-msgstr "Kỳ thi trong tháng %(month)s"
+msgstr "Kỳ thi trong %(month)s"
 
 #: judge/views/contests.py:707
 msgid "F Y"
@@ -7734,7 +7734,7 @@ msgstr "Tập tin đầu ra"
 
 #: templates/problem/data.html:1140
 msgid "Pretest?"
-msgstr "Pretest?"
+msgstr "Test sơ bộ?"
 
 #: templates/problem/data.html:1142
 msgid "Batch dependencies"
@@ -8975,7 +8975,7 @@ msgstr "Tốt nhất"
 #: templates/submission/submission-list-tabs.html:12
 #, python-format
 msgid "%(user)s's"
-msgstr "%(user)s's"
+msgstr "Của %(user)s"
 
 #: templates/tag/assign.html:54
 msgid "Assign"
@@ -9074,7 +9074,7 @@ msgstr "Chỉ hiện báo cáo của tôi"
 
 #: templates/ticket/list.html:170
 msgid "Filing user"
-msgstr "Filing user"
+msgstr "Người gửi"
 
 #: templates/ticket/list.html:179 templates/ticket/ticket.html:322
 msgid "Assignee"
@@ -11513,3 +11513,77 @@ msgstr "Còn %(count)s tài khoản đã tính ở trên nhưng không liệt k�
 #, python-format
 msgid "Share of people who still use the modern UI, with a line at %(goal)s%%"
 msgstr "Tỉ lệ người vẫn dùng bản mới, có vạch ở %(goal)s%%"
+
+msgid "Paid credit"
+msgstr "Credit đã mua"
+
+msgid "Monthly free credit limit"
+msgstr "Credit miễn phí mỗi tháng"
+
+msgid "Main tutorial language"
+msgstr "Ngôn ngữ hướng dẫn chính"
+
+msgid "Delete all comments"
+msgstr "Xoá mọi bình luận"
+
+msgid "Ban reason"
+msgstr "Lý do cấm"
+
+msgid "Ban"
+msgstr "Cấm"
+
+msgid "Copy output"
+msgstr "Sao chép đầu ra"
+
+msgid "You can click on a group's name to show/hide that group."
+msgstr "Bấm vào tên nhóm để hiện hoặc ẩn nhóm đó."
+
+msgid "Scroll to unmarked"
+msgstr "Cuộn tới bóng chưa đánh dấu"
+
+msgid "Autofill"
+msgstr "Điền sẵn"
+
+msgid "Select reply..."
+msgstr "Chọn câu trả lời..."
+
+msgid "Search..."
+msgstr "Tìm kiếm..."
+
+msgid "Registration closed"
+msgstr "Đã đóng đăng ký"
+
+msgid "Registered users:"
+msgstr "Số người đăng ký:"
+
+msgid "Sticky"
+msgstr "Ghim"
+
+#, python-format
+msgid "%(count)d min read"
+msgstr "%(count)d phút đọc"
+
+#, python-format
+msgid "%(user)s has solved %(solved)d problems in this organization."
+msgstr "%(user)s đã giải %(solved)d bài trong tổ chức này."
+
+msgid "Add a problem"
+msgstr "Thêm bài"
+
+msgid "Add a language"
+msgstr "Thêm ngôn ngữ"
+
+msgid "Searching…"
+msgstr "Đang tìm…"
+
+msgid "No results found"
+msgstr "Không tìm thấy kết quả"
+
+msgid "Loading more results…"
+msgstr "Đang tải thêm…"
+
+msgid "The results could not be loaded."
+msgstr "Không tải được kết quả."
+
+msgid "Other"
+msgstr "Khác"

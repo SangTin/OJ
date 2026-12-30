@@ -158,7 +158,7 @@
             text-align: center;
         }
 
-        #random {
+        .button:not(#go) {
             color: $color_link75 !important;
             background: $color_primary0;
 
@@ -173,12 +173,24 @@
     }
 }
 
-// On a phone the list comes first: only the search box stays, the rest opens on demand
-@media (max-width: 760px) {
-    #content-right.problems {
+// Without room for two columns the list comes first: only the search box stays, the rest opens on demand
+@media (max-width: 900px) {
+    #common-content:has(.filter-toggle) {
+        display: block;
+    }
+
+    #content-right.problems:has(.filter-toggle) {
+        width: 100%;
+        padding: 0;
+
         .sidebox {
-            padding: 0;
+            overflow: visible;
+            border: 0;
             background: none;
+
+            .sidebox-content {
+                padding: 0;
+            }
 
             h3 {
                 display: none;
@@ -829,6 +841,8 @@ ul.problem-list {
 #build-test-data-count, #build-test-data-file-list li.build-more-label { color: $color_primary50; }
 #build-test-data-file-list { background: $color_primary10; border: 1px solid $color_primary25; }
 #build-test-data-file-list:empty { display: none; }
+// As wide as the box to drop files on below them
+#build-test-data-dialog .build-actions .button { flex: 1; }
 #build-drop-zone {
     border: 2px dashed $color_primary33;
     color: $color_primary50;
@@ -840,3 +854,58 @@ ul.problem-list {
 }
 #upload-bar-track { background: $color_primary25; }
 #upload-bar { background: $color_button; }
+
+// Results of a run: how it went on the first line, the tests on the next, then input and output
+#run-code-results > div:first-child {
+    flex-wrap: wrap;
+    gap: 8px 12px !important;
+}
+
+#run-results-header, #run-status-line {
+    white-space: nowrap;
+}
+
+#run-compile-error .run-label, #run-error-msg {
+    color: $color_score_bad !important;
+}
+
+#run-status-line, #run-no-sample-msg {
+    color: $color_primary50 !important;
+}
+
+#run-code-output .run-code-pre {
+    max-height: 240px;
+    overflow: auto;
+}
+
+@media (max-width: 760px) {
+    #run-test-tabs {
+        order: 1;
+        flex: 1 0 100%;
+    }
+
+    #run-code-output .run-detail-table {
+        &, tbody, td {
+            display: block;
+            width: auto;
+            border: 0;
+        }
+
+        // The script hides the rows it does not need
+        tr:not([style*="none"]) {
+            display: block !important;
+        }
+
+        td {
+            padding: 0 0 8px;
+        }
+
+        .run-label {
+            padding: 4px 0;
+        }
+    }
+}
+
+#filter-form .select2-container {
+    width: 100% !important;
+}

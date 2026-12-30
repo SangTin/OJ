@@ -13,6 +13,7 @@
 {% block js_media %}
     {% include "leave-warning.html" %}
     <script src="/static/vnoj/flatpickr/flatpickr.js"></script>
+    {% include "flatpickr-language.html" %}
     <script type="text/javascript">
         window.django = {jQuery: $};
     </script>
@@ -135,6 +136,7 @@
 
             $('#form_set tr').formset({
                 prefix: '{{ contest_problem_formset.prefix }}',
+                addText: {{ _('Add a problem')|htmltojs }},
                 deleteText: '<i class="fa fa-trash" aria-hidden="true"></i>',
                 added: function(row) {
                     row.find('select[id$="-problem"]').val(null).trigger('change');

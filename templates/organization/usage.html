@@ -74,6 +74,11 @@
             // Storage breakdown pie charts
             var storagePieOpts = {
                 responsive: true,
+                legend: {
+                    // Beside the chart there would be no room left for the chart itself
+                    position: $('#storage-count-chart').width() < 420 ? 'bottom' : 'right',
+                    labels: {fontColor: chartFontColor(), boxWidth: 20},
+                },
             };
             draw_pie_chart({{ storage_count_chart|tojson }}, $('#storage-count-chart'), storagePieOpts);
             draw_pie_chart({{ storage_size_chart|tojson }}, $('#storage-size-chart'), storagePieOpts);

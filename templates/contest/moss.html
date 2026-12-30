@@ -35,7 +35,7 @@
 {% block body %}
     {% if has_results %}
         <div class="h-scrollable-table table-responsive">
-        <table class="table striped">
+        <table class="table striped moss-results">
             <thead>
             <tr>
                 <th class="header">{{ _('Problem') }}</th>
@@ -63,6 +63,7 @@
                                 {% endif %}
                             </td>
                         {% endfor %}
+                        {% for empty in range(results|length, languages|length) %}<td></td>{% endfor %}
                     </tr>
                 {% endfor %}
             </tbody>

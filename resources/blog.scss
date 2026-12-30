@@ -4,11 +4,6 @@
     overflow-wrap: anywhere;
     margin-top: 10px;
 
-    .sidebox:not(:has(> .sidebox-ongoing-contest)) {
-        padding: 0;
-        background: transparent;
-    }
-
     .blog-content, .blog-sidebar {
         min-width: 0;
     }
@@ -139,27 +134,65 @@
 }
 
 .blog-sidebar .blog-sidebox {
-    margin-bottom: 18px;
     line-height: 1.35;
 
-    h3 { font-size: 1.27em; }
-    ul { list-style: none; margin: 0; padding: 0; }
-
-    li, .contest {
-        padding: 5px 0;
-        border-bottom: 1px solid $color_primary25;
+    .sidebox-content {
+        padding: 4px 14px 8px;
     }
 
-    .contest:last-child { border: 0; }
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    li, .contest {
+        padding: 8px 0;
+        border-bottom: 1px solid $color_primary25;
+
+        &:last-child {
+            border: 0;
+        }
+    }
+
+    .contest-list-title {
+        font-size: 1em;
+    }
 
     .time, .object, .rssatom {
-        font-size: 14px;
         color: $color_primary50;
+        font-size: 14px;
+    }
+
+    // What the ticket says stands out; its problem and who wrote it share the line below
+    :is(.open-tickets, .own-open-tickets) li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 10px;
+        align-items: baseline;
+
+        .title {
+            grid-column: 1 / -1;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .object a {
+            color: inherit;
+
+            &:hover {
+                color: $color_link75;
+            }
+        }
+
+        .author {
+            font-size: 14px;
+        }
     }
 
     .rssatom {
         display: block;
-        margin-top: 8px;
+        margin-top: 4px;
         text-align: right;
     }
 
@@ -168,15 +201,30 @@
         max-height: 23em;
     }
 
-    .sidebox-content:has(.table) { overflow-x: auto; }
+    .sidebox-content:has(.table) {
+        overflow-x: auto;
+    }
 
     .table {
         margin: 0;
         font-variant-numeric: tabular-nums;
 
-        th, td { text-align: center; padding: 6px 4px; }
-        .username, .user-name, .left { text-align: left; }
-        .right { text-align: right; }
+        th, td {
+            padding: 6px 4px;
+            text-align: center;
+        }
+
+        .username, .user-name, .left {
+            text-align: left;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        &.bottom td {
+            border: 0;
+        }
     }
 }
 

@@ -283,7 +283,7 @@
                 org_options.empty();
 
                 org_list.forEach(function (org) {
-                    org_options.append(new Option(org, org));
+                    org_options.append(new Option(org === 'Other' ? {{ _('Other')|htmltojs }} : org, org));
                 });
             };
 

@@ -148,8 +148,9 @@
         <div class="top-pagination-bar">{% include "list-pages.html" %}</div>
     {% endif %}
     <div id="ticket-list-container">
-        <aside>
-            <div>
+        <aside{% if IS_MODERN_UI %} class="sidebox"{% endif %}>
+            {% if IS_MODERN_UI %}<h3>{{ _('Filters') }}</h3>{% endif %}
+            <div{% if IS_MODERN_UI %} class="sidebox-content"{% endif %}>
                 <div id="notification-box">
                     <input id="notification" type="checkbox">
                     <label for="notification">{{ _('Use desktop notification') }}</label>

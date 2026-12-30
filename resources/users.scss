@@ -340,13 +340,21 @@ img.user-gravatar { display: block; border-radius: $widget_border_radius; }
 }
 
 .org-home {
+    // The page body, not a section of the side column
     .blog-content.sidebox {
+        overflow: visible;
+        border: 0;
         background: transparent;
-        padding: 0;
-    }
 
-    h3 i {
-        display: none;
+        h3 {
+            padding: 0 0 8px;
+            border: 0;
+            background: none;
+        }
+
+        .sidebox-content {
+            padding: 0;
+        }
     }
 
     .blog-sidebar > a {
@@ -354,25 +362,30 @@ img.user-gravatar { display: block; border-radius: $widget_border_radius; }
         margin-bottom: 14px;
     }
 
-    .blog-sidebar .sidebox {
-        padding: 14px 16px 16px;
-        background: $color_primary10;
-
+    .blog-sidebar .sidebox .sidebox-content {
         // The page indents this box and spaces it with line breaks
-        .sidebox-content {
-            padding: 0 !important;
+        padding: 8px 14px 12px !important;
 
-            > br {
-                display: none;
-            }
+        > br {
+            display: none;
+        }
 
-            > div {
-                padding: 4px 0;
-            }
+        > div {
+            padding: 4px 0;
+        }
 
-            > form {
-                margin: 8px 0;
-            }
+        > form {
+            margin: 6px 0;
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            padding: 6px 0;
         }
     }
 }
@@ -428,7 +441,7 @@ img.user-gravatar { display: block; border-radius: $widget_border_radius; }
 .user-import {
     overflow-wrap: anywhere;
     .table :is(th, td) { text-align: left; }
-    .user-import-columns { width: auto; }
+    .user-import-columns { width: auto; margin-left: 0; }
     .user-import-summary, .user-import-status { font-weight: 600; }
     .create { color: $color_score_good; }
     .add { color: $color_link75; }
@@ -438,7 +451,7 @@ img.user-gravatar { display: block; border-radius: $widget_border_radius; }
     .user-import-buttons { justify-content: flex-end; }
 }
 
-.profile-posts .blog-content.sidebox { background: transparent; padding: 0; }
+.profile-posts .blog-content.sidebox { overflow: visible; border: 0; background: transparent; }
 
 #api-token-td {
     display: flex;
@@ -463,3 +476,62 @@ img.user-gravatar { display: block; border-radius: $widget_border_radius; }
 .organization-table th.tablesorter-header { position: relative; }
 .organization-table th.tablesorter-header::after { position: absolute; margin-left: 3px; }
 .user-import .user-import-columns th { vertical-align: middle; }
+
+.kick-form {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+}
+
+#btn-delete-all {
+    margin-bottom: 14px;
+}
+
+@media (max-width: 1000px) {
+    .table:has(.account-approval-actions) :is(th, td) {
+        padding-inline: 4px;
+        white-space: normal;
+    }
+
+    td.account-approval-actions form {
+        display: block;
+        margin: 4px 0;
+    }
+}
+
+@media (max-width: 760px) {
+    // One account below the other, with its buttons in view
+    .table:has(.account-approval-actions) {
+        thead {
+            display: none;
+        }
+
+        tr {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2px 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid $color_primary25;
+        }
+
+        td {
+            padding: 0;
+            border: 0;
+
+            &:empty {
+                display: none;
+            }
+
+            &:first-child {
+                font-weight: 600;
+            }
+
+            &.account-approval-actions {
+                display: flex;
+                gap: 8px;
+                width: 100%;
+            }
+        }
+    }
+}

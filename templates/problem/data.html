@@ -246,7 +246,7 @@
 
             var $sample = $("<a/>",{
                 text: "{{_('Instruction')}}",
-                style: "margin-left:3em;",
+                {% if not IS_MODERN_UI %}style: "margin-left:3em;",{% endif %}
                 target: "_blank",
                 href: "/custom_checkers"
             }).appendTo($checker.parent());
@@ -264,7 +264,7 @@
             $('<a>', {
                 href: '#',
                 id: 'btn-build-test-data',
-                style: 'margin-left: 1em;',
+                {% if not IS_MODERN_UI %}style: 'margin-left: 1em;',{% endif %}
                 text: {{ _('or click here to build zip file')|htmltojs }},
             }).appendTo($file_test.parent());
 

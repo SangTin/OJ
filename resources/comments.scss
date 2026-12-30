@@ -156,7 +156,8 @@
     color: $color_primary50;
 }
 
-:is(#blog-container, #mobile, .post-heading, .post-full, .social, .magazine-layout, .blog-post-container,
+// :where() leaves it to a field to show its focus in its own way
+:where(#blog-container, #mobile, .post-heading, .post-full, .social, .magazine-layout, .blog-post-container,
     .comment-area, .comment-submit, .post-editor, .notification-page, #notification-nav, #contest-info) :focus-visible {
     outline: 2px solid $color_link75;
     outline-offset: -2px;

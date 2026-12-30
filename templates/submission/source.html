@@ -36,8 +36,8 @@
                         .append(copyButton = $('{% if IS_MODERN_UI %}<button>{% else %}<span>{% endif %}', {
                             'class': 'btn-clipboard',
                             'data-clipboard-text': $(this).text(),
-                            'title': 'Click to copy'
-                        }).text('Copy')));
+                            'title': {{ _('Click to copy')|htmltojs }}
+                        }).text({{ _('Copy')|htmltojs }})));
 
                     $(copyButton.get(0)).mouseleave(function () {
                         $(this).attr('class', 'btn-clipboard');

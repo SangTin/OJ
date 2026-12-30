@@ -3,6 +3,7 @@
 {% block js_media %}
     {% include "leave-warning.html" %}
     <script src="/static/vnoj/flatpickr/flatpickr.js"></script>
+    {% include "flatpickr-language.html" %}
     <script>
         // This code activates flatpickr on fields with the 'datetimefield' class when the document has loaded
         window.addEventListener("DOMContentLoaded", function () {

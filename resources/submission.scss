@@ -136,7 +136,7 @@
 
     // Read by the script that draws the chart
     .panel {
-        background: $color_primary10;
+        background: $color_pageBg;
     }
 }
 
@@ -184,8 +184,9 @@ label[for="language"], label[for="status"], label[for="organization"] {
     border-right: 1px solid white;
 }
 
-#statistics-table {
-    padding-top: 1.5em;
+// The second section of the box above
+#statistics-table h3 {
+    border-top: 1px solid $color_primary25;
 }
 
 #content-right.submission {
@@ -416,4 +417,8 @@ label[for="language"], label[for="status"], label[for="organization"] {
         background: transparent;
     }
     .d2h-emptyplaceholder, .d2h-info { background: $color_primary10; }
+}
+
+.submissions-status-table td > b {
+    white-space: nowrap;
 }

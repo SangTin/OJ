@@ -98,14 +98,6 @@
     .totp-code { user-select: all; }
     .totp-qr-code :is(img, canvas) { display: block; width: 240px; max-width: 100%; margin: 0 auto; image-rendering: pixelated; }
     button { white-space: normal; }
-    :is(#form-errors, .form-errors, .form-field-error, .errorlist, .alert-danger) {
-        background: $color_danger25;
-        color: $color_danger100;
-        padding: 8px;
-        border-radius: $widget_border_radius;
-        list-style: none;
-        .error, .errorlist { color: inherit; padding: 0; }
-    }
 }
 
 .grayed {
@@ -394,4 +386,8 @@ tr[id^=request-] td:nth-child(2) {
 // The problems of a contest: room to read what is picked, the table scrolls
 #form_set select[id$=-problem] + .select2 {
     min-width: 11em;
+}
+
+:root {
+    accent-color: $brand;
 }
