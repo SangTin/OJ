@@ -1,0 +1,433 @@
+@use "vars" as *;
+
+#exam-start-form :is(button, .button):hover,
+#exam-room .button:hover {
+    background: if($is_light_theme, $color_button_hover, $brand);
+}
+
+#exam-start-form {
+    max-width: 640px;
+    margin: 44px auto 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+
+    p {
+        margin: 0 0 6px;
+    }
+
+    h1 {
+        font-size: 32px;
+        line-height: 1.25;
+        margin-bottom: 6px;
+    }
+
+    h1 + p {
+        color: $color_primary50;
+        margin-bottom: 24px;
+
+        strong {
+            color: $color_primary100;
+        }
+    }
+
+    h2 {
+        font-size: 17px;
+        margin-bottom: 4px;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 26px;
+    }
+
+    li {
+        padding: 11px 0;
+        border-bottom: 1px solid $color_primary25;
+    }
+
+    #form-errors {
+        background: $color_danger25;
+        border: 1px solid $status_bad;
+        border-radius: $widget_border_radius;
+        margin-bottom: 12px;
+        padding: 10px 14px;
+
+        .error {
+            margin: 0;
+            color: $color_danger100;
+        }
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    #room-code {
+        box-sizing: border-box;
+        width: 180px;
+        min-width: 130px;
+        height: 48px;
+        padding: 0 14px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 4px;
+    }
+
+    .button-line {
+        display: flex;
+        gap: 12px;
+    }
+
+    button, .button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 30px;
+        justify-content: center;
+        white-space: normal;
+
+        @media (max-width: 760px) {
+            padding: 0 14px;
+        }
+    }
+}
+
+#exam-room {
+    overflow-wrap: anywhere;
+
+    &.modern .tabs {
+        gap: 6px 24px;
+        border: 0;
+        margin-bottom: 20px;
+
+        h2 {
+            font-size: 22px;
+            line-height: 1.3;
+        }
+    }
+
+    #exam-info {
+        gap: 6px 18px;
+        color: $color_primary50;
+    }
+
+    #exam-time {
+        font-size: 22px;
+        font-weight: 700;
+        color: $color_primary100;
+
+        &.low {
+            color: $color_score_bad;
+        }
+    }
+
+    .button {
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 11px 18px;
+        white-space: normal;
+        line-height: 22px;
+    }
+
+    #exam-submit.disabled {
+        color: if($is_light_theme, $color_primary100, $brand_on) !important;
+    }
+
+    #exam-review, #exam-back, #exam-end-actions a:not(#exam-results), #run-code-btn {
+        background: $color_primary10;
+        // Shared buttons force white text.
+        color: $color_link75 !important;
+
+        &:hover {
+            background: $color_primary25;
+        }
+    }
+
+    #exam-tabs {
+        flex-basis: 100%;
+        column-gap: 26px;
+        margin-top: 4px;
+        border-bottom: 1px solid $color_primary25;
+
+        li {
+            max-width: 100%;
+        }
+
+        a {
+            padding: 10px 0 9px;
+            white-space: normal;
+        }
+    }
+
+    i[role=img] {
+        margin-right: 3px;
+        font-size: 19px;
+        vertical-align: -1px;
+
+        &.attempted-problem-color {
+            color: $status_warn;
+        }
+    }
+
+    #exam-panes {
+        gap: 28px;
+    }
+
+    #problem_submit {
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+
+        #submit-wrapper, #editor, #language {
+            margin-top: 0;
+        }
+
+        hr {
+            display: none;
+        }
+
+        #language {
+            margin: 12px 0;
+        }
+
+        .select2-container {
+            min-width: 100%;
+            max-width: 100%;
+        }
+
+        .select2-selection--single {
+            height: 44px;
+        }
+
+        #run-code-btn {
+            background: $color_primary0;
+
+            &:hover {
+                background: $color_primary25;
+            }
+        }
+    }
+
+    #custom-input-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        cursor: pointer;
+        user-select: none;
+
+        input {
+            margin: 0;
+            width: 18px;
+            height: 18px;
+            accent-color: $brand;
+        }
+    }
+
+    #run-inline-msg {
+        display: none;
+        font-size: 14px;
+    }
+
+    #run-custom-input {
+        box-sizing: border-box;
+        border-color: $color_primary33 !important;
+        border-radius: $widget_border_radius !important;
+    }
+
+    #run-code-results > div:first-child {
+        flex-wrap: wrap;
+    }
+
+    #run-status-line, #run-no-sample-msg, #run-inline-msg {
+        color: $color_primary50 !important;
+    }
+
+    #run-error-msg, #run-compile-error .run-label {
+        color: $color_score_bad !important;
+    }
+
+    #run-test-tabs .run-tab {
+        box-sizing: border-box;
+        min-height: 44px;
+    }
+
+    #exam-limit {
+        order: 1;
+        margin: 12px 0 0;
+        font-size: 14px;
+
+        &:not(.exhausted) {
+            color: $color_primary50;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            text-align: right;
+        }
+    }
+
+    #exam-warning {
+        width: 460px;
+        padding: 24px 28px;
+        border: 2px solid $status_warn;
+        border-radius: 8px;
+        background: if($is_light_theme, #fff4d6, #3a2e08);
+        color: if($is_light_theme, $status_warn_on, #fff1c4);
+        font-size: 20px;
+        font-weight: 700;
+        box-shadow: 0 6px 28px rgba(0, 0, 0, .3);
+    }
+
+    #exam-gate {
+        max-width: 520px;
+        padding: 30px 34px;
+        color: $color_primary50;
+
+        p {
+            margin: 0 0 20px;
+        }
+
+        #exam-reason {
+            color: $color_primary100;
+            margin-bottom: 6px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+    }
+
+    #exam-finish {
+        width: 100%;
+        max-width: 820px;
+        margin: 14px auto 0;
+
+        h2 {
+            font-size: 26px;
+        }
+
+        p {
+            margin: 6px 0 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 6px;
+            text-align: center;
+            border-bottom: 1px solid $color_primary25;
+
+            &:first-child, &:last-child {
+                text-align: left;
+            }
+
+            &:first-child {
+                padding-left: 0;
+            }
+        }
+
+        th {
+            padding-top: 0;
+            color: $color_primary50;
+            border-color: currentColor;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        i {
+            margin-right: 6px;
+        }
+
+        td span {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            background: $status_warn;
+            color: $status_warn_on;
+        }
+    }
+
+    #finish-actions {
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    #exam-confirm, #exam-confirm:hover {
+        background: $status_bad;
+    }
+
+    #exam-end {
+        display: flex;
+        flex-direction: column;
+        padding: 24px 0;
+
+        h2 {
+            font-size: 32px;
+        }
+    }
+
+    #exam-end-text {
+        margin: 10px 0 24px;
+        font-size: 16px;
+    }
+
+    #exam-end-actions {
+        gap: 12px;
+    }
+
+    #exam-end-countdown {
+        order: 1;
+        margin: 22px 0 0;
+        color: $color_primary50;
+    }
+
+    @media (min-width: 1024px) {
+        &.modern {
+            padding: 14px 2% 24px;
+        }
+    }
+
+    // Below the fixed layout the room starts right under the site menu
+    @media (max-width: 1023px) {
+        padding-top: 14px;
+    }
+
+    @media (max-width: 760px) {
+        &.modern .tabs h2 {
+            font-size: 20px;
+        }
+
+        #exam-finish table {
+            font-size: 14px;
+        }
+
+        #exam-gate, #exam-end {
+            margin: 48px auto;
+        }
+    }
+}
+
+// Protected statements have their own shadow root.
+.exam-statement {
+    .problem-title h2 {
+        max-width: 100%;
+        font-size: 26px;
+        line-height: 1.3;
+    }
+
+    .exam-limits {
+        gap: 4px 16px;
+        margin: 6px 0 14px;
+    }
+
+    .problem-info-entry {
+        padding: 0;
+        gap: 4px;
+    }
+}

@@ -4,6 +4,7 @@ const examElement = id => document.getElementById(id);
 
 class ExamRoom {
     constructor() {
+        this.modern = examElement('exam-room').classList.contains('modern');
         this.room = JSON.parse(examElement('room-data').textContent);
         this.messages = JSON.parse(examElement('room-messages').textContent);
         this.room.token = document.querySelector('#exam-room [name=csrfmiddlewaretoken]').value;
@@ -134,6 +135,7 @@ class ExamRoom {
         const stage = !seconds || seconds > 300 ? 0 : seconds > 60 ? 5 : 1;
         if (stage === this.stage) return;
         this.stage = stage;
+        if (this.modern) examElement('exam-time').classList.toggle('low', !!stage);
         const minutes = Math.ceil(seconds / 60);
         const text = stage === 1 ? this.messages.lastMinute : this.messages.minutes.replace('{count}', minutes);
         this.notice(stage && !this.recorder.stopped ? text : '');
@@ -212,10 +214,19 @@ class ExamRoom {
         body.replaceChildren();
         for (const row of rows) {
             const line = body.insertRow();
-            line.insertCell().textContent = row.label + '. ' + row.name;
+            const name = line.insertCell();
+            if (this.modern) {
+                const problem = this.room.problems.find(item => item.label === row.label);
+                if (problem?.state) name.append(problem.tab.querySelector('i').cloneNode(true));
+            }
+            name.append(row.label + '. ' + row.name);
             line.insertCell().textContent = row.points + ' / ' + row.max_points;
             line.insertCell().textContent = row.submissions;
-            line.insertCell().textContent = row.unsubmitted ? this.messages.unsubmitted : '';
+            const draft = line.insertCell();
+            if (row.unsubmitted) {
+                const tag = this.modern ? draft.appendChild(document.createElement('span')) : draft;
+                tag.textContent = this.messages.unsubmitted;
+            }
         }
     }
 
@@ -408,6 +419,7 @@ class ExamRoom {
         const left = problem.submissions_left;
         const limit = examElement('exam-limit');
         limit.hidden = left === null;
+        if (this.modern) limit.classList.toggle('exhausted', left === 0);
         const wording = left === 0 ? this.messages.zero : left === 1 ? this.messages.one : this.messages.many;
         limit.textContent = limit.hidden ? '' : wording.replace('{left}', left);
         const message = examElement('exam-message');

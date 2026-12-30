@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 
+{% block title_row %}{% if not IS_MODERN_UI %}{{ super() }}{% endif %}{% endblock %}
+{% block title_ruler %}{% if not IS_MODERN_UI %}{{ super() }}{% endif %}{% endblock %}
+
 {% block media %}
+    {% if not IS_MODERN_UI %}
     <style>
         #exam-start-form {
             margin: 50px auto 0;
@@ -18,13 +22,20 @@
             margin-top: 30px;
         }
     </style>
+    {% endif %}
 {% endblock %}
 
 {% block body %}
-    <form id="exam-start-form" method="post" class="form-area">
+    <form id="exam-start-form" method="post"{% if not IS_MODERN_UI %} class="form-area"{% endif %}>
         {% csrf_token %}
-        <h2 style="text-align: center; margin-bottom: 30px;">{{ _('Contest') }}: {{ contest.name }}</h2>
-        <p>{{ _('Your exam ends at') }} {{ end_time|date(_("F j, Y, G:i T")) }}</p>
+        {% if IS_MODERN_UI %}
+            <h1>{{ contest.name }}</h1>
+            <p>{{ _('Your exam ends at') }} <strong>{{ end_time|date(_("F j, Y, G:i T")) }}</strong></p>
+            <h2>{{ _('In the exam room') }}</h2>
+        {% else %}
+            <h2 style="text-align: center; margin-bottom: 30px;">{{ _('Contest') }}: {{ contest.name }}</h2>
+            <p>{{ _('Your exam ends at') }} {{ end_time|date(_("F j, Y, G:i T")) }}</p>
+        {% endif %}
         <ul>
             <li>{{ _('Leaving the page and typing are recorded.') }}</li>
             <li>{{ _('The exam runs in one browser at a time.') }}</li>
@@ -41,15 +52,18 @@
                     <p class="error">{{ code_error }}</p>
                 </div>
             {% endif %}
-            <p><label for="room-code">{{ _('Room code') }}</label></p>
-            <p><input id="room-code" type="text" name="code" inputmode="numeric" autocomplete="off" maxlength="6" autofocus required></p>
+            {% set code_label %}<p><label for="room-code">{{ _('Room code') }}</label></p>{% endset %}
+            {% set code_field %}<input id="room-code" type="text" name="code" inputmode="numeric" autocomplete="off" maxlength="6" autofocus required>{% endset %}
+            {% if not IS_MODERN_UI %}{{ code_label }}<p>{{ code_field }}</p>{% endif %}
         {% endif %}
         {% if active and not needs_code %}
             <p>{{ _('Your exam session is open in this browser.') }}</p>
         {% elif existing and not active %}
             <p>{{ _('Moving the exam to this browser will be recorded.') }}</p>
         {% endif %}
+        {% if IS_MODERN_UI and needs_code %}{{ code_label }}{% endif %}
         <p class="button-line">
+            {% if IS_MODERN_UI and needs_code %}{{ code_field }}{% endif %}
             {% if active and not needs_code %}
                 <a class="button" href="{{ url('contest_workspace', contest.key) }}">{{ _('Enter exam room') }}</a>
             {% elif active %}

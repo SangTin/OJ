@@ -60,13 +60,13 @@
         'solved': _('Solved'), 'attempted': _('Attempted'), 'source': _('Source code')
     }|tojson }}</script>
     <div id="exam-notice" class="alert alert-warning" role="status" hidden></div>
-    <div id="exam-room"{% if room.statements_url %} class="protected"{% endif %}>
+    <div id="exam-room"{% if IS_MODERN_UI %} class="modern{% if room.statements_url %} protected{% endif %}"{% elif room.statements_url %} class="protected"{% endif %}>
         {% csrf_token %}
         <noscript>{{ _('Enable JavaScript to use the exam room.') }}</noscript>
         <div class="tabs">
             <h2>{{ contest.name }}</h2>
             <div id="exam-info">
-                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                {% if not IS_MODERN_UI %}<i class="fa fa-clock-o" aria-hidden="true"></i>{% endif %}
                 <time id="exam-time" aria-label="{{ _('Time remaining') }}"></time>
                 <span id="exam-status" aria-live="polite">{{ _('Saving...') }}</span>
                 <span id="exam-leaves" hidden></span>
@@ -90,9 +90,10 @@
         <div id="exam-meter"></div>
         <div id="exam-gate" class="form-area" hidden>
             <p id="exam-reason" role="status"></p>
+            {% if IS_MODERN_UI %}<p>{{ _('The clock is still running.') }}</p>{% endif %}
             <button type="button" id="exam-enter" class="button">{{ _('Start') }}</button>
         </div>
-        <section id="exam-end" class="form-area" hidden tabindex="-1" aria-labelledby="exam-end-title">
+        <section id="exam-end"{% if not IS_MODERN_UI %} class="form-area"{% endif %} hidden tabindex="-1" aria-labelledby="exam-end-title">
             <h2 id="exam-end-title"></h2>
             <p id="exam-end-text"></p>
             <p id="exam-end-countdown"></p>
@@ -105,7 +106,7 @@
         <section id="exam-finish" hidden tabindex="-1" aria-labelledby="finish-heading">
             <h2 id="finish-heading">{{ _('Finish exam') }}</h2>
             <p>{{ _('Finishing ends your exam. Drafts will not be submitted.') }}</p>
-            <table class="table striped">
+            <table{% if not IS_MODERN_UI %} class="table striped"{% endif %}>
                 <thead><tr>
                     <th>{{ _('Problem') }}</th><th>{{ _('Points') }}</th>
                     <th>{{ _('Submissions') }}</th><th>{{ _('Draft') }}</th>
@@ -142,18 +143,18 @@
                             <div id="language">
                                 <div id="language-select">
                                     <label class="sr-only" for="id_language">{{ _('Language') }}</label>
-                                    <select id="id_language" name="language" style="width: 100%"></select>
+                                    <select id="id_language" name="language"{% if not IS_MODERN_UI %} style="width: 100%"{% endif %}></select>
                                 </div>
                             </div>
                         </div>
                         <hr>
                         <div class="submit-bar">
-                            <span id="run-inline-msg" role="status" style="font-size: 0.85em; display: none;"></span>
-                            <label id="custom-input-toggle" style="font-size: 0.9em; cursor: pointer; user-select: none;">
+                            <span id="run-inline-msg" role="status"{% if not IS_MODERN_UI %} style="font-size: 0.85em; display: none;"{% endif %}></span>
+                            <label id="custom-input-toggle"{% if not IS_MODERN_UI %} style="font-size: 0.9em; cursor: pointer; user-select: none;"{% endif %}>
                                 <input type="checkbox" id="use-custom-input"> {{ _('Custom input') }}
                             </label>
                             <button type="button" id="run-code-btn" class="button">
-                                <i class="fa fa-play"></i> {{ _('Run') }}
+                                {% if not IS_MODERN_UI %}<i class="fa fa-play"></i>{% endif %} {{ _('Run') }}
                             </button>
                             <button type="button" id="exam-submit" class="button">{{ _('Submit!') }}</button>
                         </div>
