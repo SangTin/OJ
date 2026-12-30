@@ -66,7 +66,7 @@
 {% endblock %}
 
 {% block body %}
-    <br>
+    {% if IS_MODERN_UI %}<div class="submission-actions">{% else %}<br>{% endif %}
     {% if not submission.language.file_only or request.user.is_superuser %}
         <div><a href="{{ url('submission_source', submission.id) }}">{{ _('View source') }}</a></div>
     {% endif %}
@@ -100,9 +100,9 @@
         <div><a href="{{ url('problem_submission_diff', submission.problem.code) }}?username={{ submission.user.user.username }}&highlight={{ submission.id }}">{{ _('Diff this submission') }}</a></div>
     {% endif %}
 
-    <br>
+{% if IS_MODERN_UI %}</div>{% else %}    <br>
     <hr class="half-hr">
-    <br>
+    <br>{% endif %}
 
     <div id="test-cases">{% include "submission/status-testcases.html" %}</div>
 

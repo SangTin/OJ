@@ -1,6 +1,6 @@
 {% macro make_status(case) %}
     <span title="{{ case.long_status }}" class="case-{{- case.result_class -}}">
-        {%- if case.status == 'SC' %}&mdash;{% else %}{{ case.long_status }}{% endif -%}
+        {%- if IS_MODERN_UI %}{{ case.status }} · {{ case.long_status }}{% elif case.status == 'SC' %}&mdash;{% else %}{{ case.long_status }}{% endif -%}
     </span>
 {% endmacro %}
 
@@ -75,7 +75,7 @@
         {% set test_case_counter = counter() %}
         {% for batch in batches %}
             {% if batch.id %}
-                {{ make_batch_status(batch, test_case_id()) }}
+                {% if IS_MODERN_UI %}<h4>{% endif %}{{ make_batch_status(batch, test_case_id()) }}{% if IS_MODERN_UI %}</h4>{% endif %}
                 <br>
                 <div class="batch-cases">
             {% endif %}
@@ -93,7 +93,7 @@
             <tr id="{{ case.id }}" class="case-row toggle closed">
                 <td>
                     {%- if has_extended_data -%}
-                        <i class="fa fa-chevron-right fa-fw"></i>
+                        {% if IS_MODERN_UI %}<button type="button" title="{{ case.long_status }}">{% endif %}<i class="fa fa-chevron-right fa-fw"></i>{% if IS_MODERN_UI %}</button>{% endif %}
                     {%- endif -%}
                     {%- if batch.id -%}
                         <b>{{ _('Case #%(id)d:', id=loop.index) }}</b>
@@ -173,6 +173,7 @@
                     {{ submission.memory|kbdetailformat }}
                     <br>
                 {% endif %}
+                {% if IS_MODERN_UI %}<strong class="final-score">{% endif %}
                 {% if is_pretest %}
                     <b>{{ _('Final pretest score:') }}</b>
                 {% else %}
@@ -190,6 +191,7 @@
                         ({{ _('%(points)s/%(total)s points', points=points, total=total) }})
                     {% endwith %}
                 {% endif %}
+                {% if IS_MODERN_UI %}</strong>{% endif %}
                 {% if is_pretest and submission.result in ("AC", "PAC") %}
                     <br>
                     <i>{{ _('Passing pretests does not guarantee a full score on system tests.') }}</i>

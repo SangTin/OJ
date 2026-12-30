@@ -7,6 +7,7 @@
         {{ form.media.css }}
     {% endif %}
     <style>
+        {% if not IS_MODERN_UI %}
         .title-state {
             font-size: 2em;
             float: left;
@@ -47,6 +48,7 @@
             padding-top: 0.5em;
         }
 
+        {% endif %}
         #raw_problem {
             visibility: hidden;
             width: 0;
@@ -55,11 +57,13 @@
             left: -999em;
         }
 
+        {% if not IS_MODERN_UI %}
         .button.clarify {
             background: orange;
             align-self: center;
         }
         
+        {% endif %}
         .highlighted {
             background: #f7ef81;
         }
@@ -69,6 +73,7 @@
             width: 100%;
         }
 
+        {% if not IS_MODERN_UI %}
         .problem-tabs a:hover {
             background: #e8e8e8;
         }
@@ -98,6 +103,7 @@
             border-radius: 5px;
             margin-top: 10px;
         }
+        {% endif %}
         {% endif %}
     </style>
 {% endblock %}
@@ -172,6 +178,28 @@
         });
     </script>
     {% include "problem/run-js.html" %}
+    {% if IS_MODERN_UI %}
+    <script type="text/javascript">
+        // Puts "Input" and the "Output" that follows it side by side. Any other layout is left as written.
+        $(function () {
+            function sample($heading, label) {
+                var $pre = $heading.nextAll().not('.copy-clipboard').first();
+                return label.test($heading.text().trim()) && $pre.is('pre') ? $pre : null;
+            }
+
+            $('#content-left .content-description').find(':header').each(function () {
+                var $in = $(this), $inPre = sample($in, /^(sample )?input( \d+)?:?$/i);
+                if (!$inPre) return;
+                var $out = $inPre.next(), $outPre = $out.is(':header') ? sample($out, /^(sample )?output( \d+)?:?$/i) : null;
+                if (!$outPre) return;
+
+                var $pair = $('<div>', {'class': 'sample-pair'}).insertBefore($in);
+                $('<div>').append($in, $inPre.prev('.copy-clipboard'), $inPre).appendTo($pair);
+                $('<div>').append($out, $outPre.prev('.copy-clipboard'), $outPre).appendTo($pair);
+            });
+        });
+    </script>
+    {% endif %}
 {% endblock %}
 
 {% block title_row %}
@@ -273,8 +301,12 @@
         <hr>
         <div><a href="{{ url('problem_editorial', problem.code) }}">{{ _('Read editorial') }}</a></div>
     {% endif %}
+    {% set manage_group = IS_MODERN_UI and (can_edit_problem or perms.judge.edit_type_group_all_problem or problem.is_subs_manageable_by(request.user)) %}
+    {% if manage_group %}
+        <div class="manage-links"><h3>{{ _('Manage') }}</h3>
+    {% endif %}
     {% if can_edit_problem %}
-        <hr>
+        {% if not manage_group %}<hr>{% endif %}
         <div>
             <a href="{{ url('problem_ticket_list', problem.code) }}">{{ _('Manage tickets') }}
                 {% if num_open_tickets %}<span class="badge">{{ num_open_tickets }}</span>{% endif %}
@@ -309,6 +341,7 @@
             <a href="{{ url('problem_clone', problem.code) }}">{{ _('Clone problem') }}</a>
         </div>
     {% endif %}
+    {% if manage_group %}</div>{% endif %}
 
     <hr style="padding-top: 0.3em">
 

@@ -13,7 +13,7 @@
     </div>
 
     <div class="state">
-        <span title="{{ submission.long_status }}" class="status">{{ submission.short_status }}</span> |
+        <span title="{{ submission.long_status }}" class="status">{{ submission.short_status }}</span>{% if not IS_MODERN_UI %} |{% endif %}
         <span class="language">{{ submission.language.short_display_name }}</span>
     </div>
 </div>

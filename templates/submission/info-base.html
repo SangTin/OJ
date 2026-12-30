@@ -9,8 +9,12 @@
                 {% else %}
                     {{ date }}
                 {% endif %}
-                <br>
+                {% if not IS_MODERN_UI %}<br>{% endif %}{% if IS_MODERN_UI %} · {% endif %}
                 <span>{{ submission.language }}</span>
+                {% if IS_MODERN_UI and submission.contest_or_none %}
+                    {% set contest = submission.contest_or_none.problem.contest %}
+                    {% if contest.is_accessible_by(request.user) %} · {{ contest.name }}{% endif %}
+                {% endif %}
                 {% if can_edit %}
                     [<a href="{{ url('admin:judge_submission_change', submission.id) }}">{{ _('Admin') }}</a>]
                 {% endif %}

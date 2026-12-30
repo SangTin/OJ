@@ -852,7 +852,7 @@
         }
 
         .bad-file input, .bad-file .select2-selection {
-            border-color: red;
+{% if not IS_MODERN_UI %}            border-color: red;{% endif %}
         }
 
         span.order {
@@ -871,7 +871,7 @@
 
         tr.placeholder {
             display: block;
-            background: red;
+{% if not IS_MODERN_UI %}            background: red;{% endif %}
             position: relative;
             margin: 0;
             padding: 0;
@@ -884,7 +884,7 @@
             width: 0;
             height: 0;
             border: 5px solid transparent;
-            border-left-color: red;
+{% if not IS_MODERN_UI %}            border-left-color: red;{% endif %}
             margin-top: -5px;
             left: -5px;
             border-right: none;
@@ -923,7 +923,7 @@
             border-radius: 5px;
             padding-top: 1em;
             padding-bottom: 1em;
-            background: #e99;
+{% if not IS_MODERN_UI %}            background: #e99;{% endif %}
         }
 
         .zip-submit-full {
@@ -953,8 +953,8 @@
 
         #build-test-data-dialog {
             position: relative;
-            background: var(--body-bg, #fff);
-            color: var(--body-fg, #333);
+{% if not IS_MODERN_UI %}            background: var(--body-bg, #fff);
+            color: var(--body-fg, #333);{% endif %}
             border-radius: 6px;
             padding: 1.5em;
             width: 500px;
@@ -962,7 +962,7 @@
             max-height: 80vh;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+{% if not IS_MODERN_UI %}            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);{% endif %}
             z-index: 1;
         }
 
@@ -979,7 +979,7 @@
         #build-test-data-count {
             margin: 0 0 0.4em;
             font-size: 0.9em;
-            color: var(--body-fg, #555);
+{% if not IS_MODERN_UI %}            color: var(--body-fg, #555);{% endif %}
         }
 
         #build-test-data-file-list {
@@ -989,32 +989,32 @@
             padding: 0.4em 0.4em 0.4em 1.8em;
             font-size: 0.82em;
             font-family: monospace;
-            background: var(--input-bg, #f5f5f5);
-            border: 1px solid var(--border-color, #ccc);
+{% if not IS_MODERN_UI %}            background: var(--input-bg, #f5f5f5);
+            border: 1px solid var(--border-color, #ccc);{% endif %}
             border-radius: 4px;
             list-style: disc;
         }
 
         #build-test-data-file-list li.build-more-label {
-            color: var(--body-fg, #888);
+{% if not IS_MODERN_UI %}            color: var(--body-fg, #888);{% endif %}
             list-style: none;
         }
 
         #build-drop-zone {
-            border: 2px dashed var(--border-color, #ccc);
+{% if not IS_MODERN_UI %}            border: 2px dashed var(--border-color, #ccc);{% endif %}
             border-radius: 4px;
             padding: 1.2em;
             text-align: center;
-            color: var(--body-fg, #888);
+{% if not IS_MODERN_UI %}            color: var(--body-fg, #888);{% endif %}
             margin-bottom: 0.75em;
             cursor: default;
             transition: background 0.15s, border-color 0.15s, color 0.15s;
         }
 
         #build-drop-zone.drag-over {
-            background: rgba(0, 120, 255, 0.08);
+{% if not IS_MODERN_UI %}            background: rgba(0, 120, 255, 0.08);
             border-color: #0078ff;
-            color: #0078ff;
+            color: #0078ff;{% endif %}
         }
 
         #build-drop-zone i {
@@ -1042,17 +1042,17 @@
         }
 
         #upload-dialog {
-            background: var(--body-bg, #fff);
-            color: var(--body-fg, #333);
+{% if not IS_MODERN_UI %}            background: var(--body-bg, #fff);
+            color: var(--body-fg, #333);{% endif %}
             border-radius: 6px;
             padding: 2em;
             width: 320px;
             text-align: center;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+{% if not IS_MODERN_UI %}            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);{% endif %}
         }
 
         #upload-bar-track {
-            background: #e0e0e0;
+{% if not IS_MODERN_UI %}            background: #e0e0e0;{% endif %}
             border-radius: 4px;
             height: 12px;
             margin-top: 1em;
@@ -1060,7 +1060,7 @@
         }
 
         #upload-bar {
-            background: #0078ff;
+{% if not IS_MODERN_UI %}            background: #0078ff;{% endif %}
             height: 100%;
             width: 0;
             border-radius: 4px;
@@ -1113,7 +1113,7 @@
     <form action="" method="POST" enctype="multipart/form-data">
         {% csrf_token %}
         {{ cases_formset.management_form }}
-        <table class="table">
+        <table class="table{% if IS_MODERN_UI %} tool-fields{% endif %}">
             {{ data_form.as_table() }}
         </table>
         <div class="alert alert-warning alert-dismissable" id="fill-test-case-noti" style="display: none;">
@@ -1127,7 +1127,7 @@
         {% if cases_formset._non_form_errors %}
             {{ cases_formset._non_form_errors }}
         {% endif %}
-        <table id="case-table" class="table">
+        {% if IS_MODERN_UI %}<div class="h-scrollable-table">{% endif %}<table id="case-table" class="table">
             <thead>
             <tr>
                 <th><a id="add-case-first-row" href="#"><i class="fa fa-plus"></i></a></th>
@@ -1139,7 +1139,7 @@
                 {% if request.user.is_staff %}
                 <th>{{ _('Pretest?') }}</th>
                 {% endif %}
-                <th title="{{ _('Mark test cases as \"Sample\" to enable the Run Code button on the problem page. Students can run their code against sample tests before submitting. Max %(max)s samples.', max=DMOJ_PROBLEM_MAX_SAMPLE_CASES) }}">{{ _('Sample?') }} <i class="fa fa-question-circle" style="color:#94a3b8;font-size:0.85em;"></i></th>
+                <th title="{{ _('Mark test cases as \"Sample\" to enable the Run Code button on the problem page. Students can run their code against sample tests before submitting. Max %(max)s samples.', max=DMOJ_PROBLEM_MAX_SAMPLE_CASES) }}">{{ _('Sample?') }} <i class="fa fa-question-circle" {% if not IS_MODERN_UI %}style="color:#94a3b8;font-size:0.85em;"{% endif %}></i></th>
                 <th class="batch-dependencies-column">{{ _('Batch dependencies') }}</th>
                 <!-- <th class="generator-args">{{ _('Generator args') }}</th> -->
                 {% if cases_formset.can_delete %}
@@ -1191,7 +1191,7 @@
                 </tr>
             {% endfor %}
             </tbody>
-        </table>
+        </table>{% if IS_MODERN_UI %}</div>{% endif %}
         <input type="submit" value="{{ _('Save') }}" class="button" id="submit-button">
         <a id="add-case-row" href="#" style="display: None;"><i class="fa fa-plus"></i> {{ _('Add new case') }}</a>
     </form>

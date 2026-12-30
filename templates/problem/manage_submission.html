@@ -2,7 +2,7 @@
 
 {% block media %}
     {{ form_compare.media.css }}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .panes {
             display: flex;
             flex-wrap: wrap;
@@ -45,7 +45,7 @@
             display: block;
             width: 100%;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block js_media %}

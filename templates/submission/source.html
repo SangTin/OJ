@@ -1,6 +1,6 @@
 {% extends "submission/info-base.html" %}
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .line {
             position: relative;
         }
@@ -21,7 +21,7 @@
         .copy-clipboard {
             margin-top: 0 !important;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block js_media %}
@@ -33,7 +33,7 @@
                 $(document).find('pre code').each(function () {
                     var copyButton;
                     $(this).closest('.source-wrap').before($('<div>', {'class': 'copy-clipboard'})
-                        .append(copyButton = $('<span>', {
+                        .append(copyButton = $('{% if IS_MODERN_UI %}<button>{% else %}<span>{% endif %}', {
                             'class': 'btn-clipboard',
                             'data-clipboard-text': $(this).text(),
                             'title': 'Click to copy'
@@ -62,7 +62,7 @@
 {% endblock %}
 
 {% block body %}
-    <br>
+    {% if IS_MODERN_UI %}<div class="submission-actions">{% else %}<br>{% endif %}
     <div><a href="{{ url('submission_status', submission.id) }}">{{ _('View status') }}</a></div>
     <div><a href="{{ url('submission_source_raw', submission.id) }}">{{ _('View raw source') }}</a></div>
     {% if (request.user == submission.user.user or perms.judge.resubmit_other) and not submission.language.file_only %}
@@ -79,8 +79,8 @@
             </form>
         </div>
     {% endif %}
-    <br>
-    <hr>
+{% if IS_MODERN_UI %}</div>{% else %}    <br>
+    <hr>{% endif %}
     <div class="source-wrap">
         <table>
             <tr>

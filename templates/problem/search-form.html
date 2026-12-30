@@ -6,6 +6,12 @@
             <div>
                 <input id="search" type="text" name="search" value="{{ search_query or '' }}"
                        placeholder="{{ _('Search problems...') }}">
+                {%- if IS_MODERN_UI %}
+                <button type="button" class="filter-toggle button" aria-expanded="false"
+                        onclick="this.setAttribute('aria-expanded', $('#filter-form').toggleClass('open').hasClass('open'))">
+                    {{- _('Filters') -}}
+                </button>
+                {%- endif %}
             </div>
             {% if has_fts %}
                 <div>

@@ -195,7 +195,7 @@
                     </th>
                     <th class="editorial" title="{{ _('Editorial') }}">
                         <a{% if sort_links.editorial %} href="{{ sort_links.editorial }}"{% endif %}>
-                            <i class="fa fa-book"></i>{{ sort_order.editorial }}
+                            {% if IS_MODERN_UI %}{{ _('Editorial') }}{% else %}<i class="fa fa-book"></i>{% endif %}{{ sort_order.editorial }}
                         </a>
                     </th>
                 </tr>
@@ -257,12 +257,12 @@
                                 {{ problem.user_count }}
                             </a>
                         </td>
-                        <td>
+                        <td{% if IS_MODERN_UI %} class="editorial"{% endif %}>
                             {% if problem.has_public_editorial %}
                                 <a href="{{ url('problem_editorial', problem.code) }}">
-                                    <i class="has-editorial-color fa fa-check-circle"></i>
+                                    {% if IS_MODERN_UI %}{{ _('View') }}{% else %}<i class="has-editorial-color fa fa-check-circle"></i>{% endif %}
                                 </a>
-                            {% else %}
+                            {% elif not IS_MODERN_UI %}
                                 <i class="no-editorial-color fa fa-minus-circle"></i>
                             {% endif %}
                         </td>
