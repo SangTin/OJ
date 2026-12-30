@@ -50,9 +50,6 @@
     {% if not INLINE_FONTAWESOME %}
     <link rel="stylesheet" href="{{ FONTAWESOME_CSS }}">
     {% endif %}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     {# Each theme stylesheet is compressed on its own and gets its id back, so toggleTheme() can switch them without a reload. #}
     {% set light_style_link %}{% compress css %}
     <link rel="stylesheet" href="{{ static(LIGHT_STYLE_CSS) }}" {% if SITE_THEME_NAME == 'dark' %} media="none" {% endif %}>
@@ -78,23 +75,21 @@
     <script>
 
         function applyTheme(newTheme) {
-            const lightStyle = document.getElementById('light-style');
-            const darkStyle = document.getElementById('dark-style');
+            const setMedia = (selector, media) =>
+                document.querySelectorAll(selector).forEach(link => link.setAttribute('media', media));
 
             if (newTheme === 'auto') {
                 document.documentElement.removeAttribute('data-theme');
-                if (lightStyle) lightStyle.setAttribute('media', '');
-                if (darkStyle) darkStyle.setAttribute('media', '(prefers-color-scheme: dark)');
+                setMedia('#light-style, .light-style', '');
+                setMedia('#dark-style, .dark-style', '(prefers-color-scheme: dark)');
             } else {
                 document.documentElement.setAttribute('data-theme', newTheme);
-                if (newTheme === 'dark') {
-                    if (lightStyle) lightStyle.setAttribute('media', 'none');
-                    if (darkStyle) darkStyle.setAttribute('media', 'all');
-                } else {
-                    if (lightStyle) lightStyle.setAttribute('media', 'all');
-                    if (darkStyle) darkStyle.setAttribute('media', 'none');
-                }
+                setMedia('#light-style, .light-style', newTheme === 'light' ? 'all' : 'none');
+                setMedia('#dark-style, .dark-style', newTheme === 'dark' ? 'all' : 'none');
             }
+
+            // The Markdown editors and the charts read it here
+            document.body.dataset.theme = newTheme;
 
             // Sync with profile dropdown if it exists
             const themeSelect = document.getElementById('id_site_theme');
@@ -142,6 +137,31 @@
                 editor.setTheme("ace/theme/textmate");
             }
         };
+
+        // The drawer: Escape and its button close it, and the focus goes in and comes back
+        document.addEventListener('DOMContentLoaded', () => {
+            const list = document.getElementById('nav-list'), button = document.getElementById('navicon');
+            if (!list || !button) return;
+            let open = false;
+            const close = () => list.classList.remove('show-list');
+            document.getElementById('nav-close').addEventListener('click', close);
+            document.addEventListener('keydown', event => { if (open && event.key === 'Escape') close(); });
+            new MutationObserver(() => {
+                if (open === list.classList.contains('show-list')) return;
+                open = !open;
+                button.setAttribute('aria-expanded', open);
+                // The drawer can take the focus only once it is visible
+                setTimeout(() => (open ? document.getElementById('nav-close') : button).focus({preventScroll: true}), 50);
+            }).observe(list, {attributes: true, attributeFilter: ['class']});
+        });
+
+        // A click elsewhere or Escape closes the menu inside a row of tabs
+        ['click', 'keydown'].forEach(type => document.addEventListener(type, event => {
+            const menu = document.querySelector('.tab-menu > details[open]');
+            if (menu && (event.key === 'Escape' || (type === 'click' && !menu.contains(event.target)))) {
+                menu.open = false;
+            }
+        }));
 
         window.addEventListener('theme-change', () => {
             if (window.ace_source) {
@@ -306,7 +326,7 @@
         </style>
     </noscript>
 </head>
-<body>
+<body data-theme="{{ SITE_THEME_NAME }}">
     <!-- UI Wipe Transition Overlay -->
     <div id="ui-wipe-overlay" class="ui-wipe-overlay"></div>
     <svg width="0" height="0" style="display: block">
@@ -319,7 +339,7 @@
     <nav id="navigation" class="unselectable">
         <div id="nav-container"{% if request.user.is_impersonate %} class="is-impersonating"{% endif %}>
             <div id="nav-left">
-                <a id="navicon" href="javascript:void(0)"><i class="fa fa-bars"></i></a>
+                <a id="navicon" href="javascript:void(0)" role="button" aria-label="{{ _('Menu') }}" aria-expanded="false" aria-controls="nav-list"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>
                 {% if request.organization is not defined %}
                 <a href="{{ url('home') }}" class="nav-logo">
                     {% include "site-logo-fragment.html" %}
@@ -332,6 +352,12 @@
             </div>
 
             <ul id="nav-list">
+                <li class="home-menu-item drawer-head">
+                    <div>
+                        <b>{{ _('Menu') }}</b>
+                        <button type="button" id="nav-close" aria-label="{{ _('Close') }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                    </div>
+                </li>
                 {% if request.organization is not defined %}
                 <li class="home-menu-item"><a href="{{ url('home') }}" class="nav-home">{{ _('Home') }}</a></li>
                 {% for node in nav_tree(nav_bar, request.user) recursive %}
@@ -356,37 +382,31 @@
                 {{ make_navbar_item('contest-list', url('contest_list_organization', org.slug), _('Contests')) }}
                 {{ make_navbar_item('users', org.get_users_url(), _('Users')) }}
                 {% endif %}
+                <li class="nav-collapsed-item"><a href="javascript:void(0)" onclick="toggleTheme()">{{ _('Toggle theme') }}</a></li>
+                {% if request.user.is_authenticated %}
+                <li class="nav-collapsed-item"><a href="/tickets/new?issue_url={{ request.get_full_path()|urlencode }}">{{ _('Report an issue') }}</a></li>
+                {% endif %}
+                <li class="nav-collapsed-item"><a href="javascript:void(0)" onclick="switchUI('classic')">{{ _('Classic UI') }}</a></li>
             </ul>
 
             <span id="user-links">
-                <a href="javascript:void(0)" class="nav-tool-btn" onclick="switchUI('classic')" title="Switch to Classic UI">
-                    <i data-lucide="monitor" style="width: 16px; height: 16px;"></i>
-                </a>
-
-                {% if request.user.is_superuser %}
-                <a href="{{ url('misc_config') }}" class="nav-tool-btn">
-                    <span title="{{ _('Site settings') }}">
-                        <i class="fa fa-gear"></i>
-                    </span>
-                </a>
-                {% endif %}
-                {% if request.user.is_authenticated %}
                 {% if request.resolver_match.view_name == "problem_detail" and problem %}
-                <a href="{{ url('new_problem_ticket', problem.code) }}" class="nav-tool-btn">
-                    {% else %}
-                    <a href="/tickets/new?issue_url={{ request.get_full_path()|urlencode }}" class="nav-tool-btn">
-                        {% endif %}
-                        <span title="{{ _('Report an issue') }}">
-                            <i class="fa fa-exclamation-triangle"></i>
-                        </span>
-                    </a>
+                {% set report_url = url('new_problem_ticket', problem.code) %}
+                {% else %}
+                {% set report_url = '/tickets/new?issue_url=' ~ request.get_full_path()|urlencode %}
                 {% endif %}
-
-                    <a href="javascript:void(0)" class="theme-toggle-btn nav-tool-btn" onclick="toggleTheme()" title="{{ _('Toggle theme') }}">
-                        <i data-lucide="moon" class="theme-icon-moon" fill="currentColor"></i>
-                        <i data-lucide="sun" class="theme-icon-sun" fill="currentColor"></i>
-                    </a>
-
+                <a href="javascript:void(0)" class="nav-tool-btn nav-wide-only" onclick="switchUI('classic')" title="{{ _('Classic UI') }}" aria-label="{{ _('Classic UI') }}">
+                    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v11H3zM12 16v4M8 20h8"/></svg>
+                </a>
+                {% if request.user.is_authenticated %}
+                <a href="{{ report_url }}" class="nav-tool-btn nav-wide-only" title="{{ _('Report an issue') }}" aria-label="{{ _('Report an issue') }}">
+                    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19zM12 10v4M12 17v.1"/></svg>
+                </a>
+                {% endif %}
+                <a href="javascript:void(0)" class="theme-toggle-btn nav-tool-btn nav-wide-only" onclick="toggleTheme()" title="{{ _('Toggle theme') }}" aria-label="{{ _('Toggle theme') }}">
+                    <svg class="theme-icon-moon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10z"/></svg>
+                    <svg class="theme-icon-sun" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M5 19l1.7-1.7M17.3 6.7L19 5"/></svg>
+                </a>
 
                     <div class="language-dropdown">
                         <a class="nav-tool-btn current-lang">
@@ -407,7 +427,7 @@
                     <ul id="notification-nav">
                         <li>
                             <a href="{{ url('notification_list') }}" class="notification-bell nav-tool-btn" title="{{ _('Notifications') }}">
-                                <i class="fa fa-bell"></i>
+                                <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 16 6 10zM10 20.5h4"/></svg>
                                 <span class="notification-badge{% if not UNREAD_NOTIFICATION_COUNT %} hidden{% endif %}">{{ UNREAD_NOTIFICATION_COUNT }}</span>
                             </a>
                             <ul class="notification-panel">
@@ -427,39 +447,33 @@
                     </ul>
                     <ul>
                         <li>
-                            <a href="{{ url('user_page') }}" class="user-avatar-btn">
-                                <span class="user-avatar-wrap">
-                                    <img src="{{ gravatar(request.user, 36) }}" class="nav-avatar">
-                                </span>
+                            <a href="{{ url('user_page') }}" class="user-menu-btn">
+                                <span class="user-menu-name">{{ request.user.username }}</span>
+                                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
                             </a>
                             <ul class="user-dropdown-menu">
                                 <li class="user-dropdown-header">
-                                    <div class="user-info">
-                                        <div class="user-name">{{ request.user.first_name or request.user.username }}</div>
-                                        <div class="user-handle">@{{ request.user.username }}</div>
-                                    </div>
+                                    {{ request.user.first_name or request.profile.display_name }}
                                 </li>
                                 <li class="dropdown-divider"></li>
-                                <li><a href="{{ url('user_page') }}"><i class="fa fa-user"></i> {{ _('Profile') }}</a>
-                                </li>
+                                <li><a href="{{ url('user_page') }}">{{ _('Profile') }}</a></li>
                                 {% if request.user.is_staff or request.user.is_superuser %}
-                                <li><a href="{{ url('admin:index') }}"><i class="fa fa-shield"></i> {{ _('Admin')
-                                        }}</a></li>
+                                <li><a href="{{ url('admin:index') }}">{{ _('Admin') }}</a></li>
                                 {% endif %}
-                                <li><a href="{{ url('user_edit_profile') }}"><i class="fa fa-edit"></i> {{ _('Edit
-                                        profile')
-                                        }}</a></li>
+                                {% if request.user.is_superuser %}
+                                <li><a href="{{ url('misc_config') }}">{{ _('Site settings') }}</a></li>
+                                {% endif %}
+                                <li><a href="{{ url('user_edit_profile') }}">{{ _('Edit profile') }}</a></li>
                                 <li class="dropdown-divider"></li>
                                 {% if request.user.is_impersonate %}
-                                <li><a href="{{ url('impersonate-stop') }}"><i class="fa fa-stop-circle"></i> {{ _('Stop
-                                        impersonating') }}</a></li>
+                                <li><a href="{{ url('impersonate-stop') }}">{{ _('Stop impersonating') }}</a></li>
                                 {% else %}
                                 <li>
                                     <form action="{{ url('auth_logout') }}" method="POST" id="logout-form">
                                         {% csrf_token %}
                                         <a href="javascript:void(0)"
                                             onclick="document.getElementById('logout-form').submit();">
-                                            <i class="fa fa-sign-out"></i> {{ _('Log out') }}
+                                            {{ _('Log out') }}
                                         </a>
                                     </form>
                                 </li>
@@ -472,8 +486,7 @@
                         <a href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}"><b>{{ _('Log in')
                                 }}</b></a>
                         {% if REGISTRATION_OPEN %}
-                        &nbsp;{{ _('or') }}&nbsp;
-                        <a href="{{ url('registration_register') }}"><b>{{ _('Sign up') }}</b></a>
+                        <a href="{{ url('registration_register') }}" class="sign-up"><b>{{ _('Sign up') }}</b></a>
                         {% endif %}
                     </span>
                     {% endif %}
@@ -498,8 +511,7 @@
             {% endif %}
         </a>
         {% if current_contest.can_see_own_scoreboard(request.user) %}
-        <a href="{{ url('contest_ranking', current_contest.key) }}"
-            style="text-align: center; font-size: 0.7em; color: #DCD427;">
+        <a href="{{ url('contest_ranking', current_contest.key) }}">
             {{ _('Go to Rankings') }}
         </a>
         {% endif %}
@@ -513,13 +525,6 @@
         <main id="content">
             {% if misc_config.top_notification %}
             {{ render_django(misc_config.top_notification) }}
-            {% endif %}
-            {% if request.user.is_authenticated %}
-            <div class="alert alert-warning unread-notification-banner{% if quiet_exam or not UNREAD_NOTIFICATION_COUNT %} hidden{% endif %}">
-                <i class="fa fa-bell" style="color:#e6a817;"></i>
-                <span>{{ _('You have unread notifications.') }}</span>
-                <a href="#" class="banner-open-notifications">{{ _('View') }}</a>
-            </div>
             {% endif %}
             {% block title_row %}
             <h2 style="display:inline">
@@ -544,11 +549,11 @@
         <footer>
             <span id="footer-content">
                 <br>
-                {{_('proudly powered by %(dmoj)s', dmoj=safe('<a style="color: #808080"
+                {{_('proudly powered by %(dmoj)s', dmoj=safe('<a
                     href="https://dmoj.ca"><b>DMOJ</b></a>'))}} |
-                {{_('follow us on %(github)s', github=safe('<a style="color: #808080"
+                {{_('follow us on %(github)s', github=safe('<a
                     href="https://github.com/SangTin/OJ"><b>Github</b></a>'))}}
-                | <a href="javascript:void(0)" onclick="switchUI('classic')" style="color: #808080"><b>Classic UI</b></a>
+                | <a href="javascript:void(0)" onclick="switchUI('classic')"><b>{{ _('Classic UI') }}</b></a>
                 {% if misc_config.footer %}
                 {{ misc_config.footer|safe }} |
                 {% endif %}
@@ -560,13 +565,7 @@
             </span>
         </footer>
     </div>
-    <script src="https://unpkg.com/lucide@1.8.0"></script>
     <script>
-        lucide.createIcons();
-        window.addEventListener('theme-change', () => {
-            lucide.createIcons();
-        });
-
         function consumeUITransitionFlag() {
             const cookies = document.cookie ? document.cookie.split('; ') : [];
             for (const cookie of cookies) {

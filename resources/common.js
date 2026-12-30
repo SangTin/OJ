@@ -120,6 +120,7 @@ $(function () {
     var $nav_list = $('#nav-list');
     $('#navicon').click(function (event) {
         event.stopPropagation();
+        $('#navigation').addClass('nav-drawer');
         $nav_list.toggleClass('show-list');
         if ($nav_list.is(':hidden'))
             $(this).blur().removeClass('hover');
@@ -164,7 +165,7 @@ $(function () {
         }
         // Strip the class first so items are visible and measurable
         $nav.removeClass('nav-overflow');
-        var lastItem = $nav_list[0].querySelector(':scope > li:last-child');
+        var lastItem = $nav_list.children('li:visible').last()[0];
         if (!lastItem) return;
         var overflows = lastItem.getBoundingClientRect().right >= $userLinks[0].getBoundingClientRect().left - 8;
         $nav.toggleClass('nav-overflow', overflows);
@@ -172,6 +173,8 @@ $(function () {
     }
     updateNavOverflow();
     $(window).on('resize', updateNavOverflow);
+    // Text gets wider or narrower once the web font arrives
+    if (document.fonts) document.fonts.ready.then(updateNavOverflow);
 
     $.ajaxSetup({
         beforeSend: function (xhr, settings) {

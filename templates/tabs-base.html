@@ -6,12 +6,19 @@
     </li>
 {% endmacro %}
 
-<div class="tabs">
+<div class="tabs{% if IS_MODERN_UI and band and not left_align_tabs %} {{ band }}-band{% endif %}">
     {% if not left_align_tabs %}
         <h2>{{ content_title or title }}</h2>
     {% endif %}
+    {%- if IS_MODERN_UI and band == 'list' and not left_align_tabs %}
+        <div class="band-scene" aria-hidden="true"><div></div></div>
+    {%- endif %}
     {% block post_tab_spacer %}{% endblock %}
     <ul>
         {% block tabs %}{% endblock %}
     </ul>
+    {%- if IS_MODERN_UI and band == 'contest' and not hide_tab_action %}
+        <div class="band-action">{% block tab_action %}{% endblock %}</div>
+    {%- endif %}
 </div>
+{% block after_tabs %}{% endblock %}
