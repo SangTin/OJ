@@ -1,0 +1,68 @@
+{# Shown once, on the page where somebody lands after going back to the Classic UI. #}
+<section id="ui-question" role="dialog" aria-labelledby="ui-question-title"
+         data-url="{{ url('ui_switch_answer', ui_question.id) }}">
+    <div class="ui-question-head">
+        <b id="ui-question-title">{{ _('What made you come back?') }}</b>
+        <button type="button" id="ui-question-close" aria-label="{{ _('Close') }}">&times;</button>
+    </div>
+    <div class="ui-question-body" id="ui-question-reasons">
+        {% for reason, label in ui_question.REASONS %}
+            <button type="button" value="{{ reason }}">{{ label }}</button>
+        {% endfor %}
+    </div>
+    <form class="ui-question-body" id="ui-question-note" hidden>
+        <label for="ui-question-text">{{ _('Would you like to tell us more?') }}</label>
+        <textarea id="ui-question-text" maxlength="255" rows="3"></textarea>
+        <button type="submit" class="button">{{ _('Send') }}</button>
+    </form>
+    <p class="ui-question-body" id="ui-question-error" role="alert" hidden>{{ _('Could not send. Please try again.') }}</p>
+</section>
+<script>
+    (function () {
+        const box = document.getElementById('ui-question');
+        const part = name => document.getElementById('ui-question-' + name);
+        let reason;
+
+        function close() {
+            // Without the cookie the next page does not show the box again.
+            document.cookie = 'vnoj_ui_question=; Max-Age=0; path=/; SameSite=Lax';
+            box.remove();
+        }
+
+        async function send(note) {
+            part('error').hidden = true;
+            const buttons = box.querySelectorAll('.ui-question-body button');
+            buttons.forEach(button => { button.disabled = true; });
+            try {
+                const response = await fetch(box.dataset.url, {
+                    method: 'POST',
+                    headers: {'X-CSRFToken': '{{ csrf_token }}'},
+                    body: new URLSearchParams({reason: reason, note: note}),
+                });
+                return response.ok;
+            } catch (e) {
+                return false;
+            } finally {
+                buttons.forEach(button => { button.disabled = false; });
+            }
+        }
+
+        part('close').addEventListener('click', close);
+        part('reasons').addEventListener('click', async function (event) {
+            const button = event.target.closest('button');
+            if (!button) return;
+            reason = button.value;
+            if (!await send('')) return part('error').hidden = false;
+            part('title').textContent = {{ _('Thank you')|htmltojs }};
+            part('reasons').hidden = true;
+            part('note').hidden = false;
+            part('text').focus();
+        });
+        part('note').addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const note = part('text').value.trim();
+            if (note && !await send(note)) return part('error').hidden = false;
+            close();
+        });
+    })();
+</script>

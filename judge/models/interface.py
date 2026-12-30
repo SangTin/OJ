@@ -165,3 +165,38 @@ class BlogVote(models.Model):
         unique_together = ['voter', 'blog']
         verbose_name = _('blog vote')
         verbose_name_plural = _('blog votes')
+
+
+class UISwitch(models.Model):
+    """
+    One change of the interface by a user. Rows are only ever added, so the whole history of somebody who goes
+    back and forth stays; the answer to the question is stored on the switch it was asked after.
+    """
+    CLASSIC = 'classic'
+    MODERN = 'modern'
+    VERSIONS = (
+        (CLASSIC, _('Classic UI')),
+        (MODERN, _('Modern UI')),
+    )
+
+    REASONS = (
+        ('habit', _('I am just used to the old one')),
+        ('find', _('Hard to find things')),
+        ('read', _('Hard to read')),
+        ('bug', _('Something is broken')),
+    )
+
+    user = models.ForeignKey(Profile, verbose_name=_('user'), related_name='ui_switches', on_delete=models.CASCADE)
+    version = models.CharField(max_length=10, verbose_name=_('switched to'), choices=VERSIONS)
+    time = models.DateTimeField(verbose_name=_('time'), auto_now_add=True)
+    page = models.CharField(max_length=255, verbose_name=_('page'), help_text=_('Path only, without the query.'))
+    asked = models.BooleanField(verbose_name=_('asked for a reason'), default=False)
+    reason = models.CharField(max_length=10, verbose_name=_('reason'), choices=REASONS, blank=True)
+    note = models.CharField(max_length=255, verbose_name=_('note'), blank=True)
+
+    class Meta:
+        verbose_name = _('interface switch')
+        verbose_name_plural = _('interface switches')
+
+    def __str__(self):
+        return f'{self.user_id}: {self.version}'

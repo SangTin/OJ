@@ -28,6 +28,7 @@ from judge.views.select2 import AssigneeSelect2View, CommentSelect2View, Contest
     OrganizationUserSearchSelect2View, OrganizationUserSelect2View, ProblemSelect2View, \
     PublicProblemSelect2View, TagGroupSelect2View, TagSelect2View, TicketUserSelect2View, \
     UserSearchSelect2View, UserSelect2View
+from judge.views.ui_switch import UISwitchAnswer, UISwitchResults
 from judge.views.user_import import BulkUserImport, ContestantImport, OrganizationUserImport, \
     UserImportDownload, UserImportTemplate
 from judge.views.widgets import martor_image_uploader
@@ -523,6 +524,8 @@ urlpatterns = [
     path('magazine/', MagazinePage.as_view(), name='magazine'),
 
     path('misc_config/', MiscConfigEdit.as_view(), name='misc_config'),
+    path('misc_config/ui/', UISwitchResults.as_view(), name='ui_switch_results'),
+    path('ui_switch/<int:pk>/answer', UISwitchAnswer.as_view(), name='ui_switch_answer'),
 ]
 
 

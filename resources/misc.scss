@@ -277,3 +277,62 @@ body #contestant-import-modal {
 .season-greeting {
     padding: 14px 0 2px;
 }
+
+// Results of trying this UI
+.ui-numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px 40px;
+    margin-bottom: 28px;
+
+    p {
+        margin: 0;
+        color: $color_primary50;
+    }
+
+    b {
+        display: block;
+        font-size: 2.6em;
+        line-height: 1.2;
+        color: $color_primary100;
+    }
+}
+
+.ui-recent {
+    margin: 0 0 28px;
+    color: $color_primary50;
+}
+
+.stats-grid + h3 {
+    margin: 36px 0 12px;
+    font-size: 1.27em;
+}
+
+.ui-accounts {
+    td, th {
+        text-align: left;
+        vertical-align: top;
+    }
+
+    td:nth-child(4) {
+        min-width: 14em;
+        overflow-wrap: anywhere;
+    }
+
+    details {
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    summary {
+        margin: 0;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+}
+
+.ui-reasons .bar-row .name {
+    overflow: visible;
+    white-space: normal;
+}

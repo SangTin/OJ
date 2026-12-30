@@ -18,6 +18,7 @@ from requests.exceptions import HTTPError
 from judge.ip_auth import IPBasedAuthBackend
 from judge.models import MiscConfig, Organization
 from judge.utils.proctoring import get_active_session, proctor_home_url
+from judge.utils.ui_switch import QUESTION_COOKIE, QUESTION_SECONDS, record_switch
 
 try:
     import uwsgi
@@ -298,6 +299,13 @@ class VNOJUISwitchMiddleware(object):
             response.set_cookie('vnoj_ui_version', switch_ui, max_age=31536000, path='/')
             # Short-lived flag for the destination page to play the switch animation without polluting the URL.
             response.set_cookie('vnoj_ui_transition', '1', max_age=10, path='/', samesite='Lax')
+            if switch_ui != request.COOKIES.get('vnoj_ui_version', 'classic'):
+                question = record_switch(request, switch_ui)
+                if question:
+                    response.set_cookie(QUESTION_COOKIE, str(question.id), max_age=QUESTION_SECONDS, path='/',
+                                        samesite='Lax')
+                else:
+                    response.delete_cookie(QUESTION_COOKIE, path='/', samesite='Lax')
             return response
 
         # Read the UI version from cookie, default to 'classic'

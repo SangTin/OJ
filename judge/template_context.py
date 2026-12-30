@@ -9,6 +9,7 @@ from judge import event_poster as event
 from judge.utils.caniuse import CanIUse, SUPPORT
 from judge.utils.proctoring import exam_notifications
 from judge.utils.seasons import seasonal_theme
+from judge.utils.ui_switch import open_question
 from .models import NavigationBar, Profile
 
 
@@ -116,6 +117,7 @@ def site_theme(request):
         preferred_css = dark_css if site_theme == 'dark' else light_css if site_theme == 'light' else None
 
     return {
+        'ui_question': None if is_modern else open_question(request),
         'DARK_STYLE_CSS': dark_css,
         'LIGHT_STYLE_CSS': light_css,
         'PREFERRED_STYLE_CSS': preferred_css,

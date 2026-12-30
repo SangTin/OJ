@@ -28,6 +28,7 @@
 
 {% block body %}
 <div>
+<p><a href="{{ url('ui_switch_results') }}">{{ _('Trying the modern UI') }}</a></p>
 {% if request.user.is_staff %}
     <div class="alert alert-warning alert-dismissable">
         <a class="close">x</a>

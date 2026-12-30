@@ -11401,3 +11401,111 @@ msgstr "Đã đóng"
 
 msgid "Useful"
 msgstr "Hữu ích"
+
+msgid "I am just used to the old one"
+msgstr "Chỉ là quen bản cũ"
+
+msgid "Hard to find things"
+msgstr "Khó tìm chức năng"
+
+msgid "Hard to read"
+msgstr "Khó đọc"
+
+msgid "Something is broken"
+msgstr "Bị lỗi"
+
+msgid "Modern UI"
+msgstr "Giao diện mới"
+
+msgid "switched to"
+msgstr "chuyển sang"
+
+msgid "Path only, without the query."
+msgstr "Chỉ đường dẫn, không kèm phần sau dấu hỏi."
+
+msgid "asked for a reason"
+msgstr "đã hỏi lý do"
+
+msgid "note"
+msgstr "ghi thêm"
+
+msgid "interface switch"
+msgstr "lượt đổi giao diện"
+
+msgid "interface switches"
+msgstr "các lượt đổi giao diện"
+
+msgid "Home page"
+msgstr "Trang chủ"
+
+msgid "Submit page"
+msgstr "Trang nộp bài"
+
+msgid "Problem page"
+msgstr "Trang đề bài"
+
+msgid "Other pages"
+msgstr "Trang khác"
+
+msgid "No answer"
+msgstr "Không trả lời"
+
+msgid "Trying the modern UI"
+msgstr "Thử giao diện mới"
+
+msgid "What made you come back?"
+msgstr "Điều gì khiến bạn quay lại?"
+
+msgid "Would you like to tell us more?"
+msgstr "Bạn muốn nói rõ hơn không?"
+
+msgid "Send"
+msgstr "Gửi"
+
+msgid "Could not send. Please try again."
+msgstr "Chưa gửi được, bạn thử lại nhé."
+
+msgid "Thank you"
+msgstr "Cảm ơn bạn"
+
+msgid "Nobody has switched between the two interfaces yet."
+msgstr "Chưa có ai đổi qua lại giữa hai giao diện."
+
+msgid "still use the modern UI"
+msgstr "vẫn dùng bản mới"
+
+msgid "went back to the classic UI"
+msgstr "đã quay về bản cũ"
+
+msgid "Why people went back"
+msgstr "Vì sao quay về"
+
+msgid "Where they were"
+msgstr "Quay về từ trang nào"
+
+msgid "Accounts"
+msgstr "Tài khoản"
+
+msgid "Uses now"
+msgstr "Đang dùng"
+
+msgid "Note"
+msgstr "Ghi thêm"
+
+msgid "Switches"
+msgstr "Số lần đổi"
+
+msgid "last"
+msgstr "gần nhất"
+
+#, python-format
+msgid "people tried the modern UI at least %(days)s days ago"
+msgstr "người đã thử bản mới từ ít nhất %(days)s ngày trước"
+
+#, python-format
+msgid "Not counted yet, because they started later: %(count)s."
+msgstr "Chưa tính vì mới thử gần đây: %(count)s người."
+
+#, python-format
+msgid "%(count)s more accounts are counted above but not listed."
+msgstr "Còn %(count)s tài khoản đã tính ở trên nhưng không liệt kê."
