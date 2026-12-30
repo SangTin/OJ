@@ -240,6 +240,17 @@ select {
     }
 }
 
+// The colour of the sea by season and by hour, see judge/utils/seasons.py
+$bands: if($is_light_theme,
+    (dusk: #8a4266, night: #0b2350, christmas: #1668b8, new-year: #26266b, tet: #b3202a, mid-autumn: #3a2672),
+    (dusk: #6b3350, night: #0d2347, christmas: #12508c, new-year: #22225c, tet: #8f1c24, mid-autumn: #33225f));
+
+@each $scene, $band in $bands {
+    [data-scene=#{$scene}] {
+        --band: #{$band};
+    }
+}
+
 // The band behind the page title: the title and its tabs, from one edge of the window to the other
 #content > .tabs {
     position: relative;
@@ -258,7 +269,7 @@ select {
         left: 50%;
         width: 100vw;
         margin-left: -50vw;
-        background: $color_band;
+        background: var(--band, $color_band);
     }
 
     > * {
@@ -305,13 +316,18 @@ select {
 // Pages that list things: the sea of the logo under the title, its lighthouse just left of the tabs
 #content > .list-band {
     &::before {
-        background: $color_band url($path_to_root + '/band/waves.svg') repeat-x center bottom;
+        background: var(--band, $color_band) url($path_to_root + '/band/waves.svg') repeat-x center bottom;
     }
 
     h2 {
         flex: 0 1 auto;
         padding: 10px 0 13px;
     }
+}
+
+// At Christmas snow lies along the whole shore, over the hill of the lighthouse too
+[data-scene=christmas] #content > .list-band::before {
+    background-image: url($path_to_root + '/band/snow.svg');
 }
 
 .band-scene {
@@ -325,15 +341,45 @@ select {
         // The gulls keep clear of the lighthouse, and each goes when there is no room for it
         background: url($path_to_root + '/band/lighthouse.svg') no-repeat right bottom / auto 100%;
 
+        // The tabs can go to a line of their own below this width, and the hill no longer meets the snow
+        @media (min-width: 1000px) {
+            [data-scene=christmas] & {
+                background-image: url($path_to_root + '/band/lighthouse-snow.svg');
+            }
+        }
+
         @container (min-width: 440px) {
             background-image: url($path_to_root + '/band/lighthouse.svg'), url($path_to_root + '/band/gulls.svg');
             background-position: right bottom, right 170px top 12px;
             background-size: auto 100%, 72px;
+
+            // The new year stands between the fireworks, in the middle of the picture (350 by 84)
+            [data-scene=new-year] &::after {
+                content: var(--year);
+                position: absolute;
+                top: 50%;
+                right: calc(130px + 100cqh * 175 / 84);
+                transform: translate(50%, -50%);
+                color: $color_accent;
+                font-size: 2em;
+                font-weight: 700;
+                line-height: 1;
+                letter-spacing: 0.04em;
+            }
+
+            // The season or the hour takes the place of the gulls
+            @each $scene in dusk, night, christmas, new-year, tet, mid-autumn {
+                [data-scene=#{$scene}] & {
+                    background-image: url($path_to_root + '/band/lighthouse#{if($scene == christmas, '-snow', '')}.svg'), url($path_to_root + '/band/#{$scene}.svg');
+                    background-position: right bottom, right 130px bottom;
+                    background-size: auto 100%;
+                }
+            }
         }
 
         // Also when the tabs went to a line of their own, which cuts the picture
         @container (max-width: 150px) or (max-height: 50px) {
-            background: none;
+            background: none !important;
         }
     }
 }

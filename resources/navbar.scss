@@ -8,7 +8,7 @@ nav {
     z-index: 500;
     // The strip under the menu, over the first pixel of the title band. Not a border: browsers skip what is below
     // a solid box, and on scaled screens its half transparent last pixel then shows as a white line.
-    box-shadow: 0 6px 0 $color_band;
+    box-shadow: 0 6px 0 var(--band, $color_band);
 }
 
 #nav-container {

@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from judge.models import MiscConfig
 from judge.models.tests.util import create_contest, create_contest_participation, create_user
-from judge.utils.seasons import SEASON_CHOICES, SEASON_CONFIG_KEY, season_of
+from judge.utils.seasons import SEASON_CHOICES, SEASON_CONFIG_KEY, scene_of, season_of
 
 LOGO = {'christmas': 'class="christmas-hat"', 'new-year': 'class="season-logo"', 'tet': 'class="season-logo"'}
 FALLING = {'christmas': 'class="snow"', 'new-year': 'class="confetti"', 'tet': 'class="blossoms"'}
@@ -26,6 +26,15 @@ class CalendarTest(SimpleTestCase):
         ):
             with self.subTest(day=day):
                 self.assertEqual(season_of(date(*day)), season)
+
+    def test_scenes(self):
+        for day, scene in (
+            ((2026, 12, 25), 'christmas'), ((2027, 1, 1), 'new-year'), ((2027, 2, 6), 'tet'), ((2027, 9, 9), None),
+            ((2027, 9, 10), 'mid-autumn'), ((2027, 9, 15), 'mid-autumn'), ((2027, 9, 16), 'mid-autumn'),
+            ((2027, 9, 17), None), ((2099, 9, 15), None),
+        ):
+            with self.subTest(day=day):
+                self.assertEqual(scene_of(date(*day)), scene)
 
 
 class SeasonTest(TestCase):
@@ -94,3 +103,26 @@ class SeasonTest(TestCase):
         self.check(self.page(2027, 2, 6), None)
         MiscConfig.objects.create(key=SEASON_CONFIG_KEY, value='tet')
         self.check(self.page(2027, 2, 6), None)
+
+    def test_band_of_the_modern_layout(self):
+        clock = "setAttribute('data-scene'"
+        self.client.cookies['vnoj_ui_version'] = 'modern'
+        for day, scene in (((2026, 12, 25), 'christmas'), ((2027, 2, 6), 'tet'), ((2027, 9, 15), 'mid-autumn')):
+            with self.subTest(scene=scene):
+                page = self.page(*day, url='problem_list')
+                self.assertContains(page, 'data-scene="%s"' % scene)
+                self.assertNotContains(page, clock)
+        for day in (2027, 1, 1), (2028, 1, 3):
+            self.assertContains(self.page(*day, url='problem_list'), """style="--year: '%d'">""" % day[0])
+        # The Mid-Autumn Festival only changes the band.
+        self.check(self.page(2027, 9, 15), None)
+        page = self.page(2027, 6, 25, url='problem_list')
+        self.assertNotContains(page, 'data-scene="')
+        self.assertContains(page, clock)
+
+        config = MiscConfig.objects.create(key=SEASON_CONFIG_KEY, value='off')
+        page = self.page(2027, 2, 6, url='problem_list')
+        self.assertNotContains(page, 'data-scene')
+        config.value = 'mid-autumn'
+        config.save()
+        self.assertContains(self.page(2027, 2, 6, url='problem_list'), 'data-scene="mid-autumn"')

@@ -11593,3 +11593,6 @@ msgstr "Chọn mục và kéo thả để sắp thứ tự."
 
 msgid "Type into this box to filter down the list."
 msgstr "Gõ vào đây để lọc danh sách."
+
+msgid "Mid-Autumn Festival"
+msgstr "Trung thu"

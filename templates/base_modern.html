@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}"{% if SITE_THEME_NAME != 'auto' %} data-theme="{{ SITE_THEME_NAME }}"{% endif %}>
+<html lang="{{ LANGUAGE_CODE }}"{% if SITE_THEME_NAME != 'auto' %} data-theme="{{ SITE_THEME_NAME }}"{% endif %}{% if band_scene and band_scene != 'clock' %} data-scene="{{ band_scene }}"{% endif %}{% if band_scene == 'new-year' %} style="--year: '{{ season_year }}'"{% endif %}>
 
 <head>
     <title>{% block title %}{{ title }} - {{ SITE_LONG_NAME }}{% endblock %}</title>
@@ -16,6 +16,14 @@
     <meta name="description" property="og:description" content="{{ meta_description }}">
     {% endif %}
     <meta id="viewport" name="viewport" content="width=device-width, initial-scale=1">
+    {% if band_scene == 'clock' %}
+    <script>
+        (function (hour) {
+            var scene = hour >= 19 || hour < 5 ? 'night' : hour >= 17 ? 'dusk' : '';
+            if (scene) document.documentElement.setAttribute('data-scene', scene);
+        })(new Date().getHours());
+    </script>
+    {% endif %}
     <!-- Favicons-->
     <link rel="apple-touch-icon" sizes="57x57" href="{{ static('icons/apple-touch-icon-57x57.png') }}">
     <link rel="apple-touch-icon" sizes="60x60" href="{{ static('icons/apple-touch-icon-60x60.png') }}">
