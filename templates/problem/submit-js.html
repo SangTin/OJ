@@ -82,6 +82,11 @@
                     handleFileSelect();
                 });
             });
+            // With a warm cache the editor is ready before this runs, and its event is already gone.
+            // Until then the name is the element itself, which has no session.
+            if (window.ace_source && window.ace_source.getSession) {
+                $('#ace_source').trigger('ace_load', [window.ace_source]);
+            }
 
             $(window).resize(function () {
                 $('#ace_source').height(Math.max($(window).height() - 353, 100));
