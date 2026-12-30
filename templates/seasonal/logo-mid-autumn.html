@@ -1,4 +1,4 @@
-{# Drawn in the units of icons/logo.svg: the full moon on the "o", the lit lighthouse and a star lantern. #}
+{# Drawn in the units of icons/logo.svg: the moon rabbit on the "o", the lit lighthouse and a star lantern. #}
 {% from "seasonal/star-lantern.html" import star_lantern %}
 <svg class="season-logo" viewBox="0 0 1092 384" aria-hidden="true"
      style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;">
@@ -6,8 +6,13 @@
     <g fill="none" stroke="#ffb71f" stroke-width="13" stroke-linecap="round">
         <path d="M234 180L288 193M234 213L288 201M374 193L430 179M374 201L430 213"/>
     </g>
-    <circle cx="556" cy="101" r="57" fill="#ffd45e" stroke="#f2a900" stroke-width="8"/>
-    <path fill="#f0b93a" d="M534 62a15 15 0 1 0 .1 0ZM578 98a19 19 0 1 0 .1 0ZM540 118a10 10 0 1 0 .1 0Z"/>
-    <path stroke="#9a6a3a" stroke-width="13" stroke-linecap="round" d="M1108 50L1100 150"/>
-    {{ star_lantern('translate(1112 -22) rotate(6) scale(5.2)') }}
+    <g stroke="#e59a00" stroke-width="9" stroke-linejoin="round">
+        <path fill="#ffd45e" d="M526 62C494 6 488 -58 512 -68C540 -76 554 -14 552 48ZM586 62C618 6 624 -58 600 -68C572 -76 558 -14 560 48Z"/>
+        <circle cx="556" cy="101" r="60" fill="#ffd45e"/>
+    </g>
+    <path fill="none" stroke="#f2869a" stroke-width="13" stroke-linecap="round" d="M516 -38Q518 0 530 28M596 -38Q594 0 582 28"/>
+    <path fill="none" stroke="#5b3a12" stroke-width="15" stroke-linecap="round" d="M533 96v8M579 96v8"/>
+    <path fill="#f2869a" d="M545 116h22l-11 13z"/>
+    <path stroke="#9a6a3a" stroke-width="16" stroke-linecap="round" d="M1190 140L1178 300"/>
+    {{ star_lantern('translate(1196 56) rotate(6) scale(7.3)') }}
 </svg>
