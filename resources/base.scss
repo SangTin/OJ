@@ -83,10 +83,9 @@ th {
 
 .form-area {
     display: inline-block;
-    background: $color_primary5;
-    padding: 5px 10px 10px;
-    border-radius: $widget_border_radius;
-    border: 1px solid $color_primary25;
+    background: $color_primary10;
+    padding: 18px 20px 20px;
+    border-radius: 8px;
 }
 
 div.info-float {
@@ -108,8 +107,8 @@ body {
     margin: 0 auto;
     font-size: $base_font_size;
     line-height: 1.5;
-    background: $color_primary5;
-    font-family: "Inter", "Segoe UI", "Lucida Grande", Arial, sans-serif;
+    background: $color_pageBg;
+    font-family: $site-fonts;
     color: $color_primary100;
     height: 100%;
 }
@@ -120,7 +119,6 @@ body {
 
 h1 {
     font-size: 5em;
-    letter-spacing: -2px;
     margin: 0;
     padding: 0;
     line-height: 1em;
@@ -131,15 +129,16 @@ b {
 }
 
 h2 {
-    font-weight: 400;
+    font-weight: 700;
     font-size: 2em;
+    line-height: 1.25;
     border-radius: $widget_border_radius;
     padding: 0;
     margin: 0;
 }
 
 h3 {
-    font-weight: 400;
+    font-weight: 700;
     font-size: 1.4em;
     border-radius: $widget_border_radius;
     padding: 0;
@@ -156,8 +155,15 @@ hr {
     color: rgba(0, 0, 0, 0.2);
 }
 
+// The menu is fixed; pages used to be pushed below it with a line break
+#page-container > br:first-child, #page-container > noscript + br {
+    display: none;
+}
+
 #content {
-    margin: 52px auto auto;
+    // Not a margin: it would merge with the margin of the title
+    padding-top: 62px;
+    margin: 0 auto auto;
 
     // Header
     width: 90%;
@@ -174,7 +180,7 @@ footer {
     text-align: center;
     height: 40px;
     border-top: 1px solid $color_primary25;
-    background: $color_primary10;
+    font-size: 0.9em;
 }
 
 html {
@@ -246,41 +252,45 @@ noscript #noscript {
 }
 
 #contest-info {
-    font-size: 1.25em;
-    border: 5px solid $highlight_blue;
-    border-left: 5px dotted white;
-    border-radius: 0 $widget_border_radius $widget_border_radius 0;
-    background: rgba(0, 0, 0, 0.77);
-    z-index: 100000;
-    padding: 10px 12px;
-    color: white;
-    cursor: move;
     position: fixed;
-    left: 20px;
-    top: 90%;
+    left: 16px;
+    top: calc(100% - 108px);
+    z-index: 100000;
     display: none;
+    cursor: move;
+    box-sizing: border-box;
+    max-width: min(360px, 100vw - 32px);
+    overflow-wrap: anywhere;
+    padding: 10px 14px;
+    border: 1px solid var(--dropdown-border);
+    border-radius: 8px;
+    background: var(--dropdown-bg);
 
     a {
-        height: 1.4em;
-        padding: 0;
-        margin: 0;
-        color: white;
         display: block;
+        color: $color_primary100;
+    }
+
+    a + a {
+        font-size: 13px;
+        color: $color_link75;
     }
 }
 
 #contest-time-remaining {
     display: inline-block;
+    font-weight: 700;
+    color: $color_link75;
+    font-variant-numeric: tabular-nums;
 }
 
 #page-container {
     min-height: 100%;
     position: relative;
     margin: 0 auto;
-    border-right: 1px solid $color_primary25;
-    border-left: 1px solid $color_primary25;
     background: $color_pageBg;
-    max-width: 100em;
+    // The title band reaches the edges of the window without adding a horizontal scrollbar
+    overflow-x: clip;
 }
 
 // border-bottom: 1px solid rgb(204, 204, 204)
@@ -308,37 +318,23 @@ math {
     }
 }
 
-@media(max-width: 1498px) {
-    #page-container {
-        border-left: none;
-        border-right: none;
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
-    }
-}
-
 @media (max-width: 760px) {
     #content {
         width: auto;
-        padding: 0 5px;
+        padding: 62px 16px 0;
     }
 }
 
-// Glassmorphism and Modern Utilities
-.glass-panel {
-    background: rgba($color_primary0, 0.7);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba($color_primary25, 0.2);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+// Pages whose title has no tabs, and so no band
+#content > h2, #content > .problem-title {
+    margin-top: 30px;
 }
 
-.modern-shadow {
-    box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.05);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-    
-    &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 24px 0 rgba(0, 0, 0, 0.1);
-    }
+#content > h2 {
+    display: block !important;
+    font-size: 2.15em;
+}
+
+#content > hr {
+    margin: 12px 0 20px;
 }

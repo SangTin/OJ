@@ -1,10 +1,12 @@
+@use "vars" as *;
+
 .ui-wipe-overlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: var(--background, #fff); /* Use theme background */
+    background-color: $color_pageBg;
     z-index: 10000;
     pointer-events: none;
     transform: translateX(-100%);

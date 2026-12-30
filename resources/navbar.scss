@@ -1,4 +1,4 @@
-@use "vars-common" as *;
+@use "vars" as *;
 
 nav {
     position: fixed;
@@ -6,57 +6,29 @@ nav {
     left: 0;
     right: 0;
     z-index: 500;
-    font-family: 'Inter', sans-serif;
+    border-bottom: 6px solid $color_band;
 }
 
 #nav-container {
-    background: var(--bg-glass);
-    backdrop-filter: blur(15px) saturate(180%);
-    -webkit-backdrop-filter: blur(15px) saturate(180%);
-    border-bottom: 1px solid var(--border-glass);
     height: 56px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 20px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    gap: 24px;
+    padding: 0 5%;
+    background: var(--header-bg);
+    color: var(--text-main);
 
     &.is-impersonating {
-        background: #4f46e5 !important; // Indigo-600
-        backdrop-filter: blur(14px) saturate(190%) !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
+        background: $status_warn;
+        color: $status_warn_on;
 
-        // Target only top-level nav elements to avoid white-on-white in dropdowns
-        #nav-list > li > a,
-        #nav-list > li > button,
-        #nav-left #navicon,
-        #user-links .nav-tool-btn,
-        #user-links .theme-toggle-btn,
-        .user-avatar-btn {
-            color: rgba(255, 255, 255, 0.95) !important;
+        #nav-list > li > a, #navicon, .nav-tool-btn, .user-menu-btn {
+            color: $status_warn_on;
         }
 
-        .nav-logo img { filter: brightness(0) invert(1) !important; }
-
-        .nav-tool-btn, .theme-toggle-btn {
-            background: rgba(255, 255, 255, 0.1) !important;
-            &:hover { background: rgba(255, 255, 255, 0.2) !important; }
-        }
-
-        #nav-list li > a:hover,
-        #nav-list li > a.active {
-            background: rgba(255, 255, 255, 0.15) !important;
-            border-bottom-color: #fff !important;
-            color: #fff !important;
-        }
-
-        .user-avatar-wrap {
-            background: linear-gradient(45deg, #fff 0%, #eef2ff 100%) !important;
-        }
-        
-        .nav-avatar {
-            border-color: #4f46e5 !important;
+        #nav-list > li > a.active {
+            border-bottom-color: $status_warn_on;
         }
     }
 }
@@ -65,386 +37,288 @@ nav {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-width: 180px;
+    flex: none;
 
     #navicon {
         display: none;
-        font-size: 1.4em;
-        color: var(--text-muted);
-        padding: 8px;
-        border-radius: 50%;
-        &:hover {
-            background: var(--dropdown-hover);
-        }
+        align-items: center;
+        min-width: 32px;
+        height: 44px;
+        color: var(--text-main);
     }
 
     .nav-logo img {
-        height: 34px;
+        height: 40px;
         width: auto;
         display: block;
+        filter: $logo_filter;
+    }
+
+    // Decorations stand out above the logo: a little lower and smaller, they stay inside the window
+    .nav-logo .season-frame {
+        top: 5px;
+
+        img {
+            height: 35px;
+        }
+    }
+}
+
+// Lists that open under a menu item
+@mixin menu-panel {
+    display: none;
+    position: absolute;
+    top: 100%;
+    z-index: 600;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background: var(--dropdown-bg);
+    border: 1px solid var(--dropdown-border);
+    border-radius: 0 0 8px 8px;
+}
+
+@mixin menu-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 18px;
+    color: var(--text-main);
+    background: none;
+    border-radius: 0;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+
+    &:hover, &:focus-visible {
+        background: var(--dropdown-hover);
+        color: var(--accent-color);
     }
 }
 
 #nav-list {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    // Items that do not fit run over the account links; common.js looks for that and adds .nav-overflow.
+    justify-content: safe center;
+    gap: 30px;
     flex: 1;
+    min-width: 0;
+    height: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
-    height: 100%;
 
-    li {
-        height: 100%;
-        display: flex;
-        align-items: center;
+    > li {
         position: relative;
+        flex: none;
+        height: 100%;
 
-        &.home-menu-item {
-            display: none;
-        }
-
-        a[class*="roblems"] {
-            text-transform: capitalize;
-        }
-
-        & > a, & > button {
-            text-decoration: none;
-            color: var(--text-muted);
-            font-weight: 500;
-            padding: 0 20px;
-            height: 100%;
+        > a {
             display: flex;
             align-items: center;
-            transition: all 0.2s ease;
-            font-size: 15px;
+            height: 100%;
+            box-sizing: border-box;
+            padding-top: 3px;
             border-bottom: 3px solid transparent;
+            color: var(--text-main);
+            font-size: 15px;
+            font-weight: 500;
+            white-space: nowrap;
 
             &:hover {
                 color: var(--accent-color);
-                background: rgba(0, 0, 0, 0.03);
             }
 
             &.active {
                 color: var(--accent-color);
-                border-bottom: 3px solid var(--accent-color);
-            }
-
-            .nav-expand {
-                margin-left: 8px;
-                font-size: 0.85em;
-                color: #94a3b8;
-                transition: transform 0.2s;
-                display: inline-block;
-                vertical-align: middle;
-            }
-
-            &:hover .nav-expand {
-                color: var(--accent-color);
+                border-bottom-color: var(--accent-color);
+                font-weight: 600;
             }
         }
 
-        // Submenus (Dropdowns)
-        & > ul:not(.user-dropdown-menu) {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background: var(--dropdown-bg);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-            border-radius: 12px;
-            border: 1px solid var(--dropdown-border);
-            padding: 4px;
-            min-width: 200px;
-            display: none;
-            z-index: 600;
-            margin-top: 4px !important;
+        > ul {
+            @include menu-panel;
+            left: -18px;
+            min-width: 190px;
 
-            &::before {
-                content: "";
-                position: absolute;
-                top: -20px;
-                left: 0;
-                right: 0;
-                height: 20px;
-                background: transparent;
-            }
-
-            li {
-                display: block;
-                height: auto;
-
-                a, button {
-                    padding: 10px 14px;
-                    border-radius: 8px;
-                    display: block;
-                    margin: 0 2px;
-                    box-sizing: border-box;
-                    height: auto;
-                    border: none;
-                    text-align: left;
-                    font-size: 14px;
-                    color: var(--text-main);
-                    text-decoration: none;
-
-                    &:hover {
-                        background: var(--dropdown-hover);
-                        color: var(--accent-color);
-                    }
-                }
+            a, button {
+                @include menu-link;
             }
         }
 
-        &:hover > ul {
+        &:hover > ul, &:focus-within > ul {
             display: block;
         }
+    }
+
+    .nav-expand {
+        margin-left: 6px;
+        color: var(--text-muted);
+    }
+
+    // Shown only in the collapsed menu; .nav-collapsed-item only while the bar has no room for its icon
+    .home-menu-item, .nav-collapsed-item {
+        display: none;
     }
 }
 
 #user-links {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-width: 180px;
-    justify-content: flex-end;
+    gap: 4px;
+    flex: none;
 
-    .nav-tool-btn {
+    > ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        > li {
+            position: relative;
+        }
+    }
+
+    .nav-tool-btn, .theme-toggle-btn {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        background: rgba(148, 163, 184, 0.08);
+        width: 36px;
+        height: 44px;
         color: var(--text-muted);
-        text-decoration: none;
-        transition: all 0.2s;
-        cursor: pointer;
-        border: none;
 
         &:hover {
-            background: var(--dropdown-hover);
             color: var(--accent-color);
-            transform: translateY(-1px);
         }
 
-        i { font-size: 1.15em; }
-        img { width: 22px; height: auto; }
+        img {
+            width: 24px;
+            height: auto;
+        }
+    }
+
+    svg {
+        display: block;
     }
 
     .language-dropdown {
         position: relative;
+
         .lang-list {
-            position: absolute;
-            top: 100%;
+            @include menu-panel;
             right: 0;
-            background: var(--dropdown-bg);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-            border-radius: 12px;
-            padding: 8px;
-            min-width: 140px;
-            display: none;
-            list-style: none;
-            margin-top: 8px !important;
-            border: 1px solid var(--dropdown-border);
 
-            &::before {
-                content: "";
-                position: absolute;
-                top: -24px;
-                left: 0;
-                right: 0;
-                height: 24px;
-                background: transparent;
-            }
-
-            li a {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                padding: 8px 12px;
-                border-radius: 8px;
-                text-decoration: none;
-                color: var(--text-main);
-                font-size: 14px;
-                &:hover { background: var(--dropdown-hover); }
+            a {
+                @include menu-link;
             }
         }
-        &:hover .lang-list { display: block; }
+
+        &:hover .lang-list, &:focus-within .lang-list {
+            display: block;
+        }
+    }
+
+    .user-menu-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 44px;
+        margin-left: 10px;
+        color: var(--text-main);
+        font-weight: 600;
+
+        .user-menu-name {
+            max-width: 10em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    .user-dropdown-menu {
+        @include menu-panel;
+        right: 0;
+        min-width: 210px;
+
+        a {
+            @include menu-link;
+        }
+
+        .user-dropdown-header {
+            padding: 8px 18px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            margin: 6px 0;
+            background: var(--header-border);
+        }
+
+        form {
+            margin: 0;
+        }
+    }
+
+    > ul > li:hover > .user-dropdown-menu, > ul > li:focus-within > .user-dropdown-menu {
+        display: block;
     }
 
     .anon {
         display: flex;
-        gap: 8px;
+        align-items: center;
+        gap: 14px;
+        margin-left: 10px;
+        white-space: nowrap;
+
         a {
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            text-decoration: none;
+            color: var(--accent-color);
             font-weight: 600;
-            &:first-child { color: var(--accent-color); }
-            &:last-child { background: var(--accent-color); color: #fff; }
-            &:hover { opacity: 0.9; }
+
+            &.sign-up {
+                padding: 8px 16px;
+                border-radius: $widget_border_radius;
+                background: $color_button;
+                color: $brand_on;
+            }
         }
-    }
 
-    & > ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
+        // Both links have to fit next to the logo on a phone
+        @media (max-width: 430px) {
+            gap: 8px;
+            margin-left: 0;
+            font-size: 13px;
 
-        & > li {
-            position: relative;
-
-            .user-avatar-btn {
-                display: block;
-                padding: 2px;
-                border-radius: 50%;
-                transition: transform 0.2s;
-                
-                &:hover {
-                    transform: scale(1.05);
-                }
-
-                .user-avatar-wrap {
-                    display: block;
-                    padding: 2px;
-                    background: linear-gradient(45deg, var(--accent-color) 0%, #60a5fa 100%);
-                    border-radius: 50%;
-                }
-
-                .nav-avatar {
-                    width: 32px;
-                    height: 32px;
-                    border-radius: 50%;
-                    border: 2px solid var(--dropdown-bg);
-                    display: block;
-                    object-fit: cover;
-                }
-            }
-
-            // The Rich User Dropdown
-            .user-dropdown-menu {
-                position: absolute;
-                top: 100%;
-                right: 0;
-                background: var(--dropdown-bg);
-                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
-                border-radius: 16px;
-                border: 1px solid var(--dropdown-border);
-                padding: 10px 12px;
-                min-width: 240px;
-                display: none;
-                z-index: 600;
-                margin-top: 12px !important;
-
-                &::before {
-                    content: "";
-                    position: absolute;
-                    top: -28px;
-                    left: 0;
-                    right: 0;
-                    height: 28px;
-                    background: transparent;
-                }
-
-                .user-dropdown-header {
-                    padding: 12px 16px;
-                    
-                    .user-info {
-                        .user-name {
-                            font-weight: 700;
-                            color: var(--text-main);
-                            font-size: 16px;
-                        }
-                        .user-handle {
-                            color: var(--text-muted);
-                            font-size: 13px;
-                            margin-top: 2px;
-                        }
-                    }
-                }
-
-                .dropdown-divider {
-                    height: 1px;
-                    background: var(--dropdown-border);
-                    margin: 8px 0;
-                    list-style: none;
-                }
-
-                li {
-                    display: block;
-
-                    a {
-                        display: flex;
-                        align-items: center;
-                        gap: 12px;
-                        padding: 10px 16px;
-                        border-radius: 10px;
-                        color: var(--text-main);
-                        text-decoration: none;
-                        font-size: 14px;
-                        font-weight: 500;
-                        transition: background 0.2s;
-
-                        i, svg {
-                            width: 20px;
-                            height: 20px;
-                            text-align: center;
-                            font-size: 1.1em;
-                            color: var(--text-muted);
-                            transition: color 0.2s;
-                        }
-
-                        &:hover {
-                            background: var(--dropdown-hover);
-                            color: var(--accent-color);
-
-                            i, svg {
-                                color: var(--accent-color) !important;
-                            }
-                        }
-                    }
-                }
-            }
-
-            &:hover .user-dropdown-menu {
-                display: block;
+            a.sign-up {
+                padding: 8px 10px;
             }
         }
     }
 }
 
-// Notification bell & panel (modern look for upstream's notification system)
+// Notification panel: notification.js adds `.open` to the parent li (shown by notification.scss).
 #user-links #notification-nav {
-    .notification-bell {
-        position: relative;
-    }
-
     .notification-badge {
-        top: -2px;
+        top: 5px;
         right: -2px;
+        background: $status_bad;
     }
 
-    // Hidden until notification.js adds `.open` to the parent li (shown by notification.scss).
     .notification-panel {
-        display: none;
-        position: absolute;
-        top: 100%;
+        @include menu-panel;
         right: 0;
-        left: auto;
         width: 340px;
-        list-style: none;
-        margin-top: 12px !important;
-        padding: 6px 0;
-        background: var(--dropdown-bg);
-        border: 1px solid var(--dropdown-border);
-        border-radius: 16px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
-        z-index: 600;
+
+        a {
+            color: var(--text-main);
+        }
 
         .notification-panel-header {
-            border-bottom-color: var(--dropdown-border);
+            border-bottom-color: var(--header-border);
 
             .notification-panel-title {
                 color: var(--text-main);
@@ -452,234 +326,227 @@ nav {
         }
 
         .notification-panel-footer {
-            border-top-color: var(--dropdown-border);
-        }
-
-        a {
-            color: var(--text-main);
+            border-top-color: var(--header-border);
         }
 
         .notification-items .notification-item {
-            border-bottom-color: var(--dropdown-border);
+            border-bottom-color: var(--header-border);
 
             .notification-item-body {
                 color: var(--text-muted);
             }
         }
 
-        .notification-mark-all,
-        .notification-panel-footer a {
+        .notification-mark-all, .notification-panel-footer a {
             color: var(--accent-color);
         }
     }
 }
 
-// Theme Toggle Button
-.theme-toggle-btn {
-    cursor: pointer;
-    font-size: 1.1em;
-    width: 38px;
-    height: 38px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    color: var(--text-muted);
-    margin-right: 4px;
-    background: rgba(148, 163, 184, 0.08);
-
-    &:hover {
-        background: var(--dropdown-hover);
-        color: var(--accent-color);
-        transform: translateY(-1px);
-    }
-
-    svg {
-        width: 21px;
-        height: 21px;
-        stroke-width: 1.75px;
-    }
-
-    .theme-icon-sun { display: none; }
-    .theme-icon-moon { display: inline-block; }
+// The sun is shown while the page is dark, the moon while it is light.
+.theme-icon-sun {
+    display: none !important;
 }
 
-// Explicit Dark Mode - High Priority
-[data-theme="dark"] .theme-toggle-btn {
-    background: rgba(255, 255, 255, 0.05) !important;
-    
-    &:hover {
-        background: rgba(255, 255, 255, 0.1) !important;
+@mixin theme-icon-dark {
+    .theme-icon-sun {
+        display: block !important;
     }
 
-    .theme-icon-sun { display: inline-block !important; }
-    .theme-icon-moon { display: none !important; }
-}
-
-// Explicit Light Mode - High Priority
-[data-theme="light"] .theme-toggle-btn {
-    background: rgba(148, 163, 184, 0.08) !important;
-    
-    &:hover {
-        background: var(--dropdown-hover) !important;
-        color: var(--accent-color) !important;
+    .theme-icon-moon {
+        display: none !important;
     }
-
-    .theme-icon-sun { display: none !important; }
-    .theme-icon-moon { display: inline-block !important; }
 }
 
-// Auto Mode + System Dark
+[data-theme="dark"] {
+    @include theme-icon-dark;
+}
+
 @media (prefers-color-scheme: dark) {
-    [data-theme="auto"] .theme-toggle-btn,
-    :not([data-theme]) .theme-toggle-btn {
-        background: rgba(255, 255, 255, 0.1);
-        color: #60a5fa;
-
-        .theme-icon-sun { display: inline-block; }
-        .theme-icon-moon { display: none; }
+    :root:not([data-theme]) {
+        @include theme-icon-dark;
     }
 }
 
-#header, #nav-container {
-    background: var(--header-bg) !important;
-    backdrop-filter: blur(12px) saturate(180%);
-    -webkit-backdrop-filter: blur(12px) saturate(180%);
-    border-bottom: 1px solid var(--header-border) !important;
-    transition: background 0.3s ease, border 0.3s ease;
+// Count badge on navigation items (e.g. pending accounts), see judge/utils/navigation.py
+.nav-badge {
+    display: inline-block;
+    min-width: 20px;
+    box-sizing: border-box;
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: $status_bad;
+    color: $status_on;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
 }
 
-// Mobile Adaptations
-@media (max-width: 900px) {
-    #nav-list { display: none; }
-    #nav-left #navicon { display: block; }
+// The menu behind the ☰ button. Used on narrow windows, and on wider ones when
+// common.js finds that the items do not fit next to the account links (.nav-overflow).
+@mixin nav-collapsed {
+    #nav-left #navicon {
+        display: flex;
+    }
+
+    // The rest of the page, dimmed; it is part of the navbar, so a click on it closes the drawer
+    &::after {
+        content: "";
+        position: fixed;
+        z-index: 600;
+        inset: 0;
+        visibility: hidden;
+        opacity: 0;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    &:has(#nav-list.show-list)::after {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    #nav-list {
+        display: block;
+        position: fixed;
+        z-index: 700;
+        top: 0;
+        left: 0;
+        width: 300px;
+        max-width: 84vw;
+        height: 100vh;
+        height: 100dvh;
+        box-sizing: border-box;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 0 24px;
+        background: var(--dropdown-bg);
+        visibility: hidden;
+        transform: translateX(-100%);
+
+        &.show-list {
+            visibility: visible;
+            transform: none;
+        }
+
+        > li {
+            height: auto;
+
+            > a {
+                height: auto;
+                padding: 11px 20px;
+                border-bottom: 0;
+                border-left: 3px solid transparent;
+
+                &.active {
+                    border-left-color: var(--accent-color);
+                }
+            }
+
+            > ul {
+                display: block;
+                position: static;
+                padding: 0 0 6px 16px;
+                border: 0;
+            }
+        }
+
+        .nav-expand {
+            display: none;
+        }
+
+        .home-menu-item {
+            display: block;
+        }
+    }
+}
+
+nav.nav-overflow {
+    @include nav-collapsed;
+}
+
+html:has(#navigation #nav-list.show-list) {
+    scrollbar-gutter: stable;
+    overflow: hidden;
+}
+
+// Set by the first use of the button, so nothing slides while the page loads or changes its width
+@media (prefers-reduced-motion: no-preference) {
+    #navigation.nav-drawer {
+        &::after {
+            transition: opacity 0.2s, visibility 0.2s;
+        }
+
+        #nav-list {
+            transition: transform 0.2s ease-out, visibility 0.2s;
+        }
+    }
+}
+
+.drawer-head {
+    padding: 8px 8px 8px 20px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--header-border);
+
+    > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    b {
+        font-size: 1.13em;
+    }
+
+    #nav-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        color: var(--text-main) !important;
+        background: none;
+        border: 0;
+    }
 }
 
 @media (max-width: 760px) {
-    #nav-container { padding: 0 12px; }
-    #nav-left { min-width: auto; }
-    #user-links {
-        min-width: auto;
-        gap: 6px;
-
-        .nav-tool-btn {
-            width: 34px;
-            height: 34px;
-        }
-
-        .user-avatar-btn .nav-avatar {
-            width: 28px;
-            height: 28px;
-        }
+    nav {
+        @include nav-collapsed;
     }
-    #nav-list {
-        flex-direction: column;
-        position: fixed;
-        top: 56px;
-        left: 0;
-        background: var(--dropdown-bg);
-        width: 280px;
-        height: calc(100vh - 56px);
-        box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
-        padding: 16px;
-        align-items: flex-start;
-        justify-content: flex-start;
-        z-index: 700;
 
-        &.show-list { display: flex; }
-
-        li {
-            width: 100%;
-            height: auto;
-            a, button {
-                width: 100%;
-                padding: 12px;
-                border-bottom: none;
-                border-radius: 8px;
-                &:hover, &.active { background: var(--dropdown-hover); color: var(--accent-color); }
-            }
-            & > ul {
-                position: static;
-                box-shadow: none;
-                border: none;
-                display: block;
-                padding-left: 20px;
-                width: 100%;
-                margin: 0 !important;
-            }
-        }
+    #nav-list .nav-collapsed-item {
+        display: block;
     }
-}
 
-@media (max-width: 480px) {
     #nav-container {
-        padding: 0 8px;
+        padding: 0 16px;
+        gap: 8px;
     }
 
     #nav-left {
         gap: 8px;
 
         .nav-logo img {
-            height: 28px;
+            height: 34px;
         }
     }
 
     #user-links {
-        gap: 4px;
-        flex-shrink: 0;
-        overflow: visible;
+        gap: 0;
 
-        .nav-tool-btn {
-            width: 32px;
-            height: 32px;
-            padding: 0;
-
-            i {
-                font-size: 1em;
-            }
-
-            img {
-                width: 18px;
-            }
+        // These are in the collapsed menu instead
+        .nav-wide-only {
+            display: none;
         }
 
-        .user-avatar-btn {
-            padding: 1px;
-
-            .nav-avatar {
-                width: 26px;
-                height: 26px;
-                border-width: 1.5px;
-            }
-        }
-
-        .language-dropdown {
-            .current-lang {
-                width: 32px;
-                height: 32px;
-            }
+        #notification-nav .notification-panel {
+            position: fixed;
+            top: 62px;
+            right: 0;
+            width: min(340px, 100vw);
         }
     }
-}
-// Count badge on navigation items (e.g. pending accounts), see judge/utils/navigation.py
-.nav-badge {
-    display: inline-block;
-    min-width: 18px;
-    margin-left: 4px;
-    padding: 0 5px;
-    border-radius: 9px;
-    background: #e74c3c;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 18px;
-    text-align: center;
-    vertical-align: middle;
-    text-transform: none;
-}
-
-// Keep a label and its badge on one line in the dropdowns; the menu widens instead.
-#nav-list li ul li a {
-    white-space: nowrap;
 }

@@ -2,37 +2,37 @@
 
 $is_light_theme: false;
 
-$color_primary0: #020617;
-$color_primary5: #0f172a;      // light background
-$color_primary10: #1e293b;  // background
-$color_primary25: #334155;  // border
-$color_primary33: #475569;     // widget
-$color_primary50: #64748b;
-$color_primary66: #94a3b8;     // tabs
-$color_primary75: #cbd5e1;     // widget
-$color_primary90: #e2e8f0;
-$color_primary100: #f8fafc;
+$color_primary0: #15181d;
+$color_primary5: #1a1e24;      // light background
+$color_primary10: #20252d;  // background
+$color_primary25: #343b46;  // border
+$color_primary33: #5b6675;     // widget
+$color_primary50: #c3cbd6;
+$color_primary66: #c3cbd6;     // tabs
+$color_primary75: #d5dbe4;     // widget
+$color_primary90: #e8ebf0;
+$color_primary100: #e8ebf0;
 
-$color_link50: #6366f1;    // default (title)
-$color_link75: #818cf8;    // default
-$color_link100: #a5b4fc;   // hover
-$color_link200: #fb923c;   // active
+$color_link50: #a9cbff;    // default (title)
+$color_link75: #a9cbff;    // default
+$color_link100: #cfe1ff;   // hover
+$color_link200: #cfe1ff;   // active
 
-$color_pageBg: #020617;    // #222 because some elements should be darker than pageBg
+$color_pageBg: #15181d;    // #222 because some elements should be darker than pageBg
 
 // custom one-off colours
 $color_contest_ranking_disqualified: #622;
 
 $color_martor_resize_dragger: #232323;
 
-$color_rating_none: #aaa;
-$color_rating_newbie: #988f81;
+$color_rating_none: #c3cbd6;
+$color_rating_newbie: #b5ab9b;
 $color_rating_pupil: #72ff72;
 $color_rating_specialist: #57fcf2;
-$color_rating_expert: #337dff;
-$color_rating_candidate_master: #ff55ff;
-$color_rating_master: #ff981a;
-$color_rating_grandmaster: #ff1a1a;
+$color_rating_expert: #7fb0ff;
+$color_rating_candidate_master: #ff8cff;
+$color_rating_master: #ffae4d;
+$color_rating_grandmaster: #ff8080;
 
 $color_select2_search_dropdown: $color_primary10;
 
@@ -57,40 +57,25 @@ $color_danger100: #f99;
 
 $color_problem_submit_select2: #8a8a8a;
 
-$color_voted_mark: #ffd300;
-
 // Problem page inline-submit tab colors
-$color_problem_tab_bg: #2a2a2a;
-$color_problem_tab_border: #444;
-$color_problem_tab_text: #ccc;
-$color_problem_tab_hover_bg: #3a3a3a;
-$color_problem_tab_active_bg: #1e1e1e;
-$color_problem_tab_active_text: #4da3ff;
-$color_problem_submit_bg: #1e1e1e;
+$color_problem_tab_bg: #15181d;
+$color_problem_tab_border: #343b46;
+$color_problem_tab_text: #e8ebf0;
+$color_problem_tab_hover_bg: #20252d;
+$color_problem_tab_active_bg: #15181d;
+$color_problem_tab_active_text: #a9cbff;
+$color_problem_submit_bg: #15181d;
 
-// Blog-specific dark mode colors
-$color_blog_bg: #1a1a1a;
-$color_blog_card_bg: #2a2a2a;
-$color_blog_sidebar_bg: #1f1f1f;
-$color_blog_border: #3b3b3b;
-$color_blog_text_primary: #e8e8e8;
-$color_blog_text_secondary: #a0a0a0;
-$color_blog_text_muted: #707070;
-$color_blog_text_tertiary: #888888;
-$color_blog_hover_bg: #333333;
-$color_blog_active_bg: #404040;
-$color_blog_accent: #6bf;
-$color_blog_code_bg: #2d2d2d;
-$color_blog_blockquote_border: #505050;
-$color_blog_vote_active: #4ade80;
-$color_blog_tag_bg: #2d2d2d;
-$color_blog_tag_border: #404040;
-$color_blog_tag_text: #b0b0b0;
-$color_blog_tag_hover_bg: #353535;
-$color_blog_tag_hover_border: #4a4a4a;
-$color_blog_tag_hover_text: #d0d0d0;
-$color_blog_tag_active_bg: #3b82f6;
-$color_blog_hero_bg: #252525;
+$color_band: #0b3f8f; // band behind the page title
+$color_button: #1b63cf;
+$color_button_hover: #2a74e3;
+$color_status_none: #3a424e;
+$color_status_none_on: #e8ebf0;
+$color_score_good: #94eab2;
+$color_score_bad: #ffb3b3;
+$color_first_solve: #2c6b1c;
+$color_first_solve_on: #d9ffc9;
+$logo_filter: brightness(0) invert(72%) sepia(29%) saturate(2100%) hue-rotate(187deg) brightness(104%);
 
 $path_to_root: '..';    // relative path from style.css to STATIC_ROOT
 
@@ -99,15 +84,13 @@ $path_to_root: '..';    // relative path from style.css to STATIC_ROOT
 }
 
 :root {
-    --header-bg: rgba(15, 23, 42, 0.7);
-    --header-border: rgba(30, 41, 59, 0.8);
-    --dropdown-bg: #1e293b;
-    --dropdown-border: rgba(255, 255, 255, 0.1);
-    --dropdown-hover: rgba(255, 255, 255, 0.05);
-    --footer-bg: #0f172a;
-    --text-main: #f1f5f9;
-    --text-muted: #94a3b8;
-    --bg-glass: rgba(15, 23, 42, 0.5);
-    --border-glass: rgba(255, 255, 255, 0.1);
-    --accent-color: #60a5fa;
+    --header-bg: #15181d;
+    --header-border: #343b46;
+    --dropdown-bg: #20252d;
+    --dropdown-border: #5b6675;
+    --dropdown-hover: #343b46;
+    --footer-bg: #15181d;
+    --text-main: #e8ebf0;
+    --text-muted: #c3cbd6;
+    --accent-color: #a9cbff;
 }

@@ -1,28 +1,40 @@
 @use "vars" as *;
 
 #judge-versions {
-    .version {
-        font-family: $monospace-fonts;
-    }
+    .version { font-variant-numeric: tabular-nums; }
 
     .version-blank {
         background: $color_primary10;
     }
 
-    .version-latest {
-        background: #af3c;
-        color: black;
-    }
-
-    .version-outdated {
-        background: #f00c;
-        color: white;
-    }
-
-    tr:first-child {
+    .version-latest { color: $color_score_good; }
+    .version-outdated { color: $color_score_bad; }
+    th:first-child {
         position: sticky;
-        top: 43px;
+        left: 0;
+        background: $color_pageBg;
+        text-align: left;
+        white-space: nowrap;
     }
+}
+
+#judge-status {
+    :is(td, th):is(:first-child, :last-child) { text-align: left; }
+    .fa-check-circle { color: $color_score_good; }
+    .fa-minus-circle { color: $color_primary50; }
+}
+
+.table.runtimes {
+    :is(td, th) { text-align: left; }
+    .language { white-space: nowrap; }
+    .info { width: 100%; }
+}
+
+#daterange {
+    cursor: pointer;
+    padding: 12px;
+    border: 1px solid $color_primary25;
+    border-radius: $widget_border_radius;
 }
 
 .django-as-table {
@@ -49,14 +61,219 @@
     }
 }
 
-.auth-flow-form {
-    display: flex;
-    flex-flow: column wrap;
-    justify-content: center;
-    align-content: center;
-    padding-top: 5%;
+
+#content:has(.auth-page) {
+    max-width: 380px;
+    margin-inline: auto;
+    > hr { display: none; }
+}
+
+.auth-page {
+    margin: 24px auto;
+    overflow-wrap: anywhere;
+
+    form.form-area, #edit-form.form-area {
+        display: block;
+        width: 100%;
+        padding: 0;
+        background: transparent;
+        border: none;
+    }
+
+    table, tbody, tr, td, th { display: block; text-align: left; }
+    label, .block-header {
+        font-style: normal;
+        display: block;
+        font-weight: 600;
+        margin: 14px 0 6px;
+    }
+    input[type=checkbox] + label { display: inline; }
+    input:not([type=checkbox],[type=radio]), select, button, .social-login {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 44px;
+    }
+    button, .social-login {
+        float: none;
+        display: block;
+        margin: 12px 0;
+        font-size: 15px;
+    }
+    .select2-container { width: 100% !important; }
+    hr { display: none; }
+    small, .helptext { color: $color_primary50; font-size: 13px; font-weight: 400; }
+    small { margin-left: 5px; }
+    img, canvas { max-width: 100%; }
+    .totp-code { user-select: all; }
+    .totp-qr-code img { image-rendering: pixelated; }
+    button { white-space: normal; }
+    :is(#form-errors, .form-errors, .form-field-error, .errorlist, .alert-danger) {
+        background: $color_danger25;
+        color: $color_danger100;
+        padding: 8px;
+        border-radius: $widget_border_radius;
+        list-style: none;
+        .error, .errorlist { color: inherit; padding: 0; }
+    }
 }
 
 .grayed {
     color: $color_primary75;
+}
+
+.standalone-page {
+    max-width: 800px;
+    padding: 32px 16px;
+    text-align: left;
+    .icon { width: 180px; }
+    .action { font-size: 1.27em; font-weight: 600; }
+    .progress { background: $color_primary10; text-align: center; }
+    .progress-bar { background: $color_button; min-height: 12px; color: $brand_on; }
+    .progress-failed .progress-bar { background: $status_bad; }
+    .progress-complete .progress-bar { background: $status_good; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.generic-message { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+#tagproblem-table .row-selected { background: $color_primary10; }
+#judges { width: 100%; }
+label[for=judge] { display: block; font-weight: 600; margin-bottom: 4px; }
+
+#access-code-form {
+    display: block;
+    max-width: 800px;
+    margin: 32px auto;
+    #id_access_code { width: 100%; }
+    .button-line { text-align: right; margin-top: 24px; }
+    .terms-agree { margin: 16px 0; padding-top: 16px; border-top: 1px solid $color_primary25; }
+}
+
+.table tr.marked { background: $color_success25; }
+
+.tool-form, .tool-fields {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    .helptext { color: $color_primary50; font-size: 14px; }
+    .django-as-table { table-layout: fixed; width: 100%; }
+    th, td { text-align: left; padding: 8px 0; vertical-align: top; }
+    th { width: 25%; white-space: normal; }
+    label { font-weight: 600; font-style: normal; }
+    input, textarea, select, .select2-container { max-width: 100%; box-sizing: border-box; }
+    input:not([type=checkbox],[type=radio],[type=submit]), textarea, select { width: 100%; }
+    .errorlist { background: $color_danger25; color: $color_danger100; padding: 8px 20px; }
+    @media (max-width: 760px) {
+        &:is(table), .django-as-table, :is(.django-as-table, &):is(table) > tbody,
+        :is(.django-as-table, &):is(table) > tbody > tr,
+        :is(.django-as-table, &):is(table) > tbody > tr > :is(th,td) {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+}
+
+.tool-fields { table-layout: fixed; }
+.balloons #contest-clartifications :is(th, td):nth-child(n+3) { text-align: left; }
+.submission-tabs .tab-icon { display: none; }
+.auth-page #use-webauthn { background: $color_primary10; color: $color_link75 !important; }
+.auth-page .block-header { clear: both; }
+.auth-page .sortedm2m-container, .auth-page ul.sortedm2m { max-width: 100%; box-sizing: border-box; }
+
+@media (max-width: 410px) {
+    body:has(.auth-page) #user-links .anon a { padding-inline: 6px; }
+}
+
+// The date picker brings a white style sheet of its own, loaded after this one
+.flatpickr-calendar.flatpickr-calendar {
+    background: var(--dropdown-bg);
+    border: 1px solid var(--dropdown-border);
+    border-radius: 8px;
+    box-shadow: none;
+    font-family: inherit;
+
+    &::before, &::after {
+        display: none;
+    }
+
+    .flatpickr-month, .flatpickr-prev-month, .flatpickr-next-month, .flatpickr-weekday,
+    .flatpickr-current-month, .flatpickr-monthDropdown-months, .numInput, .flatpickr-time-separator {
+        color: $color_primary100;
+        fill: $color_primary100;
+        background: transparent;
+    }
+
+    .flatpickr-monthDropdown-month {
+        background: var(--dropdown-bg);
+    }
+
+    .flatpickr-weekday {
+        color: $color_primary50;
+        font-weight: 600;
+    }
+
+    .flatpickr-days, .flatpickr-time {
+        border-color: $color_primary25;
+    }
+
+    .numInputWrapper:hover, .flatpickr-time input:hover, .flatpickr-time input:focus {
+        background: $color_primary25;
+    }
+
+    .numInputWrapper span::after {
+        border-top-color: $color_primary50;
+        border-bottom-color: $color_primary50;
+    }
+
+    .flatpickr-day {
+        color: $color_primary100;
+        border-radius: $widget_border_radius;
+
+        &:hover, &:focus {
+            background: $color_primary25;
+            border-color: $color_primary25;
+        }
+
+        &.prevMonthDay, &.nextMonthDay {
+            color: $color_primary50;
+        }
+
+        &.today {
+            border-color: $color_link75;
+        }
+
+        &.selected {
+            color: $brand_on;
+            background: $color_button;
+            border-color: $color_button;
+        }
+    }
+}
+
+// A label sits on the line of the text in its field
+.form-area table:not(.table) > tbody > tr > :is(th, td) {
+    vertical-align: baseline;
+}
+
+// Import of contestants on the contest form; the page sets a white box
+body #contestant-import-modal {
+    .contestant-import-dialog {
+        background: $color_pageBg;
+        box-shadow: none;
+    }
+
+    .contestant-import-close {
+        color: $color_primary50;
+    }
+}
+
+// Seasonal parts of the home page: the figure stands on the line under the tabs
+.season-figure {
+    position: relative;
+    top: -8px;
+}
+
+.season-greeting {
+    padding: 14px 0 2px;
 }

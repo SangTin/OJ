@@ -38,7 +38,7 @@
 }
 
 .deleted-user, .deleted-user a {
-    color: #999;
+    color: $color_primary50;
     font-weight: normal;
     text-decoration: line-through $color_primary100;
 }
@@ -103,7 +103,6 @@ svg.rate-box {
 
 .rate-none, .rate-none a {
     color: $color_rating_none;
-    font-weight: normal;
 }
 
 .rate-newbie, .rate-newbie a {

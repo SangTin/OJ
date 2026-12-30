@@ -60,6 +60,12 @@ form .martor-preview {
         background: $color_martor_resize_dragger !important;
     }
 
+    .ui.segment, .ui.inverted.segment, .ui.menu, .ui.inverted.menu {
+        color: $color_primary100 !important;
+        background: $color_pageBg !important;
+        border-color: $color_primary25 !important;
+    }
+
     /* Hacks for dark mode only */
     .ui.basic.inverted.buttons .button, .ui.basic.inverted.button {
         box-shadow: 0px 0px 0px 0px $color_primary0 inset !important;
@@ -204,4 +210,19 @@ body.overflow {
 
 .button, input[type=submit], input[type=button], .submit-row input, a.button {
     padding: 5px 15px;
+}
+
+.section-martor .ui.tab-martor-menu {
+    flex-wrap: wrap;
+    align-items: center;
+    .item, .item.active, .martor-toolbar i {
+        color: $color_primary100 !important;
+    }
+    .item.active { background: $color_pageBg !important; }
+    .martor-toolbar {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding-bottom: 0 !important;
+    }
 }

@@ -49,17 +49,26 @@
         // Text columns are left-aligned
         &.problem-code, &.problem-name, &.category, &.types {
             text-align: left;
-            padding: 0 1rem;
+            padding-left: 0;
+            padding-right: 1rem;
         }
 
         // Numeric columns are center-aligned
         &.solved, &.points, &.ac-rate, &.editorial, &.users {
-            padding: 0 10px;
             white-space: nowrap;
         }
 
+        &.solved {
+            padding-right: 12px;
+        }
+
         &.problem-code {
-            word-break: break-all;
+            white-space: nowrap;
+        }
+
+        &.editorial {
+            padding-left: 6px;
+            padding-right: 0;
         }
     }
 
@@ -67,13 +76,35 @@
         color: inherit;
     }
 
-    tr {
-        transition: background-color linear 0.2s;
+    td.problem-name a {
+        color: $color_primary100;
+        font-weight: 600;
 
         &:hover {
-            background: rgba($color_primary100, 0.05);
+            color: $color_link75;
         }
     }
+
+    td.problem-code a, td.category, td.types {
+        color: $color_primary50;
+    }
+
+    td.editorial a {
+        font-weight: 600;
+    }
+
+    .solved .fa {
+        font-size: 1.25em;
+    }
+
+    th.solved .fa {
+        font-size: 1em;
+    }
+}
+
+// Tried but not solved: the same round sign as solved, so the two line up
+.attempted-problem-color.fa-frown-o::before {
+    content: "\f056";
 }
 
 #filter-form {
@@ -98,7 +129,91 @@
     }
 
     .filter-form-group {
-        margin-top: 5px;
+        margin-top: 12px;
+
+        label, i {
+            font-style: normal;
+            font-weight: 600;
+        }
+    }
+
+    .form-submit-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 24px;
+        padding-top: 0;
+        border: 0;
+
+        .button {
+            flex: 1;
+            margin: 0;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        #random {
+            color: $color_link75 !important;
+            background: $color_primary0;
+
+            &:hover {
+                background: $color_primary25;
+            }
+        }
+    }
+
+    .filter-toggle {
+        display: none;
+    }
+}
+
+// On a phone the list comes first: only the search box stays, the rest opens on demand
+@media (max-width: 760px) {
+    #content-right.problems {
+        .sidebox {
+            padding: 0;
+            background: none;
+
+            h3 {
+                display: none;
+            }
+        }
+
+        .sidebox:not(:has(#filter-form)) {
+            display: none;
+        }
+    }
+
+    #filter-form {
+        margin: 0;
+
+        // Measured while hidden, so the script gets their width wrong
+        .select2-container {
+            width: 100% !important;
+        }
+
+        > div:first-child {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        #search {
+            flex: 1;
+            min-width: 0;
+            height: 44px;
+            margin: 0;
+        }
+
+        .filter-toggle {
+            display: block;
+            color: $color_link75 !important;
+            background: $color_primary10;
+        }
+
+        &:not(.open) > :not(:first-child) {
+            display: none;
+        }
     }
 }
 
@@ -148,17 +263,43 @@ ul.problem-list {
     }
 }
 
-.pi-name {
-    font-weight: bold;
+.problem-clarification {
+    border-bottom: 1px solid $color_primary25;
+    margin: 1em 0;
+
+    .body {
+        display: inline-block;
+        padding-left: 3em;
+    }
 }
 
-.pi-name:after {
-    content: " ";
+.clarifications-area h2 {
+    margin-bottom: 20px;
 }
 
-.authors-value, .judges-value {
-    padding-left: 1.5em;
-    overflow-wrap: break-word;
+#problem-types, #allowed-langs, #available-judges, #contest-problems-list {
+    padding-top: 8px;
+}
+
+.problem-info-entry {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+    padding: 6px 0;
+
+    > .fa {
+        display: none;
+    }
+
+    .pi-name {
+        color: $color_primary50;
+    }
+
+    .pi-value {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
 }
 
 .lang-name:after {
@@ -166,27 +307,28 @@ ul.problem-list {
 }
 
 .lang-limit {
-    margin-left: 1.5em;
+    margin-left: 1em;
+    color: $color_primary50;
 }
 
 .solved-problem-color {
-    color: #44AD41;
+    color: if($is_light_theme, $status_good, $color_score_good);
 }
 
 .unsolved-problem-color {
-    color: #DE2121;
+    color: $color_score_bad;
 }
 
 .attempted-problem-color {
-    color: orange;
+    color: if($is_light_theme, #d99a00, $status_warn);
 }
 
 .has-editorial-color {
-    color: #44AD41;
+    color: if($is_light_theme, $status_good, $color_score_good);
 }
 
 .no-editorial-color {
-    color: #DE2121;
+    color: $color_primary25;
 }
 
 .submissions-left {
@@ -197,7 +339,7 @@ ul.problem-list {
 }
 
 .no-submissions-left {
-    color: red;
+    color: $color_score_bad;
 }
 
 .organization-tags {
@@ -251,8 +393,14 @@ ul.problem-list {
     }
 }
 
-.clarify {
-    float: right;
+// Asking about the statement is secondary to handing in a solution
+.button.clarify {
+    color: $color_link75 !important;
+    background: $color_primary10;
+
+    &:hover {
+        background: $color_primary25;
+    }
 }
 
 #problem_submit {
@@ -263,13 +411,17 @@ ul.problem-list {
         display: none;
     }
 
-    .button {
-        display: inline-block !important;
-        padding: 6px 12px;
+    hr {
+        margin: 12px 0;
+        border: 0;
     }
 
     .submit-bar {
-        float: right;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px 14px;
     }
 
     #submit-wrapper {
@@ -285,9 +437,9 @@ ul.problem-list {
     }
 
     #file_drag {
-        border: 2px dashed #999;
-        border-radius : 7px;
-        color: #999;
+        border: 2px dashed $color_primary33;
+        border-radius: $widget_border_radius;
+        color: $color_primary50;
         cursor: pointer;
         display: block;
         padding: 1.5em;
@@ -295,16 +447,14 @@ ul.problem-list {
         transition: background 0.3s, color 0.3s;
 
         &:hover, &.hover {
-            background: #ddd;
+            background: $color_primary10;
             border-style: solid;
-            box-shadow: inset 0 3px 4px #999;
         }
     }
 
     .helptext {
         font-size: 13px;
-        color: #999;
-        border-width: 0 0 1px 0;
+        color: $color_primary50;
 
         &::before {
             font-family: FontAwesome;
@@ -395,6 +545,12 @@ ul.problem-list {
     }
 }
 
+@media (max-width: 900px) {
+    #problem-table tr .category {
+        display: none;
+    }
+}
+
 @media (max-width: 550px) {
     #problem-table tr .users {
         display: none;
@@ -407,29 +563,34 @@ ul.problem-list {
     }
 }
 
-@media (max-width: 350px) {
-    #problem-table tr .category {
-        display: none;
-    }
-}
-
 #category, #types {
     visibility: hidden;
 }
 
 #filter-form .form-label {
-    margin-top: 0.5em;
-    font-style: italic;
+    margin-top: 12px;
+    font-weight: 600;
 }
 
 #point-slider {
-    margin: 30px 15px 10px;
-    height: 10px;
+    margin: 32px 12px 16px;
+    height: 6px;
+    background: $color_primary25;
+    border: 0;
+    box-shadow: none;
+
+    .noUi-connect {
+        background: $color_button;
+    }
 
     .noUi-handle {
         height: 20px;
         width: 16px;
         left: -8px;
+        top: -7px;
+        background: $color_primary0;
+        border-color: $color_primary33;
+        box-shadow: none;
     }
 
     .noUi-handle:before, .noUi-handle:after {
@@ -455,41 +616,29 @@ ul.problem-list {
 
 .problem-tabs {
     margin-top: 2em;
-    border-bottom: 2px solid $color_problem_tab_border;
+    border-bottom: 1px solid $color_problem_tab_border;
 
     ul {
         list-style: none;
         padding: 0;
         margin: 0;
         display: flex;
-    }
-
-    li {
-        margin-right: 5px;
+        gap: 24px;
     }
 
     a {
         display: block;
-        padding: 12px 24px;
-        text-decoration: none;
-        color: $color_problem_tab_text;
-        background: $color_problem_tab_bg;
-        border: 1px solid $color_problem_tab_border;
-        border-bottom: none;
-        border-radius: 5px 5px 0 0;
-        transition: all 0.3s ease;
+        padding: 12px 0 9px;
+        color: $color_primary50;
+        font-weight: 600;
+        border-bottom: 3px solid transparent;
 
-        &:hover {
-            background: $color_problem_tab_hover_bg;
+        &:hover, &.active {
+            color: $color_problem_tab_active_text;
         }
 
         &.active {
-            background: $color_problem_tab_active_bg;
-            color: $color_problem_tab_active_text;
-            font-weight: bold;
-            border-color: $color_problem_tab_border;
-            border-bottom: 2px solid $color_problem_tab_active_bg;
-            margin-bottom: -2px;
+            border-bottom-color: $color_problem_tab_active_text;
         }
     }
 }
@@ -503,12 +652,64 @@ ul.problem-list {
     }
 }
 
-.submit-tab-content {
-    background: $color_problem_submit_bg;
-    padding: 20px;
-    border-radius: 5px;
-    margin-top: 10px;
-    border: 1px solid $color_problem_tab_border;
+.submit-tab-content .form-area {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+// Sample tests that problem.html puts side by side
+.sample-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 0 16px;
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .copy-clipboard {
+        margin-top: 0;
+    }
+
+    pre {
+        flex: 1;
+        margin: 0 !important;
+    }
+}
+
+// Below the statement, on a line of its own so that it never runs into the tabs
+.content-description > .button.clarify {
+    margin-top: 4px;
+}
+
+.content-description > hr:has(+ .button.clarify) {
+    border: 0;
+    margin: 12px 0;
+}
+
+// Links for the people who run the problem, below everything a contestant needs
+.manage-links {
+    order: 1;
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    background: $color_primary10;
+
+    h3 {
+        font-size: 1em;
+    }
+
+    a {
+        color: $color_primary100;
+
+        &:hover {
+            color: $color_link75;
+        }
+    }
 }
 
 #pdfContainer {
@@ -570,12 +771,12 @@ ul.problem-list {
     }
 
     .run-match {
-        color: #22c55e;
+        color: if($is_light_theme, $status_good, $color_score_good);
         font-weight: 600;
     }
 
     .run-mismatch {
-        color: #ef4444;
+        color: $color_score_bad;
         font-weight: 600;
     }
 
@@ -584,3 +785,45 @@ ul.problem-list {
         color: inherit;
     }
 }
+
+// A formula wider than the phone scrolls inside its own paragraph
+@media (max-width: 760px) {
+    .content-description p {
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+}
+
+.panes:has(#by-range-filter) {
+    max-width: 820px;
+    margin: auto;
+    .pane + .pane, .control-group + .control-group {
+        border-top: 1px solid $color_primary25;
+        margin-top: 18px;
+        padding-top: 18px;
+    }
+    label { display: block; margin-bottom: 8px; font-weight: 600; }
+    select { width: 100%; }
+}
+
+#case-table {
+    .bad-file input, .bad-file .select2-selection { border-color: $status_bad; }
+    tr.placeholder { background: $color_danger25; }
+    tr.placeholder:before { border-left-color: $status_bad; }
+}
+
+#content-body:has(#case-table) ul.errorlist { background: $color_danger25; color: $color_danger100; }
+#upload-dialog, #build-test-data-dialog { background: $color_pageBg; color: $color_primary100; }
+#build-test-data-count, #build-test-data-file-list li.build-more-label { color: $color_primary50; }
+#build-test-data-file-list { background: $color_primary10; border: 1px solid $color_primary25; }
+#build-drop-zone {
+    border: 2px dashed $color_primary33;
+    color: $color_primary50;
+    &.drag-over {
+        background: $color_primary10;
+        border-color: $color_link75;
+        color: $color_link75;
+    }
+}
+#upload-bar-track { background: $color_primary25; }
+#upload-bar { background: $color_button; }

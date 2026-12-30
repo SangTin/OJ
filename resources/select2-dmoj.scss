@@ -8,6 +8,17 @@
     color: $color_primary100 !important;
 }
 
+// Twice the class: the stylesheet of the library comes later and sets its own height
+.select2-container.select2-container--dmoj {
+    .select2-selection--single {
+        height: 40px;
+    }
+
+    .select2-selection--multiple {
+        min-height: 40px;
+    }
+}
+
 .select2-container--dmoj {
     @include select2.single;
     @include select2.multiple;

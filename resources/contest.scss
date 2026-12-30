@@ -62,32 +62,34 @@
 }
 
 #banner {
+    margin-bottom: 20px;
+    padding-bottom: 18px;
     border-bottom: 1px solid $color_primary25;
-    padding-bottom: 1em;
-    color: $color_primary75;
-    font-size: $base_font_size;
+    color: $color_primary50;
 
+    // How long is left is what people open this page for
     a.date {
         display: block;
-        text-decoration: none;
-        text-align: center;
-        line-height: 1.3;
+        margin-bottom: 4px;
         font-size: 2.3em;
-        padding-bottom: 0.15em;
-        color: $color_link50;
+        font-weight: 600;
+        line-height: 1.3;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        color: $color_link75;
 
         &:hover {
             color: $color_link100;
-        }
-
-        &:active {
-            color: $color_link200;
         }
     }
 
     #time {
         text-align: center;
-        display: block;
+
+        b, strong {
+            font-weight: 600;
+            color: $color_primary100;
+        }
     }
 
     div#details ul {
@@ -123,7 +125,7 @@
     .time-left {
         text-align: left;
         color: $color_primary50;
-        padding-top: 0.5em;
+        padding-top: 4px;
     }
 
     .contest-tags {
@@ -138,21 +140,184 @@
 
     .contest-block {
         text-align: left;
-        padding: 0.5em 0.5em 0.5em 1em;
+        padding: 6px 0;
+    }
+
+    th:first-child {
+        text-align: left;
+    }
+
+    th:first-child, td:first-child {
+        min-width: 13em;
+        padding-left: 0;
+    }
+
+    span[style*="opacity"] {
+        opacity: 0.85 !important;
     }
 
     a.contest-sort-link {
-        color: $color_primary100;
+        color: inherit;
+    }
+
+    // Joining is the one thing to do here; watching is second to it
+    .spectate-warning {
+        color: $color_link75;
+        background: $color_primary10;
+
+        &:hover {
+            background: $color_primary25;
+        }
     }
 }
 
 .contest-tag {
-    box-shadow: inset 0 -0.1em 0 rgba(0, 0, 0, 0.12);
-    padding: 0.15em 0.3em;
-    border-radius: 0.15em;
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 6px;
+    font-size: 0.87em;
     font-weight: 600;
-    margin-right: 0.45em;
-    position: relative;
+    color: $color_status_none_on;
+    background: $color_status_none;
+
+    a {
+        color: inherit;
+    }
+
+    // Each label already says what it means
+    .fa {
+        display: none;
+    }
+
+    &.tag-hidden {
+        color: $color_primary0;
+        background: $color_primary100;
+    }
+
+    &.tag-private {
+        color: $status_on;
+        background: #52627a;
+    }
+
+    &.tag-rated {
+        color: $status_warn_on;
+        background: $status_warn;
+    }
+}
+
+.registered {
+    color: $color_score_good;
+}
+
+// The page of a contest
+.contest-problems, .contest-clartifications {
+    margin-bottom: 28px;
+
+    h2 {
+        font-size: 1.27em;
+
+        .fa {
+            display: none;
+        }
+    }
+
+    // Side jobs of the people who run the contest
+    .button {
+        color: $color_link75 !important;
+        background: $color_primary10;
+
+        &:hover {
+            background: $color_primary25;
+        }
+
+        .fa {
+            display: none;
+        }
+    }
+
+    th.name, td[style*="text-align: left"] {
+        min-width: 11em;
+        text-align: left;
+        padding-left: 10px !important;
+    }
+
+    td[style*="text-align: left"] > a {
+        font-weight: 600;
+        color: $color_primary100;
+
+        &:hover {
+            color: $color_link75;
+        }
+    }
+
+    .solved-problem-color, .attempted-problem-color, .unsolved-problem-color {
+        font-size: 1.25em;
+    }
+}
+
+// Bars of the statistics page
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: 36px 64px;
+
+    h3 {
+        margin-bottom: 12px;
+        font-size: 1.27em;
+    }
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 34%) 1fr 52px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    font-variant-numeric: tabular-nums;
+
+    .name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .bar {
+        display: flex;
+        gap: 2px;
+        height: 18px;
+        overflow: hidden;
+
+        span {
+            flex: none;
+            min-width: 3px;
+            box-sizing: border-box;
+
+            &:last-child {
+                border-radius: 0 4px 4px 0;
+            }
+
+            &[class=""] {
+                background: $color_button;
+            }
+        }
+    }
+
+    b {
+        text-align: right;
+    }
+}
+
+.bar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-bottom: 6px;
+
+    .swatch {
+        margin-right: 8px;
+        vertical-align: -1px;
+    }
 }
 
 .contest-list-title {
@@ -161,19 +326,19 @@
 }
 
 form.contest-join-pseudotab {
-    display: inline;
-    padding: 6px 8px !important;
-    line-height: 1.7em;
-    margin-left: 0.5em;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+    margin: 0;
+    padding: 0;
+    background: $color_pageBg;
 
-    input {
-        display: inline;
-        border: none;
-        padding: 0;
+    input[type=submit] {
+        height: 44px;
+        padding: 0 18px;
+        color: $color_link75 !important;
         background: none;
-        font-weight: 600;
+    }
+
+    &:hover {
+        background: $color_primary10;
     }
 }
 
@@ -190,6 +355,17 @@ form.contest-join-pseudotab {
     }
 
     padding: 0 5px;
+}
+
+.ranking-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+
+    .ranking-csv {
+        margin-left: auto;
+    }
 }
 
 #ranking-table {
@@ -220,13 +396,12 @@ form.contest-join-pseudotab {
         display: block;
     }
 
-    /* Make problem table headers green on hover */
     th a:hover {
-        color: #0F0;
+        color: $color_link75;
     }
 
-    th a, th a:link, th a:visited {
-        color: $color_primary100;
+    th.username, td.user-name {
+        padding-left: 14px;
     }
 
     .rank {
@@ -239,20 +414,132 @@ form.contest-join-pseudotab {
 
     .disqualified {
         background-color: $color_contest_ranking_disqualified !important;
+
+        .user-main > span:first-of-type > * {
+            text-decoration: line-through;
+        }
+
+        // The usual colours are too light on this background
+        .full-score, .partial-score {
+            &, a {
+                color: if($is_light_theme, #0f6630, $color_score_good);
+            }
+        }
+
+        .failed-score, .failed-score a, small[style*="red"] {
+            color: if($is_light_theme, #a81b22, $color_score_bad) !important;
+        }
+
+        .first-solve, .first-solve a {
+            color: $color_first_solve_on;
+        }
+
+        .pending, .pending a {
+            color: $color_status_none_on !important;
+        }
     }
 
-    tr.ghost {
-        opacity: 0.5;
-    }
-
-    .ghost-user::before {
-        content: "👻";
-        margin-right: 0.25em;
+    // Someone from an official ranking that was imported, not an account of this site
+    .ghost-user {
+        font-style: italic;
     }
 
     .point-denominator {
-        border-top: 1px solid $color_primary50;
-        font-size: 0.7em;
+        font-size: 0.93em;
+        font-weight: 500;
+    }
+
+    // Scores: all points, some, none
+    .full-score, .full-score a {
+        font-weight: 700;
+        color: $color_score_good;
+    }
+
+    .partial-score, .partial-score a {
+        color: $color_score_good;
+    }
+
+    .failed-score, .failed-score a {
+        color: $color_score_bad;
+    }
+
+    .pretest-full-score, .pretest-full-score a {
+        font-weight: 700;
+        color: $color_primary50;
+    }
+
+    .pretest-partial-score, .pretest-partial-score a {
+        color: $color_primary50;
+    }
+
+    .pretest-failed-score, .pretest-failed-score a {
+        color: $color_score_bad;
+    }
+
+    // The first to solve a problem, and a cell still waiting for its result
+    .first-solve, .pending {
+        > a {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 4px;
+        }
+
+        &:not(:has(> a)) {
+            color: $color_status_none_on;
+            background: $color_status_none;
+        }
+    }
+
+    .first-solve small[style*="red"] {
+        color: inherit !important;
+    }
+
+    .first-solve > a {
+        color: $color_first_solve_on;
+        background: $color_first_solve;
+
+        .solving-time {
+            color: inherit;
+        }
+    }
+
+    .first-solve:not(:has(> a)) {
+        color: $color_first_solve_on;
+        background: $color_first_solve;
+
+        .solving-time {
+            color: inherit;
+        }
+    }
+
+    .pending > a {
+        color: $color_status_none_on;
+        background: $color_status_none;
+    }
+
+    .solving-time {
+        font-size: 0.85em;
+        font-weight: 400;
+        color: $color_primary50;
+    }
+
+    .solving-time-minute {
+        display: none;
+        font-size: 1.15em;
+        font-weight: 700;
+    }
+
+    .user-points, .user-points a {
+        font-weight: 700;
+    }
+
+    // The penalty and the number of waiting submissions have a colour of their own in the script
+    small[style*="red"] {
+        color: $color_score_bad !important;
+    }
+
+    small[style*="black"] {
+        color: inherit !important;
     }
 
     .start-time {
@@ -340,7 +627,7 @@ form.contest-join-pseudotab {
 
     .fav-button {
         cursor: pointer;
-        color: red;
+        color: $color_score_bad;
 
         &.fa-heart-o {
             color: $color_primary50;
@@ -353,12 +640,58 @@ form.contest-join-pseudotab {
     }
 
     .virtual-participation {
-        color: grey;
-        float: right
+        margin-left: 4px;
+        color: $color_primary50;
     }
 
     .user-points, .user-points a {
         color: $color_primary100;
+    }
+}
+
+// In an ICPC contest the whole cell tells the result, as on the boards of that contest
+.icpc #ranking-table {
+    td {
+        white-space: nowrap;
+    }
+
+    .full-score, .failed-score, .pending {
+        > a, &:not(:has(> a)) {
+            color: $status_warn_on !important;
+        }
+    }
+
+    .full-score {
+        background: #60e760;
+    }
+
+    .failed-score {
+        background: #e87272;
+    }
+
+    .pending {
+        background: $color_status_none;
+
+        > a, &:not(:has(> a)) {
+            color: $color_status_none_on;
+        }
+    }
+
+    .first-solve {
+        background: #1daa1d;
+    }
+
+    .first-solve > a, .pending > a {
+        padding: 0;
+        background: none;
+    }
+
+    .solving-time {
+        display: none;
+    }
+
+    .solving-time-minute {
+        display: block;
     }
 }
 
@@ -435,21 +768,14 @@ form.contest-join-pseudotab {
         }
     }
 
-    // Banner
-    #banner {
-        a.date {
-            font-size: 1.8em;
-        }
+    #banner a.date {
+        font-size: 1.6em;
     }
 
     // Contest list - uses .table-responsive from table.scss
     .contest-list {
         td {
             vertical-align: middle !important;
-        }
-
-        .contest-block {
-            padding: 0.5em 0.5em 0.5em 1em;
         }
 
         .time-left {
@@ -494,11 +820,6 @@ form.contest-join-pseudotab {
         }
     }
 
-    #show-personal-info-checkbox,
-    #show-virtual-participations-checkbox {
-        display: block;
-        margin: 0.5em 0;
-    }
 }
 
 @media (max-width: 480px) {
@@ -515,27 +836,12 @@ form.contest-join-pseudotab {
         }
     }
 
-    // Banner
-    #banner {
-        a.date {
-            font-size: 1.4em;
-        }
-
-        #time {
-            font-size: 0.85em;
-        }
-    }
-
     // Contest list
     .contest-list {
         .contest-list-title {
             font-size: 1em;
         }
 
-        form.contest-join-pseudotab input {
-            width: 100%;
-            padding: 0.6em;
-        }
     }
 
     // Ranking table
@@ -563,25 +869,6 @@ form.contest-join-pseudotab {
     #cell_legend {
         width: 100% !important;
         font-size: 0.85em;
-    }
-
-    // Tabs
-    .tabs {
-        > ul {
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            white-space: nowrap;
-
-            > li {
-                flex-shrink: 0;
-
-                > a, > span {
-                    padding: 8px 10px;
-                    font-size: 0.9em;
-                }
-            }
-        }
     }
 
     // Search form

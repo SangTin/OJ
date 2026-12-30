@@ -22,47 +22,41 @@
     float: right;
 }
 
-// Bootstrap-y buttons
 .button, button, input[type=submit] {
-    color: white !important;
+    color: $brand_on !important;
     text-decoration: none !important;
     cursor: pointer;
     vertical-align: middle;
     white-space: nowrap;
-    font-weight: 500;
+    font-family: inherit;
+    font-weight: 600;
     line-height: 1.5;
-    background: linear-gradient(135deg, $color_link75 0%, $color_link100 100%);
+    background: $color_button;
     border-radius: $widget_border_radius;
     padding: 8px 16px;
     display: inline-block;
     border: 0;
     text-align: center;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
 
     // 4k hack
     font-size: $base_font_size;
 
     &:hover {
-        background: linear-gradient(135deg, $color_link100 0%, $color_link50 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        background: $color_button_hover;
     }
 
-    &:active {
-        transform: translateY(1px);
-        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+    &:focus-visible {
+        outline: 2px solid $color_link75;
+        outline-offset: 2px;
     }
 
     &.full {
-        padding: 8px 0;
+        padding: 10px 0;
         display: block;
     }
 
     &.disabled {
         background: $color_primary33 !important;
-        box-shadow: none !important;
-        transform: none !important;
         cursor: not-allowed;
     }
 }
@@ -73,35 +67,52 @@
     padding: 3px 6px;
 }
 
+input[type=file]::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: $widget_border_radius;
+    background: $color_primary10;
+    color: $color_link75;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.form-area input[type=file]::file-selector-button {
+    background: $color_primary0;
+}
+
+@mixin field {
+    padding: 8px 12px;
+    color: $color_primary100;
+    background: $color_primary0 none;
+    border: 1px solid $color_primary33;
+    border-radius: $widget_border_radius;
+    box-sizing: border-box;
+    font-family: inherit;
+
+    &:hover {
+        border-color: $color_primary50;
+    }
+
+    &:focus {
+        border-color: $color_link75;
+        outline: 1px solid $color_link75;
+    }
+}
+
 input {
-    &[type=text], &[type=password], &[type=email], &[type=number], &[type=url] {
-        padding: 4px 8px;
-        color: $color_primary75;
-        background: $color_primary0 none;
-        border: 1px solid $color_primary25;
-        border-radius: $widget_border_radius;
-        box-shadow: 0 1px 1px rgba($color_primary100, 0.075) inset;
-        transition: border-color 0.15s ease-in-out 0s, box-shadow 0.15s ease-in-out 0s;
-        box-sizing: border-box;
+    &[type=text], &[type=password], &[type=email], &[type=number], &[type=url], &[type=search] {
+        @include field;
 
         // Need this explicitly because UA stylesheet for Chrome on 4k makes
         // everything look bad otherwise (forces it to 9.3px)
         font-size: $base_font_size;
-
-        &:hover {
-            border-color: rgba(82, 168, 236, 0.8);
-            box-shadow: inset 0 1px 1px rgba($color_primary100, 0.075), 0 0 4px rgba(82, 168, 236, 0.6);
-        }
-
-        &:focus {
-            border-color: rgba(82, 168, 236, 0.8);
-            box-shadow: inset 0 1px 1px rgba($color_primary100, 0.075), 0 0 8px rgba(82, 168, 236, 0.6);
-            outline: 0;
-        }
     }
 
     &[type=number] {
-        padding: 2px 0 2px 5px;
+        padding-right: 4px;
     }
 
     &[type=checkbox] {
@@ -122,41 +133,19 @@ input {
 }
 
 textarea {
-    padding: 4px 8px;
-    color: $color_primary75;
-    background: $color_primary0 none;
-    border: 1px solid $color_primary25;
-    border-radius: $widget_border_radius;
-    box-shadow: 0 1px 1px rgba($color_primary100, 0.075) inset;
-    transition: border-color 0.15s ease-in-out 0s, box-shadow 0.15s ease-in-out 0s;
-    box-sizing: border-box;
-}
-
-textarea:hover {
-    border-color: rgba(82, 168, 236, 0.8);
-    box-shadow: inset 0 1px 1px rgba($color_primary100, 0.075), 0 0 4px rgba(82, 168, 236, 0.6);
-}
-
-textarea:focus {
-    border-color: rgba(82, 168, 236, 0.8);
-    box-shadow: inset 0 1px 1px rgba($color_primary100, 0.075), 0 0 8px rgba(82, 168, 236, 0.6);
-    outline: 0;
+    @include field;
 }
 
 // Bootstrap-y copy button
 .btn-clipboard {
-    top: 0;
-    right: 0;
-    display: block;
-    font-size: 12px;
-    font-weight: bold;
-    color: $color_primary50;
-    cursor: pointer;
-    background-color: $color_pageBg;
-    border: 1px solid $color_primary25;
-    border-radius: 0 $widget_border_radius;
     position: absolute;
-    padding: 5px 8px;
+    top: 8px;
+    right: 10px;
+    padding: 4px 8px;
+    color: $color_link75;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .copy-clipboard {
@@ -164,156 +153,307 @@ textarea:focus {
     margin-top: 1.5em;
 }
 
-// Bootstrap-y tabs
-.ul_tab_a_active {
-    color: $color_primary100;
-    // Cover up the bottom border of active tabs with this color
-    background: $color_pageBg;
-    cursor: default;
-    border: 1px solid $color_primary25;
-    border-bottom-color: $color_pageBg;
-    border-image: none;
-}
-
 .tabs {
-    border-bottom: 1px solid $color_primary25;
-    margin: 0 0 8px;
+    margin: 0 0 16px;
     width: 100%;
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
+    border-bottom: 1px solid $color_primary25;
 
-    .tab {
-        .tab-icon {
-            padding-right: 0.3em;
-            color: $color_primary50;
-
-            &.fa-plus {
-                color: green !important;
-            }
-        }
-
-        a, span {
-            border-top-width: 3px !important;
-        }
-
-        &.active {
-            a, span {
-                border-top-color: $highlight_blue !important;
-            }
-
-            .tab-icon {
-                color: $color_primary100;
-            }
-        }
-    }
-
-    h2 {
-        color: $color_primary75;
+    .tab-icon {
+        padding-right: 0.3em;
     }
 
     > ul {
         margin: 0;
-        margin-bottom: -1px;
         padding: 0;
-        list-style: outside none none;
+        list-style: none;
         display: flex;
-        overflow-x: auto;
-        overflow-y: hidden;
+        // A tab that does not fit moves to the next line, so none is ever out of sight.
+        flex-wrap: wrap;
 
         > li {
             position: relative;
             display: block;
 
-            &.active > a, &.active > span {
-                @extend .ul_tab_a_active;
-
-                &:hover {
-                    @extend .ul_tab_a_active;
-                }
-
-                &:focus {
-                    @extend .ul_tab_a_active;
-                }
-            }
-
             > a, > span {
-                margin-right: 2px;
-                line-height: 1.42857;
-                border: 1px solid transparent;
-                border-radius: $widget_border_radius $widget_border_radius 0 0;
-                position: relative;
                 display: block;
-                padding: 10px 15px;
-                color: $color_primary66;
+                padding: 11px 16px;
+                font-weight: 600;
+                color: $color_primary50;
                 text-decoration: none;
                 white-space: nowrap;
+                border-bottom: 3px solid transparent;
+            }
+
+            > a:hover {
+                color: $color_link75;
+            }
+
+            &.active > a, &.active > span {
+                color: $color_link75;
+                border-bottom-color: $color_link75;
             }
         }
     }
 }
 
-// Bootstrap-y pagination
-ul.pagination a:hover {
-    background: rgba($color_primary100, 0.55);
+// The band behind the page title: the title and its tabs, from one edge of the window to the other
+#content > .tabs {
+    position: relative;
+    align-items: flex-end;
+    gap: 0 24px;
+    margin-bottom: 28px;
+    border-bottom: 0;
+    color: $brand_on;
+
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 100vw;
+        margin-left: -50vw;
+        background: $color_band;
+    }
+
+    > * {
+        position: relative;
+    }
+
+    h2 {
+        flex: 1 1 300px;
+        padding: 24px 0 14px;
+        font-size: 2.15em;
+        line-height: 1.25;
+        color: inherit;
+        overflow-wrap: anywhere;
+    }
+
+    a {
+        color: inherit;
+    }
+
+    .tab-icon {
+        display: none;
+    }
+
+    > ul > li {
+        > a, > span {
+            color: inherit;
+            border: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+        > a:hover {
+            color: inherit;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        &.active > a, &.active > span {
+            color: $color_link75;
+            background: $color_pageBg;
+        }
+    }
+}
+
+// Pages that list things: the sea of the logo under the title, its lighthouse just left of the tabs
+#content > .list-band {
+    min-height: 128px;
+
+    &::before {
+        background: $color_band url($path_to_root + '/band/waves.svg') repeat-x center bottom;
+    }
+
+    h2 {
+        flex: 0 1 auto;
+        padding: 30px 0 36px;
+        font-size: 2.5em;
+        line-height: 1.15;
+    }
+
+    @media (max-width: 760px) {
+        min-height: 0;
+
+        h2 {
+            padding: 24px 0 14px;
+            font-size: 2.15em;
+        }
+    }
+}
+
+.band-scene {
+    flex: 1 1 0;
+    align-self: stretch;
+    min-width: 0;
+    container-type: size;
+
+    > div {
+        height: 100%;
+        // The gulls keep clear of the lighthouse, and each goes when there is no room for it
+        background: url($path_to_root + '/band/lighthouse.svg') no-repeat right bottom;
+
+        @container (min-width: 440px) {
+            background-image: url($path_to_root + '/band/lighthouse.svg'), url($path_to_root + '/band/gulls.svg');
+            background-position: right bottom, right 270px top 24px;
+        }
+
+        // Also when the tabs went to a line of their own, which cuts the picture
+        @container (max-width: 250px) or (max-height: 120px) {
+            background: none;
+        }
+    }
+}
+
+// Pages of a contest: title and tabs on the left, the button centred on the whole band
+#content > .contest-band {
+    display: grid;
+    grid-template: "title action" auto "tabs action" auto / minmax(0, 1fr) auto;
+    gap: 0 16px;
+
+    h2 {
+        grid-area: title;
+    }
+
+    > ul {
+        grid-area: tabs;
+    }
+
+    .band-action {
+        grid-area: action;
+        align-self: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        &:not(:has(form)) {
+            display: none;
+        }
+    }
+
+    // No room beside the tabs: the button goes between the title and them
+    @media (max-width: 800px) {
+        grid-template: "title" auto "action" auto "tabs" auto / minmax(0, 1fr);
+
+        .band-action {
+            justify-self: start;
+            padding-bottom: 14px;
+        }
+    }
+}
+
+// Several pages behind one tab
+.tabs .tab-menu > details {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    > summary {
+        display: block;
+        margin: 0;
+        padding: 11px 16px;
+        border-radius: 8px 8px 0 0;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            content: "\f107";
+            margin-left: 7px;
+            font-family: FontAwesome;
+            font-weight: 400;
+        }
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+    }
+
+    &[open] > summary {
+        background: rgba(0, 0, 0, 0.25);
+    }
+
+    > ul {
+        position: absolute;
+        z-index: 20;
+        top: 100%;
+        left: 0;
+        min-width: 180px;
+        margin: 0;
+        padding: 8px 0;
+        list-style: none;
+        background: var(--dropdown-bg);
+        border: 1px solid var(--dropdown-border);
+        border-radius: 0 0 8px 8px;
+
+        a {
+            display: block;
+            padding: 10px 18px;
+            color: $color_primary100 !important;
+            white-space: nowrap;
+
+            &:hover {
+                background: var(--dropdown-hover);
+            }
+
+            &[aria-current] {
+                color: $color_link75 !important;
+                font-weight: 600;
+            }
+        }
+    }
+}
+
+.tabs .tab-menu.active > details > summary {
+    color: $color_link75;
+    background: $color_pageBg;
 }
 
 ul.pagination {
     display: inline-flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    flex-wrap: wrap;
     max-width: 100%;
     padding-left: 0;
     margin: 0;
+    gap: 4px;
 
-    > {
-        li {
-            display: inline;
+    > li {
+        display: inline;
 
-            &:first-child > {
-                a, span, input.pagination-page-input {
-                    margin-left: 0;
-                    border-top-left-radius: $widget_border_radius;
-                    border-bottom-left-radius: $widget_border_radius;
-                }
-            }
-
-            &:last-child > {
-                a, span, input.pagination-page-input {
-                    border-top-right-radius: $widget_border_radius;
-                    border-bottom-right-radius: $widget_border_radius;
-                }
-            }
-
-            > {
-                a, span, input.pagination-page-input {
-                    position: relative;
-                    float: left;
-                    padding: 4px 12px;
-                    line-height: 1.42857;
-                    text-decoration: none;
-                    color: $color_primary0;
-                    background-color: $color_primary75;
-                    border: 1px solid $color_primary50;
-                    margin-left: -1px;
-                }
-            }
+        > a, > span, > input.pagination-page-input {
+            display: block;
+            min-width: 36px;
+            box-sizing: border-box;
+            padding: 6px 10px;
+            line-height: 1.6;
+            text-align: center;
+            text-decoration: none;
+            color: $color_link75;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: $widget_border_radius;
         }
 
-        .disabled-page > {
-            a, span {
-                color: $color_primary50;
-            }
+        > a:hover {
+            background: $color_primary10;
         }
 
-        .active-page > {
-            a, span {
-                z-index: 2;
-                color: #FFF;
-                background-color: $highlight_blue;
-                border-color: transparent;
-                cursor: default;
-            }
+        &.disabled-page > a, &.disabled-page > span {
+            color: $color_primary33;
+        }
+
+        &.active-page > a, &.active-page > span {
+            color: $brand_on;
+            background: $color_button;
+            font-weight: 600;
         }
     }
 }
@@ -352,46 +492,22 @@ ul.pagination {
 }
 
 // Page jump input inside the "..." ellipsis cell
-li.page-jump-input {
-    display: inline;
-    padding: 0;
+li.page-jump-input .pagination-page-input {
+    width: 3em;
+    font: inherit;
+    appearance: none;
+    -moz-appearance: textfield;
 
-    .pagination-page-input {
-        width: 2.5em;
-        padding: 4px 0;
-        font-size: inherit;
-        font-family: inherit;
-        font-weight: inherit;
-        text-align: center;
-        border-radius: 0;
-        cursor: text;
-        appearance: none;
-
-        &::placeholder {
-            color: $color_primary50;
-            font-weight: normal;
-            letter-spacing: 1px;
-        }
-
-        &:focus {
-            outline: none;
-            background-color: $highlight_blue;
-            border-color: $highlight_blue;
-            color: $color_primary0;
-        }
-
-        /* Remove spinner arrows */
-        &::-webkit-outer-spin-button,
-        &::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        -moz-appearance: textfield;
+    &::placeholder {
+        color: $color_primary50;
+        letter-spacing: 1px;
     }
 
-    &:first-child .pagination-page-input {
-        border-top-left-radius: $widget_border_radius;
-        border-bottom-left-radius: $widget_border_radius;
+    // Remove spinner arrows
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
     }
 }
 
@@ -456,8 +572,10 @@ li.page-jump-input {
     font-weight: 700;
     line-height: 1;
     color: $color_primary100;
-    filter: alpha(opacity=20);
-    opacity: 0.2;
+}
+
+.helptext {
+    color: $color_primary50 !important;
 }
 
 a.close {
@@ -490,7 +608,7 @@ a.close {
     text-align: center;
     white-space: nowrap;
     vertical-align: middle;
-    background-color: #e84848;
+    background-color: $status_bad;
     border-radius: 10px;
     box-sizing: border-box;
 }
@@ -502,47 +620,31 @@ a.close {
     text-align: right;
 }
 
-.sidebox h3 {
-    margin: 0 -5px;
-    background: transparent;
-    border-bottom: 2px solid $color_primary10;
-    color: $color_primary100;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    padding-left: 10px;
-    font-size: 1.3em;
-    font-weight: 600;
-}
+.sidebox {
+    background: $color_primary10;
+    border-radius: 8px;
+    padding: 18px 20px 20px;
+    margin-bottom: 20px;
 
-.sidebox h3 .fa {
-    color: $color_primary75;
-    float: right;
-    margin: 0.2em 0.4em 0 0;
-}
+    h3 {
+        padding: 0 0 10px;
+        color: $color_primary100;
+        font-size: 1.13em;
+        font-weight: 700;
 
-.sidebox-content {
-    border: 1px solid $color_primary25;
-    border-top: none;
-    margin: 0 -5px;
-    padding: 1px 0.5em 3px;
-
-    &.sidebox-table {
-        border: none;
-        padding: 0;
-
-        .table {
-            margin: 0 !important;
+        // The title already says what the box holds
+        .fa {
+            display: none;
         }
+    }
+
+    .table td, .table th {
+        background: transparent;
     }
 }
 
-.sidebox {
-    background: $color_primary0;
-    border-radius: $widget_border_radius;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    padding: 5px 15px !important;
-    padding-bottom: 1.5em !important;
-    border: 1px solid rgba($color_primary25, 0.5);
+.sidebox-content.sidebox-table .table {
+    margin: 0;
 }
 
 .ws-closed {
@@ -609,9 +711,8 @@ a.close {
 
 details {
     border: 1px solid $color_primary25;
-    background: $color_primary5;
-    padding: 5px 10px;
-    border-radius: 4px;
+    padding: 8px 14px;
+    border-radius: $widget_border_radius;
 }
 
 .tab-bar {
@@ -639,3 +740,16 @@ details {
         }
     }
 }
+
+#edit-form .inline-button, .org-home .leave-organization, .kick-form .button,
+.ticket-sidebar button, .autofill-controls button, .auth-page .social-login {
+    background: $color_primary10;
+    color: $color_link75 !important;
+    padding: 10px 16px;
+    min-height: 44px;
+    box-sizing: border-box;
+    white-space: normal;
+    &:hover { background: $color_primary25; }
+}
+
+#content-body .alert .close { color: inherit; opacity: 1; }

@@ -1,160 +1,256 @@
 @use "vars" as *;
 
-.blog-content {
-    padding-right: 0em;
-    flex: 73.5%;
-    vertical-align: top;
+#blog-container {
+    overflow-wrap: anywhere;
+    margin-top: 20px;
 
-    .post {
-        margin: 0em 0.5em;
+    .sidebox:not(:has(> .sidebox-ongoing-contest)) {
+        padding: 0;
+        background: transparent;
+    }
 
-        &:first-child {
-            margin-top: 1.1em;
+    .blog-content, .blog-sidebar {
+        min-width: 0;
+    }
+
+    .tab-icon, .rssatom span {
+        display: none;
+    }
+}
+
+#mobile.tabs .tab-icon {
+    display: none;
+}
+
+@media (min-width: 800px) {
+    #mobile.tabs {
+        display: none;
+    }
+
+    #blog-container {
+        &:has(> .blog-sidebar) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 298px;
+            column-gap: 4%;
         }
 
-        &:last-child {
-            border-bottom: none;
+        // The mobile tab switcher sets inline display.
+        .blog-content, .blog-sidebar {
+            display: block !important;
         }
+    }
+}
 
-        .title {
-            font-weight: 600;
-            font-size: 1.7em;
+.blog-content .post, .magazine-card {
+    padding: 24px 0;
+    border-bottom: 1px solid $color_primary25;
+    overflow-wrap: anywhere;
 
-            a {
-                color: $color_link50;
+    .title, .magazine-card-title {
+        font-size: 1.45em;
+        font-weight: 700;
+        line-height: 1.35;
 
-                &:hover {
-                    color: $color_link100;
-                }
+        a {
+            color: $color_primary100;
 
-                &:active {
-                    color: $color_link200;
-                }
+            &:hover {
+                color: $color_link75;
             }
         }
-
-        .comment-count {
-            font-size: 12px;
-        }
-
-        .comment-count-link {
-            color: $color_primary75;
-        }
-
-        .comment-icon {
-            padding: 0 0.2em 0 0.5em;
-        }
-
-        .blog-body {
-            border-left: 4px solid grey;
-            margin: 1em 0;
-            padding-left: 1em;
-            padding-bottom: 0.25em;
-        }
     }
 
-    .meta {
-        margin: 1em 0 1.5em 0;
-        padding: 0.25em 0.5em;
-        border: 2px solid grey;
-        border-radius: 4px;
+    .fa-star {
+        color: $status_warn;
     }
 }
 
-.blog-sidebar {
-    flex: 26.5%;
-}
+.blog-content .post > div:first-child, .post-heading {
+    display: flex;
+    gap: 12px;
 
-.blog-sidebox {
-    margin-bottom: 1.5rem;
-
-    ul {
-        list-style: none;
-        padding-left: 1em;
-        padding-right: 0.5em;
-
-        li {
-            margin-bottom: 0.75em;
-        }
+    > div:last-child {
+        min-width: 0;
+        flex: 1;
     }
 
-    .contest {
-        padding: 1.25em 0 1.5em 0;
-        text-align: center;
+    .time {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        margin-top: 6px;
+        color: $color_primary50;
+        font-size: 14px;
+    }
+
+    .comment-count-link {
+        color: inherit;
+
+        i { margin-right: 5px; }
+    }
+}
+
+.blog-content .blog-body {
+    margin-left: 40px;
+    font-size: 16px;
+    display: flow-root;
+
+    > :last-child {
+        margin-bottom: 0 !important;
+    }
+}
+
+#blog-search-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+
+    label { font-weight: 600; }
+    input { flex: 1 1 180px; min-width: 0; }
+    input, button { height: 44px; }
+}
+
+.blog-sidebar .blog-sidebox {
+    margin-bottom: 28px;
+
+    h3 { font-size: 1.27em; }
+    ul { list-style: none; margin: 0; padding: 0; }
+
+    li, .contest {
+        padding: 9px 0;
         border-bottom: 1px solid $color_primary25;
+    }
 
-        &:last-child {
-            border-bottom: none;
-        }
+    .contest:last-child { border: 0; }
+
+    .time, .object, .rssatom {
+        font-size: 14px;
+        color: $color_primary50;
+    }
+
+    .rssatom {
+        display: block;
+        margin-top: 8px;
+        text-align: right;
     }
 
     .sidebox-ongoing-contest {
         overflow-y: auto;
         max-height: 23em;
     }
+
+    .sidebox-content:has(.table) { overflow-x: auto; }
+
+    .table {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+
+        th, td { text-align: center; padding: 8px 4px; }
+        .username, .user-name, .left { text-align: left; }
+        .right { text-align: right; }
+    }
 }
 
-@media (min-width: 800px) {
-    .blog-content, .blog-sidebar {
-        display: block !important;
-    }
+.post-heading {
+    margin-top: 30px;
+    overflow-wrap: anywhere;
 
-    .blog-content {
-        margin-right: 1em;
-    }
-
-    #mobile.tabs {
-        display: none;
-    }
-
-    #blog-container {
+    > div:last-child {
         display: flex;
+        flex-wrap: wrap;
+        gap: 0 8px;
+        align-items: center;
     }
+
+    h2 { font-size: 2.15em; }
+    .time { width: 100%; }
+    .title-line-action { margin: 0 0 0 auto; font-size: 14px; }
 }
 
-#mobile.tabs {
-    margin: 0 0 1em;
+.post-tag {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: $color_status_none;
+    color: $color_status_none_on;
+    font-size: 13px;
 }
 
-.rssatom {
-    text-align: right;
-    margin: 0.25em;
+.post-full .body {
+    max-width: 820px;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.post-full ~ .social, .blog-post-social {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 14px;
+    color: $color_primary50;
+
+    i { color: $color_primary50; font-size: 18px; }
+}
+
+.form-area.post-editor {
     display: block;
 
-    span {
-        width: 1em;
-        height: 1em;
-        padding: 0.1em;
-        font-size: 0.8em;
-        color: white;
-        border-radius: 0.2em;
-        display: inline-block;
-        margin-right: 0.2em;
-        border: 1px solid rgb(201, 90, 18);
-        background: #fb9e39;
-        background: linear-gradient(135deg, #e46d27 0, #fb9e39 47%, #e46d27 100%);
+    .django-as-table {
+        table-layout: fixed;
+        width: 100%;
 
-        i {
-            text-align: center;
-            display: block;
+        @media (min-width: 820px) {
+            tr:not(:has(.main-martor)) th { vertical-align: middle; padding-top: 0; }
+            tr:has(.helptext) th { vertical-align: top; padding-top: 12px; }
+            tr:has(input[type=checkbox]) th { vertical-align: middle; padding-top: 4px; }
+        }
+
+        th, label {
+            font-weight: 600;
+            font-style: normal;
+        }
+
+        td > input:not([type=checkbox]), td > select, td > textarea {
+            width: 100%;
+            min-height: 44px;
+            box-sizing: border-box;
+        }
+
+        .select2-container { width: 100% !important; }
+        .select2-selection { min-height: 44px; }
+        .select2-selection__rendered {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .select2-search__field { max-width: 100%; }
+        .select2-search { min-width: 0; }
+        .helptext::before { display: none; }
+
+        @media (max-width: 819px) {
+            &, tbody, tr, th, td {
+                display: block;
+                width: auto;
+                max-width: none;
+            }
         }
     }
-}
 
-.open-tickets, .own-open-tickets {
-    .title {
-        word-break: break-word;
-        overflow-wrap: anywhere;
-    }
-}
-
-.open-tickets {
-    .object {
-        margin-left: 1em;
-        font-style: italic;
+    > div:last-child {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
     }
 
-    .author {
-        margin-left: 1em;
+    input[type=submit] { min-height: 44px; }
+
+    #delete-button {
+        color: $color_link75 !important;
+        background: $color_primary5;
     }
 }

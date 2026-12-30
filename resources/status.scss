@@ -1,44 +1,27 @@
-.AB {
-    background-color: rgba(156, 163, 175, 0.15);
-    color: #6b7280;
-}
+@use "vars" as *;
 
+// The colour groups are explained next to $status_good in vars-common.scss.
 .AC {
-    background-color: rgba(34, 197, 94, 0.12);
-    color: #16a34a;
+    background-color: $status_good;
+    color: $status_on;
 }
 
 ._AC {
-    background-color: rgba(132, 204, 22, 0.12);
-    color: #65a30d;
+    background-color: #b9e8c5;
+    color: $status_warn_on;
 }
 
 .WA {
-    background-color: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
+    background-color: $status_bad;
+    color: $status_on;
 }
 
-.TLE, .MLE {
-    background-color: rgba(245, 158, 11, 0.1);
-    color: #d97706;
+.TLE, .MLE, .OLE, .IR, .RTE, .OTH, .CE, .IE {
+    background-color: $status_warn;
+    color: $status_warn_on;
 }
 
-.OLE, .IR, .RTE, .OTH {
-    background-color: rgba(249, 115, 22, 0.1);
-    color: #ea580c;
-}
-
-.CE {
-    background-color: rgba(148, 163, 184, 0.12);
-    color: #64748b;
-}
-
-.IE {
-    background-color: rgba(220, 38, 38, 0.12);
-    color: #dc2626;
-}
-
-.QU, .G {
-    background: rgba(59, 130, 246, 0.06);
-    color: #3b82f6;
+.AB, .QU, .G {
+    background-color: $color_status_none;
+    color: $color_status_none_on;
 }

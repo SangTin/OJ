@@ -33,9 +33,10 @@
 
     #content-right {
         flex: 1;
-        max-width: 12.5em;
-        padding-left: 1.5em;
-        padding-top: 1em;
+        flex: none;
+        width: 298px;
+        box-sizing: border-box;
+        padding-left: 48px;
 
         .info-float {
             float: none;
@@ -53,29 +54,88 @@
         width: 100% !important;
         position: static !important;
         box-sizing: border-box;
+        padding: 0;
+        margin-bottom: 20px;
     }
 }
 
 a.view-pdf {
-    padding-top: 0.6em;
-    display: inline-block;
+    font-weight: 500;
+    white-space: nowrap;
+
+    .pdf-icon {
+        display: none;
+    }
 }
 
 .problem-title {
-    display: -webkit-box;
-    display: -webkit-flex;
-    display: -ms-flexbox;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+
+    h2 {
+        font-size: 2.3em;
+        overflow-wrap: anywhere;
+    }
+
+    .button.clarify {
+        margin-left: 0 !important;
+    }
+
+    .title-state {
+        display: block;
+        font-size: 1.9em;
+    }
 
     .spacer {
         display: inline-block;
         flex: 1 1 1px;
     }
+
+    // Keep a long title on the line of its solved icon
+    @media (max-width: 760px) {
+        h2 {
+            font-size: 1.9em;
+            max-width: calc(100% - 48px);
+        }
+
+        .spacer {
+            display: none;
+        }
+    }
 }
 
 .info-float .fa {
-    color: $color_primary100;
     padding-right: 0.2em;
+}
+
+// The column next to a statement
+#content-right:not(.problems):not(.submission) .info-float {
+    display: flex;
+    flex-direction: column;
+
+    > div:not([class]) > a, .manage-links a {
+        display: inline-block;
+        padding: 5px 0;
+        font-weight: 500;
+    }
+
+    > .button.full {
+        font-size: 1.13em;
+        margin-bottom: 8px;
+    }
+
+    // The first and last rules only repeat the space around them
+    hr {
+        width: 100%;
+        margin: 10px 0;
+        padding: 0 !important;
+    }
+
+    > hr:first-of-type {
+        display: none;
+    }
 }
 
 #problem-types, #allowed-langs {

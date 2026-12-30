@@ -10449,6 +10449,14 @@ msgstr "Output mẫu mong đợi. Hiển thị cho người dùng cạnh output 
 msgid "Page not found. You have been returned to the current page."
 msgstr "Không tìm thấy trang. Bạn đã được đưa về trang hiện tại."
 
+#: templates/base_modern.html
+msgid "Classic UI"
+msgstr "Giao diện cũ"
+
+#: templates/base_modern.html
+msgid "Menu"
+msgstr "Menu"
+
 msgid "Toggle theme"
 msgstr "Đổi giao diện sáng/tối"
 
@@ -11351,3 +11359,45 @@ msgstr "Không thể làm bài này trong phòng thi."
 
 msgid "The judge is busy grading. Please try again in a moment."
 msgstr "Máy chấm đang bận chấm bài. Vui lòng thử lại sau ít phút."
+
+msgid "Filters"
+msgstr "Bộ lọc"
+
+msgid "Total AC"
+msgstr "Tổng AC"
+
+msgid "Other errors"
+msgstr "Lỗi khác"
+
+msgid "Time limit"
+msgstr "Giới hạn thời gian"
+
+msgid "Memory limit"
+msgstr "Giới hạn bộ nhớ"
+
+msgid "In the exam room"
+msgstr "Trong phòng thi"
+
+msgid "The clock is still running."
+msgstr "Đồng hồ vẫn đang chạy."
+
+msgid "Table of Contents"
+msgstr "Mục lục"
+
+msgid "Google"
+msgstr "Google"
+
+msgid "Facebook"
+msgstr "Facebook"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "Open"
+msgstr "Đang mở"
+
+msgid "Closed"
+msgstr "Đã đóng"
+
+msgid "Useful"
+msgstr "Hữu ích"
