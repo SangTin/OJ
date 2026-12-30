@@ -118,6 +118,8 @@
 
             function on_language_change() {
                 obj = document.getElementById('id_language');
+                // No form without test data or a judge
+                if (!obj) return;
                 fileonly = obj.options[obj.selectedIndex].getAttribute('data-fileonly');
                 if (fileonly == 'True') {
                     if (!$('#editor').hasClass('hidden')) {

@@ -47,6 +47,8 @@
             var mainMartor   = $(obj);
             var field_name   = mainMartor.data('field-name');
             var textareaId   = $('#id_' + field_name);
+            // The field may have an id of its own
+            if (!textareaId.length) textareaId = mainMartor.find('textarea[name="' + field_name + '"]');
             var editorId     = 'martor-' + field_name;
             var editor       = ace.edit(editorId);
             var editorConfig = JSON.parse(textareaId.data('enable-configs').replace(/'/g, '"'));
@@ -902,6 +904,8 @@
 
     if ('django' in window && 'jQuery' in window.django)
         django.jQuery(document).on('formset:added', function (event) {
+            // Raised for the whole page when a row has no editor
+            if (!event.target.id) return;
             $(event.target).find('.main-martor').each(function () {
                 var id = event.target.id;
                 id = id.substr(id.lastIndexOf('-') + 1);
