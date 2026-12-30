@@ -159,7 +159,7 @@
         <p class="tm-confirm-message"></p>
         <p class="tag-dialog-error errornote" style="display: none;"></p>
         <div class="tag-dialog-actions">
-            <a class="button tm-confirm-cancel">{{ _('Cancel') }}</a>
+            <a class="button tm-confirm-cancel{% if IS_MODERN_UI %} secondary{% endif %}">{{ _('Cancel') }}</a>
             <a class="button tm-confirm-ok">{{ _('Delete') }}</a>
         </div>
     </div>

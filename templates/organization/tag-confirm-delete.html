@@ -15,7 +15,7 @@
             <p>{{ _('It will be removed from %(count)d problem(s).', count=problem_count) }}</p>
         {% endif %}
         <div style="display: flex; justify-content: flex-end;">
-            <a href="{{ url('organization_tag_list', organization.slug) }}" class="button">{{ _('Cancel') }}</a>
+            <a href="{{ url('organization_tag_list', organization.slug) }}" class="button{% if IS_MODERN_UI %} secondary{% endif %}">{{ _('Cancel') }}</a>
             <button class="submit-bar" type="submit" style="margin-left: 0.5em;">{{ _('Delete') }}</button>
         </div>
     </form>

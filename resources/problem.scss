@@ -190,7 +190,8 @@
         }
     }
 
-    #filter-form {
+    // Other pages have a form with this name too, but without the button that opens the rest
+    #filter-form:has(.filter-toggle) {
         margin: 0;
 
         // Measured while hidden, so the script gets their width wrong
@@ -824,9 +825,10 @@ ul.problem-list {
 }
 
 #content-body:has(#case-table) ul.errorlist { background: $color_danger25; color: $color_danger100; }
-#upload-dialog, #build-test-data-dialog { background: $color_pageBg; color: $color_primary100; }
+#upload-dialog, #build-test-data-dialog { background: $color_pageBg; color: $color_primary100; box-sizing: border-box; }
 #build-test-data-count, #build-test-data-file-list li.build-more-label { color: $color_primary50; }
 #build-test-data-file-list { background: $color_primary10; border: 1px solid $color_primary25; }
+#build-test-data-file-list:empty { display: none; }
 #build-drop-zone {
     border: 2px dashed $color_primary33;
     color: $color_primary50;

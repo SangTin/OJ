@@ -722,11 +722,6 @@ form.contest-join-pseudotab {
         width: 100% !important;
     }
 
-    // Also as wide as the box while nothing is chosen, or the hint is cut
-    .select2-search--inline:first-child, .select2-search--inline:first-child .select2-search__field {
-        width: 100% !important;
-    }
-
     // The list is always open with this box, so it is laid out inside it instead of over the page
     > .select2-container--open:last-child {
         position: static !important;
@@ -795,9 +790,54 @@ form.contest-join-pseudotab {
     }
 
     // Contest list - uses .table-responsive from table.scss
+    // One contest is one block, so the button to join is on the screen
     .contest-list {
+        thead {
+            display: none;
+        }
+
+        tr {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px 12px;
+            height: auto !important;
+            padding: 10px 0;
+            border-bottom: 1px solid $color_primary25;
+        }
+
         td {
-            vertical-align: middle !important;
+            width: auto !important;
+            padding: 0;
+            border: 0;
+            text-align: left;
+
+            &:first-child {
+                flex: 1 0 100%;
+            }
+
+            &:not(:first-child) {
+                min-width: 0;
+            }
+
+            // No tags
+            &:nth-child(2):not(:has(*)) {
+                display: none;
+            }
+
+            &:has(form) {
+                margin-left: auto;
+            }
+
+            // The heading of this column is gone
+            > a[href*="/ranking"]::before {
+                content: "\f0c0  ";
+                font-family: FontAwesome;
+            }
+        }
+
+        .ctag-wrap {
+            justify-content: flex-start;
         }
 
         .time-left {
@@ -821,11 +861,6 @@ form.contest-join-pseudotab {
         .contest-list-title {
             font-size: 0.95em;
         }
-    }
-
-    // Filter controls
-    #filter-by-organization-button {
-        width: 100%;
     }
 
 }
@@ -857,7 +892,7 @@ form.contest-join-pseudotab {
         font-size: 11px;
 
         .user-name {
-            min-width: 8em;
+            min-width: 12em;
         }
 
         .user-main {

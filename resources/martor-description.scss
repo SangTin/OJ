@@ -246,9 +246,11 @@ body.overflow {
 
     .buttons {
         flex-wrap: wrap;
+        justify-content: flex-start;
         box-shadow: none;
 
         > .button {
+            flex: none;
             width: 32px;
             padding: 9px 0;
             background: transparent !important;

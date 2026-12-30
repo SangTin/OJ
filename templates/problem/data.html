@@ -1224,7 +1224,7 @@
             <p id="build-test-data-count">{{ _('No files selected') }}</p>
             <ul id="build-test-data-file-list"></ul>
             <div class="build-footer">
-                <button type="button" id="btn-build-cancel" class="button">{{ _('Cancel') }}</button>
+                <button type="button" id="btn-build-cancel" class="button{% if IS_MODERN_UI %} secondary{% endif %}">{{ _('Cancel') }}</button>
                 <button type="button" id="btn-build-upload" class="button" disabled>{{ _('Build & Upload ZIP') }}</button>
             </div>
             <input type="file" id="build-files-input" multiple accept=".in,.inp,.out,.ok,.ans,.a,.txt" style="display: none;">

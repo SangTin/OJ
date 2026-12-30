@@ -6,6 +6,18 @@
     max-width: 100%;
 }
 
+.select2-selection--multiple .select2-search--inline {
+    // While nothing is chosen the hint has the whole field, also when the script measured it hidden
+    &:first-child, &:first-child .select2-search__field {
+        width: 100% !important;
+    }
+
+    // The field around it shows the focus already
+    .select2-search__field:focus {
+        outline: 0;
+    }
+}
+
 .select2-container .select2-selection__placeholder {
     color: $color_primary50 !important;
 }

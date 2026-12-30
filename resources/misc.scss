@@ -359,3 +359,39 @@ button.btn-danger, .btn-danger-bulk {
         flex-wrap: wrap;
     }
 }
+
+// The reason somebody gives to join, next to columns that are always short
+.reason {
+    min-width: 14em;
+}
+
+.panes .pane .button.full {
+    margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+    // The page leaves wide margins around the statements
+    #content-body .content-description:has(> .problem_container) {
+        width: 100% !important;
+    }
+}
+
+tr[id^=request-] td:nth-child(2) {
+    white-space: nowrap;
+}
+
+#edit-notes {
+    width: min(480px, 84vw);
+
+    textarea {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 10px;
+    }
+}
+
+// The problems of a contest: room to read what is picked, the table scrolls
+#form_set select[id$=-problem] + .select2 {
+    min-width: 11em;
+}

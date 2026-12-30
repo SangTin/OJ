@@ -71,13 +71,34 @@
     box-sizing: border-box;
 }
 
-.form-table td {
-    text-align: left;
+.table.form-table > tbody > tr {
+    > th, > td {
+        padding-right: 0;
+        padding-left: 0;
+        text-align: left;
+    }
+
+    // The line belongs below the field, not between it and its name
+    @media (max-width: 760px) {
+        > th {
+            border: 0;
+        }
+
+        > td > a {
+            display: block;
+            margin: 6px 0 0 !important;
+        }
+    }
 }
 
 .required th::after {
     content: "*";
     color: $color_score_bad;
+}
+
+// The help below a field starts a line of its own anyway
+br:has(+ .helptext) {
+    display: none;
 }
 
 .helptext, .form-area p.help {

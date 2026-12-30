@@ -144,7 +144,7 @@
                 {label: '512 MB', kb: 524288},
             ];
             var $memInput = $('#id_memory_limit');
-            var $btnGroup = $('<span style="margin-left:6px;white-space:nowrap;"></span>');
+            var $btnGroup = $('<span style="{% if IS_MODERN_UI %}display:block;margin-top:6px{% else %}margin-left:6px{% endif %};white-space:nowrap;"></span>');
             memPresets.forEach(function(p) {
                 $('<button type="button" class="button" style="display:inline-block;margin-right:3px;padding:1px 7px;font-size:0.8em;">' + p.label + '</button>')
                     .on('click', function() { $memInput.val(p.kb); })

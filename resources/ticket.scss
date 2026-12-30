@@ -56,6 +56,7 @@ form#ticket-form {
         aside { grid-column: 2; grid-row: 1; }
     }
     label { font-style: normal; font-weight: 600; }
+    #notification-box, .filter-check { display: flex; align-items: baseline; gap: 6px; margin: 0 0 6px; }
     .filter-select2 label { display: block; margin: 14px 0 6px; }
 }
 

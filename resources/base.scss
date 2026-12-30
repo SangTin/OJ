@@ -350,4 +350,11 @@ math {
 
 #content > hr {
     margin: 8px 0 14px;
+    // Runs below what floats beside the title instead of stopping at it
+    overflow: visible;
+}
+
+// The band already ends the title
+#content > .tabs + hr {
+    display: none;
 }

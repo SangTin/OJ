@@ -60,7 +60,7 @@
             <p id="individual-count" hidden><strong></strong> {{ _('students have their own settings') }}</p>
             <div class="monitor-buttons">
                 <span class="monitor-message" role="status"></span>
-                <button class="button">{{ _('Close') }}</button>
+                <button class="button{% if IS_MODERN_UI %} secondary{% endif %}">{{ _('Close') }}</button>
             </div>
         </form>
     </dialog>
@@ -87,7 +87,7 @@
                 <span class="monitor-message" role="status"></span>
                 <button type="button" class="button" id="clear-settings">{{ _('Remove all individual settings') }}</button>
                 <button type="button" class="button" id="save-settings">{{ _('Save') }}</button>
-                <button class="button">{{ _('Close') }}</button>
+                <button class="button{% if IS_MODERN_UI %} secondary{% endif %}">{{ _('Close') }}</button>
             </div>
         </form>
     </dialog>

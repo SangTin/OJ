@@ -181,6 +181,12 @@ img.user-gravatar { display: block; border-radius: $widget_border_radius; }
 
     .pp-weighted {
         color: $color_primary50;
+
+        @media (max-width: 760px) {
+            max-width: 7em;
+            margin-left: auto;
+            white-space: normal;
+        }
     }
 
     div.sub-pp {
@@ -341,6 +347,11 @@ img.user-gravatar { display: block; border-radius: $widget_border_radius; }
 
     h3 i {
         display: none;
+    }
+
+    .blog-sidebar > a {
+        display: block;
+        margin-bottom: 14px;
     }
 
     .blog-sidebar .sidebox {

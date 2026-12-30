@@ -224,11 +224,6 @@ label[for="language"], label[for="status"], label[for="organization"] {
             display: block;
         }
     }
-
-    // The list itself comes before the numbers about it
-    #statistics-table {
-        display: none;
-    }
 }
 
 .submission-contest {
@@ -295,6 +290,29 @@ label[for="language"], label[for="status"], label[for="organization"] {
 
         @media (max-width: 760px) {
             padding: 8px 4px;
+            font-size: 13px;
+        }
+    }
+
+    // The name and the result of a case on one line, its numbers on the next
+    @media (max-width: 760px) {
+        .case-row {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 1px solid $color_primary25;
+
+            td {
+                border: 0;
+                padding: 4px 8px 6px 0;
+
+                &:first-child {
+                    white-space: nowrap;
+                }
+
+                &:nth-child(2) {
+                    flex: 1 1 60%;
+                }
+            }
         }
     }
 

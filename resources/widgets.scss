@@ -69,6 +69,17 @@
     }
 }
 
+// Leaves things as they are: next to the button that does the work it stays quiet
+.button.secondary:not(:disabled) {
+    color: $color_link75 !important;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px $color_primary33;
+
+    &:hover {
+        background: $color_primary10;
+    }
+}
+
 .inline-button {
     display: inline;
     vertical-align: top;
