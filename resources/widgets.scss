@@ -30,10 +30,10 @@
     white-space: nowrap;
     font-family: inherit;
     font-weight: 600;
-    line-height: 1.5;
+    line-height: 1.25;
     background: $color_button;
     border-radius: $widget_border_radius;
-    padding: 8px 16px;
+    padding: 7px 14px;
     display: inline-block;
     border: 0;
     text-align: center;
@@ -51,8 +51,13 @@
     }
 
     &.full {
-        padding: 10px 0;
+        padding: 9px 0;
         display: block;
+    }
+
+    // Large enough for a finger
+    @media (max-width: 760px) {
+        line-height: 1.5;
     }
 
     &.disabled {
@@ -204,7 +209,7 @@ textarea {
     position: relative;
     align-items: flex-end;
     gap: 0 24px;
-    margin-bottom: 28px;
+    margin-bottom: 16px;
     border-bottom: 0;
     color: $brand_on;
 
@@ -226,8 +231,8 @@ textarea {
 
     h2 {
         flex: 1 1 300px;
-        padding: 24px 0 14px;
-        font-size: 2.15em;
+        padding: 10px 0 9px;
+        font-size: 2em;
         line-height: 1.25;
         color: inherit;
         overflow-wrap: anywhere;
@@ -262,26 +267,13 @@ textarea {
 
 // Pages that list things: the sea of the logo under the title, its lighthouse just left of the tabs
 #content > .list-band {
-    min-height: 128px;
-
     &::before {
         background: $color_band url($path_to_root + '/band/waves.svg') repeat-x center bottom;
     }
 
     h2 {
         flex: 0 1 auto;
-        padding: 30px 0 36px;
-        font-size: 2.5em;
-        line-height: 1.15;
-    }
-
-    @media (max-width: 760px) {
-        min-height: 0;
-
-        h2 {
-            padding: 24px 0 14px;
-            font-size: 2.15em;
-        }
+        padding: 10px 0 13px;
     }
 }
 
@@ -294,15 +286,16 @@ textarea {
     > div {
         height: 100%;
         // The gulls keep clear of the lighthouse, and each goes when there is no room for it
-        background: url($path_to_root + '/band/lighthouse.svg') no-repeat right bottom;
+        background: url($path_to_root + '/band/lighthouse.svg') no-repeat right bottom / auto 100%;
 
         @container (min-width: 440px) {
             background-image: url($path_to_root + '/band/lighthouse.svg'), url($path_to_root + '/band/gulls.svg');
-            background-position: right bottom, right 270px top 24px;
+            background-position: right bottom, right 170px top 12px;
+            background-size: auto 100%, 72px;
         }
 
         // Also when the tabs went to a line of their own, which cuts the picture
-        @container (max-width: 250px) or (max-height: 120px) {
+        @container (max-width: 150px) or (max-height: 50px) {
             background: none;
         }
     }
@@ -623,11 +616,11 @@ a.close {
 .sidebox {
     background: $color_primary10;
     border-radius: 8px;
-    padding: 18px 20px 20px;
-    margin-bottom: 20px;
+    padding: 14px 16px 16px;
+    margin-bottom: 16px;
 
     h3 {
-        padding: 0 0 10px;
+        padding: 0 0 8px;
         color: $color_primary100;
         font-size: 1.13em;
         font-weight: 700;

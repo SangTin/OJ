@@ -2,7 +2,7 @@
 
 #blog-container {
     overflow-wrap: anywhere;
-    margin-top: 20px;
+    margin-top: 10px;
 
     .sidebox:not(:has(> .sidebox-ongoing-contest)) {
         padding: 0;
@@ -42,7 +42,7 @@
 }
 
 .blog-content .post, .magazine-card {
-    padding: 24px 0;
+    padding: 14px 0;
     border-bottom: 1px solid $color_primary25;
     overflow-wrap: anywhere;
 
@@ -79,7 +79,7 @@
         align-items: baseline;
         flex-wrap: wrap;
         gap: 4px 10px;
-        margin-top: 6px;
+        margin-top: 2px;
         color: $color_primary50;
         font-size: 14px;
     }
@@ -93,11 +93,37 @@
 
 .blog-content .blog-body {
     margin-left: 40px;
-    font-size: 16px;
     display: flow-root;
 
     > :last-child {
         margin-bottom: 0 !important;
+    }
+}
+
+// Closes a post in the list: its author, date and comments
+.blog-content .post {
+    border-bottom: 0;
+
+    > .meta .time {
+        display: flow-root;
+        margin-top: 14px;
+        padding: 5px 12px;
+        border: 1px solid $color_primary25;
+        border-radius: $widget_border_radius;
+        color: $color_primary50;
+        font-size: 14px;
+    }
+
+    .comment-data {
+        margin-left: 10px;
+
+        a {
+            font-weight: 600;
+        }
+
+        i {
+            margin-right: 5px;
+        }
     }
 }
 
@@ -113,13 +139,14 @@
 }
 
 .blog-sidebar .blog-sidebox {
-    margin-bottom: 28px;
+    margin-bottom: 18px;
+    line-height: 1.35;
 
     h3 { font-size: 1.27em; }
     ul { list-style: none; margin: 0; padding: 0; }
 
     li, .contest {
-        padding: 9px 0;
+        padding: 5px 0;
         border-bottom: 1px solid $color_primary25;
     }
 
@@ -147,14 +174,14 @@
         margin: 0;
         font-variant-numeric: tabular-nums;
 
-        th, td { text-align: center; padding: 8px 4px; }
+        th, td { text-align: center; padding: 6px 4px; }
         .username, .user-name, .left { text-align: left; }
         .right { text-align: right; }
     }
 }
 
 .post-heading {
-    margin-top: 30px;
+    margin-top: 16px;
     overflow-wrap: anywhere;
 
     > div:last-child {
@@ -164,7 +191,7 @@
         align-items: center;
     }
 
-    h2 { font-size: 2.15em; }
+    h2 { font-size: 2em; line-height: 1.25; }
     .time { width: 100%; }
     .title-line-action { margin: 0 0 0 auto; font-size: 14px; }
 }
@@ -181,7 +208,6 @@
 
 .post-full .body {
     max-width: 820px;
-    font-size: 16px;
     overflow-wrap: anywhere;
 }
 

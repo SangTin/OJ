@@ -337,14 +337,15 @@ math {
 
 // Pages whose title has no tabs, and so no band
 #content > h2, #content > .problem-title {
-    margin-top: 30px;
+    margin-top: 16px;
 }
 
 #content > h2 {
     display: block !important;
-    font-size: 2.15em;
+    font-size: 2em;
+    line-height: 1.25;
 }
 
 #content > hr {
-    margin: 12px 0 20px;
+    margin: 8px 0 14px;
 }

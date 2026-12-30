@@ -1,8 +1,7 @@
 @use "vars" as *;
 
 @mixin content-description {
-    line-height: 1.7;
-    font-size: 1.13em;
+    line-height: 1.5;
 
     p {
         margin: 1em 0 !important;

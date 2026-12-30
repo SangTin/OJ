@@ -15,7 +15,8 @@
     display: flex;
     align-items: center;
     gap: 18px;
-    padding: 9px 0;
+    padding: 5px 0;
+    line-height: 1.25;
     border-bottom: 1px solid $color_primary25;
 
     // The result has the colour of its group, see status.scss
@@ -23,12 +24,11 @@
         flex: none;
         box-sizing: border-box;
         width: 128px;
-        min-height: 58px;
+        min-height: 46px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 2px;
-        padding: 6px 8px;
+        padding: 3px 8px;
         border-radius: $widget_border_radius;
         text-align: center;
         font-variant-numeric: tabular-nums;
@@ -131,21 +131,18 @@
     border-radius: 3px;
 }
 
-#status-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+#status-graph {
+    height: 170px;
 
-    li {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 5px 0;
+    // Read by the script that draws the chart
+    .panel {
+        background: $color_primary10;
     }
+}
 
-    .name {
-        flex: 1;
-    }
+#statistics-table .total {
+    margin-top: 10px;
+    text-align: center;
 }
 
 .sub-prop .fa {

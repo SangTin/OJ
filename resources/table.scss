@@ -142,7 +142,7 @@
     th {
         color: $color_primary50;
         border-bottom: 1px solid $color_primary50;
-        padding: 8px 10px 10px;
+        padding: 6px 10px 7px;
         vertical-align: bottom;
         text-align: center;
         white-space: nowrap;
@@ -156,7 +156,8 @@
 
     td {
         border-bottom: 1px solid $color_primary25;
-        padding: 11px 10px;
+        padding: 7px 10px;
+        line-height: 1.25;
         vertical-align: middle;
         text-align: center;
         font-variant-numeric: tabular-nums;
@@ -164,7 +165,7 @@
 
     // The name of a row, not of a column
     tbody th {
-        padding: 11px 10px;
+        padding: 7px 10px;
         border-bottom-color: $color_primary25;
         vertical-align: middle;
         text-align: left;
