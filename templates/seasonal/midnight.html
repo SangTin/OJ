@@ -1,0 +1,20 @@
+{# On 31 December: a page left open bursts into confetti when the New Year comes. The server says how long to wait. #}
+<template id="midnight-confetti">{% include "seasonal/confetti.html" %}</template>
+<script>
+    (function () {
+        var midnight = Date.now() + {{ ms_to_new_year }};
+
+        function burst() {
+            // A computer that slept through midnight, or a tab opened again much later, has missed it.
+            if (Date.now() - midnight > 60000) return;
+            if (document.hidden) return document.addEventListener('visibilitychange', burst, {once: true});
+            var box = document.createElement('div');
+            box.appendChild(document.getElementById('midnight-confetti').content.cloneNode(true));
+            document.body.appendChild(box);
+            setTimeout(function () { box.remove(); }, 6000);
+            try { sessionStorage.setItem('new_year_confetti', '1'); } catch (e) {}
+        }
+
+        setTimeout(burst, {{ ms_to_new_year }});
+    })();
+</script>

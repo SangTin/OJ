@@ -1,8 +1,9 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
+from django.conf import settings
 from django.core.cache import cache
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -122,3 +123,27 @@ class SeasonTest(TestCase):
         config.value = 'mid-autumn'
         config.save()
         self.assertContains(self.page(2027, 2, 6, url='problem_list'), 'data-scene="mid-autumn"')
+
+    @override_settings(DEFAULT_USER_TIME_ZONE=settings.TIME_ZONE)
+    def test_confetti_at_midnight_on_pages_open_since_new_year_eve(self):
+        midnight = 'id="midnight-confetti"'
+        for version in ('classic', 'modern'):
+            self.client.cookies['vnoj_ui_version'] = version
+            for url in ('home', 'problem_list'):
+                with self.subTest(version=version, url=url):
+                    page = self.page(2026, 12, 31, url=url)
+                    self.assertContains(page, midnight, 1)
+                    self.assertContains(page, 'setTimeout(burst, %d)' % (12 * 3600 * 1000))
+                    for day in ((2026, 12, 30), (2027, 1, 1)):
+                        self.assertNotContains(self.page(*day, url=url), midnight)
+        MiscConfig.objects.create(key=SEASON_CONFIG_KEY, value='off')
+        self.assertNotContains(self.page(2026, 12, 31), midnight)
+
+    def test_no_confetti_at_midnight_in_a_contest(self):
+        user = create_user('student')
+        start = timezone.make_aware(datetime(2026, 12, 31, 11))
+        contest = create_contest('exam', is_visible=True, start_time=start, end_time=start + timedelta(hours=14))
+        user.profile.current_contest = create_contest_participation(contest, user.profile, real_start=start)
+        user.profile.save()
+        self.client.force_login(user)
+        self.assertNotContains(self.page(2026, 12, 31), 'id="midnight-confetti"')

@@ -378,6 +378,7 @@
     <div id="nav-shadow"></div>
 </nav>
 {% if season and request.path == url('home') %}{% include "seasonal/home-" ~ season ~ ".html" %}{% endif %}
+{% if ms_to_new_year %}{% include "seasonal/midnight.html" %}{% endif %}
 {% if request.in_contest %}
     {% set current_contest = request.participation.contest %}
     <div id="contest-info">

@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -41,11 +41,19 @@ def season_of(day):
     return None
 
 
+def ms_to_new_year(now):
+    if (now.month, now.day) != (12, 31):
+        return None
+    midnight = timezone.make_aware(datetime.combine(date(now.year + 1, 1, 1), time()))
+    return int((midnight - now).total_seconds() * 1000)
+
+
 def seasonal_theme(request):
     # Nothing should distract users from a contest.
     if getattr(request, 'participation', None):
         return {'season': None, 'band_scene': None}
-    today = timezone.localdate()
+    now = timezone.localtime()
+    today = now.date()
     choice = request.misc_config[SEASON_CONFIG_KEY]
     if choice == 'off':
         season = scene = None
@@ -54,4 +62,9 @@ def seasonal_theme(request):
         # On an ordinary day the band follows the clock of the reader: day, dusk, night.
         scene = season or 'clock'
     # In the second half of a year, New Year means the next one.
-    return {'season': season, 'band_scene': scene, 'season_year': today.year + (today.month > 6)}
+    return {
+        'season': season,
+        'band_scene': scene,
+        'season_year': today.year + (today.month > 6),
+        'ms_to_new_year': None if choice == 'off' else ms_to_new_year(now),
+    }

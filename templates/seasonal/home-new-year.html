@@ -1,41 +1,5 @@
-<style>
-    .confetti {
-        position: fixed;
-        inset: 0;
-        z-index: 400;
-        overflow: hidden;
-        pointer-events: none;
-    }
-
-    .confetti i {
-        position: absolute;
-        bottom: 0;
-        width: 8px;
-        height: 14px;
-        border-radius: 2px;
-        opacity: 0;
-        animation: confetti 4s linear both;
-    }
-
-    @keyframes confetti {
-        0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
-        35% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(400deg); animation-timing-function: ease-in; }
-        80% { opacity: 1; }
-        100% { opacity: 0; transform: translate(calc(var(--x) * 1.2), 20px) rotate(1100deg); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .confetti { display: none; }
-    }
-</style>
-{# Two bursts from the bottom corners, once per visit. #}
-<div class="confetti" aria-hidden="true">
-    {% set colors = ['#ffc83d', '#ff5d73', '#35b6a4', '#4a8fe7', '#9a6be0'] %}
-    {% for n in range(56) %}
-        {% set right = n % 2 %}
-        <i style="{{ 'right' if right else 'left' }}: 0; background: {{ colors[n % 5] }}; --x: {{ '-' if right else '' }}{{ 3 + (n * 29) % 46 }}vw; --y: -{{ 35 + (n * 37) % 58 }}vh; animation-delay: {{ (n * 13) % 40 }}0ms;"></i>
-    {% endfor %}
-</div>
+{# Once per visit. #}
+{% include "seasonal/confetti.html" %}
 <script>
     (function () {
         try {
