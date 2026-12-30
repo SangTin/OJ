@@ -1,0 +1,13 @@
+{# Drawn in the units of icons/logo.svg: the full moon on the "o", the lit lighthouse and a star lantern. #}
+{% from "seasonal/star-lantern.html" import star_lantern %}
+<svg class="season-logo" viewBox="0 0 1092 384" aria-hidden="true"
+     style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;">
+    <path fill="#ffd45e" d="M307 185h44v24h-44z"/>
+    <g fill="none" stroke="#ffb71f" stroke-width="13" stroke-linecap="round">
+        <path d="M234 180L288 193M234 213L288 201M374 193L430 179M374 201L430 213"/>
+    </g>
+    <circle cx="556" cy="101" r="57" fill="#ffd45e" stroke="#f2a900" stroke-width="8"/>
+    <path fill="#f0b93a" d="M534 62a15 15 0 1 0 .1 0ZM578 98a19 19 0 1 0 .1 0ZM540 118a10 10 0 1 0 .1 0Z"/>
+    <path stroke="#9a6a3a" stroke-width="13" stroke-linecap="round" d="M1108 50L1100 150"/>
+    {{ star_lantern('translate(1112 -22) rotate(6) scale(5.2)') }}
+</svg>

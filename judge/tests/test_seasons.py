@@ -8,11 +8,14 @@ from django.utils import timezone
 
 from judge.models import MiscConfig
 from judge.models.tests.util import create_contest, create_contest_participation, create_user
-from judge.utils.seasons import SEASON_CHOICES, SEASON_CONFIG_KEY, scene_of, season_of
+from judge.utils.seasons import SEASON_CHOICES, SEASON_CONFIG_KEY, season_of
 
-LOGO = {'christmas': 'class="christmas-hat"', 'new-year': 'class="season-logo"', 'tet': 'class="season-logo"'}
-FALLING = {'christmas': 'class="snow"', 'new-year': 'class="confetti"', 'tet': 'class="blossoms"'}
-STAND = {'christmas': 'class="snowman"', 'new-year': 'class="season-stand"', 'tet': 'class="season-stand"'}
+LOGO = {'christmas': 'class="christmas-hat"', 'new-year': 'class="season-logo"', 'tet': 'class="season-logo"',
+        'mid-autumn': 'class="season-logo"'}
+FALLING = {'christmas': 'class="snow"', 'new-year': 'class="confetti"', 'tet': 'class="blossoms"',
+           'mid-autumn': 'class="lanterns"'}
+STAND = {'christmas': 'class="snowman"', 'new-year': 'class="season-stand"', 'tet': 'class="season-stand"',
+         'mid-autumn': 'class="season-stand"'}
 GREETING = 'class="greeting"'
 
 
@@ -23,18 +26,11 @@ class CalendarTest(SimpleTestCase):
             ((2027, 1, 1), 'new-year'), ((2027, 1, 3), 'new-year'), ((2027, 1, 4), None),
             ((2027, 1, 28), None), ((2027, 1, 29), 'tet'), ((2027, 2, 6), 'tet'), ((2027, 2, 15), 'tet'),
             ((2027, 2, 16), None), ((2028, 1, 26), 'tet'), ((2027, 6, 25), None), ((2099, 2, 6), None),
+            ((2027, 9, 9), None), ((2027, 9, 10), 'mid-autumn'), ((2027, 9, 15), 'mid-autumn'),
+            ((2027, 9, 16), 'mid-autumn'), ((2027, 9, 17), None), ((2099, 9, 15), None),
         ):
             with self.subTest(day=day):
                 self.assertEqual(season_of(date(*day)), season)
-
-    def test_scenes(self):
-        for day, scene in (
-            ((2026, 12, 25), 'christmas'), ((2027, 1, 1), 'new-year'), ((2027, 2, 6), 'tet'), ((2027, 9, 9), None),
-            ((2027, 9, 10), 'mid-autumn'), ((2027, 9, 15), 'mid-autumn'), ((2027, 9, 16), 'mid-autumn'),
-            ((2027, 9, 17), None), ((2099, 9, 15), None),
-        ):
-            with self.subTest(day=day):
-                self.assertEqual(scene_of(date(*day)), scene)
 
 
 class SeasonTest(TestCase):
@@ -56,14 +52,15 @@ class SeasonTest(TestCase):
         for version in ('classic', 'modern'):
             self.client.cookies['vnoj_ui_version'] = version
             for day, season in (((2026, 12, 25), 'christmas'), ((2027, 1, 1), 'new-year'), ((2027, 2, 6), 'tet'),
-                                ((2027, 6, 25), None)):
+                                ((2027, 9, 15), 'mid-autumn'), ((2027, 6, 25), None)):
                 with self.subTest(version=version, season=season):
                     page = self.page(*day)
                     self.assertEqual(page.context['IS_MODERN_UI'], version == 'modern')
                     self.check(page, season)
 
     def test_only_the_logo_outside_the_home_page(self):
-        for day, season in (((2026, 12, 25), 'christmas'), ((2027, 1, 1), 'new-year'), ((2027, 2, 6), 'tet')):
+        for day, season in (((2026, 12, 25), 'christmas'), ((2027, 1, 1), 'new-year'), ((2027, 2, 6), 'tet'),
+                            ((2027, 9, 15), 'mid-autumn')):
             with self.subTest(season=season):
                 self.check(self.page(*day, url='problem_list'), season, home=False)
 
@@ -114,8 +111,6 @@ class SeasonTest(TestCase):
                 self.assertNotContains(page, clock)
         for day in (2027, 1, 1), (2028, 1, 3):
             self.assertContains(self.page(*day, url='problem_list'), """style="--year: '%d'">""" % day[0])
-        # The Mid-Autumn Festival only changes the band.
-        self.check(self.page(2027, 9, 15), None)
         page = self.page(2027, 6, 25, url='problem_list')
         self.assertNotContains(page, 'data-scene="')
         self.assertContains(page, clock)

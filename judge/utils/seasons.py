@@ -9,10 +9,9 @@ SEASONS = {
     'christmas': _('Christmas'),
     'new-year': _('New Year'),
     'tet': _('Tết'),
+    'mid-autumn': _('Mid-Autumn Festival'),
 }
-# What the band behind the title of a page can show. The Mid-Autumn Festival has no other decoration.
-SCENES = {**SEASONS, 'mid-autumn': _('Mid-Autumn Festival')}
-SEASON_CHOICES = [('', _('Follow the calendar')), ('off', _('Off')), *SCENES.items()]
+SEASON_CHOICES = [('', _('Follow the calendar')), ('off', _('Off')), *SEASONS.items()]
 
 # First day of the Vietnamese lunar year. It is counted in UTC+7, so it can differ from the Chinese one, as in 2030.
 TET_DAYS = {day.year: day for day in (
@@ -36,14 +35,10 @@ def season_of(day):
     # From about the 23rd of the last month to the 10th of the first.
     if tet and tet - timedelta(days=8) <= day <= tet + timedelta(days=9):
         return 'tet'
-    return None
-
-
-def scene_of(day):
-    festival = MID_AUTUMN_DAYS.get(day.year)
-    if festival and festival - timedelta(days=5) <= day <= festival + timedelta(days=1):
+    mid_autumn = MID_AUTUMN_DAYS.get(day.year)
+    if mid_autumn and mid_autumn - timedelta(days=5) <= day <= mid_autumn + timedelta(days=1):
         return 'mid-autumn'
-    return season_of(day)
+    return None
 
 
 def seasonal_theme(request):
@@ -54,10 +49,9 @@ def seasonal_theme(request):
     choice = request.misc_config[SEASON_CONFIG_KEY]
     if choice == 'off':
         season = scene = None
-    elif choice in SCENES:
-        season, scene = choice if choice in SEASONS else None, choice
     else:
-        # An ordinary day follows the clock of the reader: day, dusk, night.
-        season, scene = season_of(today), scene_of(today) or 'clock'
+        season = choice if choice in SEASONS else season_of(today)
+        # On an ordinary day the band follows the clock of the reader: day, dusk, night.
+        scene = season or 'clock'
     # In the second half of a year, New Year means the next one.
     return {'season': season, 'band_scene': scene, 'season_year': today.year + (today.month > 6)}
