@@ -162,7 +162,7 @@ hr {
 
 #content {
     // Not a margin: it would merge with the margin of the title
-    padding-top: 62px;
+    padding-top: 61px;
     margin: 0 auto auto;
 
     // Header
@@ -177,10 +177,15 @@ hr {
 }
 
 footer {
+    box-sizing: border-box;
+    padding: 16px;
     text-align: center;
-    height: 40px;
     border-top: 1px solid $color_primary25;
     font-size: 0.9em;
+
+    #footer-content > br:first-child {
+        display: none;
+    }
 }
 
 html {
@@ -321,7 +326,12 @@ math {
 @media (max-width: 760px) {
     #content {
         width: auto;
-        padding: 62px 16px 0;
+        padding: 61px 16px 0;
+    }
+
+    // The footer takes several lines here
+    #content-body {
+        padding-bottom: 7em;
     }
 }
 
