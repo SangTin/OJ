@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         th {
             text-align: left
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block title_row %}
@@ -14,7 +14,7 @@
 {% endblock %}
 
 {% block body %}
-    <table>
+    <table{% if IS_MODERN_UI %} class="record"{% endif %}>
         <tr>
             <th>{{ _('User:') }}</th>
             <td>{{ link_user(object.user) }}</td>

@@ -191,6 +191,8 @@ footer {
 html {
     position: relative;
     height: 100%;
+    // Short and long pages have the same width, so nothing moves from page to page
+    overflow-y: scroll;
 }
 
 a {

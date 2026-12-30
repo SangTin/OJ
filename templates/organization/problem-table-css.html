@@ -1,4 +1,4 @@
-<style>
+{% if not IS_MODERN_UI %}<style>
     /* The navbar is fixed, so an anchor jump to #problem-<code> must clear it. */
     .storage-table tr {
         scroll-margin-top: 70px;
@@ -41,4 +41,4 @@
         cursor: not-allowed;
         opacity: 0.6;
     }
-</style>
+</style>{% endif %}

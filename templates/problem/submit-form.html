@@ -82,9 +82,9 @@
     <hr>
 
     {% if not has_test_data %}
-        <span style="color: red">{{ _('This problem does not have test data.') }}</span>
+        <span{% if IS_MODERN_UI %} class="case-WA"{% else %} style="color: red"{% endif %}>{{ _('This problem does not have test data.') }}</span>
     {% elif no_judges %}
-        <span style="color: red">{{ _('No judge is available for this problem.') }}</span>
+        <span{% if IS_MODERN_UI %} class="case-WA"{% else %} style="color: red"{% endif %}>{{ _('No judge is available for this problem.') }}</span>
     {% else %}
         <div class="submit-bar">
             <span id="run-inline-msg" style="font-size: 0.85em; display: none;"></span>

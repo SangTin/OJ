@@ -37,15 +37,6 @@
     border-radius: $widget_border_radius;
 }
 
-.django-as-table {
-    text-align: left;
-
-    th {
-        vertical-align: top;
-        padding-top: 4px;
-    }
-}
-
 .centered-form {
     max-width: 800px;
     margin: auto;
@@ -105,7 +96,7 @@
     small { margin-left: 5px; }
     img, canvas { max-width: 100%; }
     .totp-code { user-select: all; }
-    .totp-qr-code img { image-rendering: pixelated; }
+    .totp-qr-code :is(img, canvas) { display: block; width: 240px; max-width: 100%; margin: 0 auto; image-rendering: pixelated; }
     button { white-space: normal; }
     :is(#form-errors, .form-errors, .form-field-error, .errorlist, .alert-danger) {
         background: $color_danger25;
@@ -149,30 +140,6 @@ label[for=judge] { display: block; font-weight: 600; margin-bottom: 4px; }
 }
 
 .table tr.marked { background: $color_success25; }
-
-.tool-form, .tool-fields {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-    overflow-wrap: anywhere;
-    .helptext { color: $color_primary50; font-size: 14px; }
-    .django-as-table { table-layout: fixed; width: 100%; }
-    th, td { text-align: left; padding: 8px 0; vertical-align: top; }
-    th { width: 25%; white-space: normal; }
-    label { font-weight: 600; font-style: normal; }
-    input, textarea, select, .select2-container { max-width: 100%; box-sizing: border-box; }
-    input:not([type=checkbox],[type=radio],[type=submit]), textarea, select { width: 100%; }
-    .errorlist { background: $color_danger25; color: $color_danger100; padding: 8px 20px; }
-    @media (max-width: 760px) {
-        &:is(table), .django-as-table, :is(.django-as-table, &):is(table) > tbody,
-        :is(.django-as-table, &):is(table) > tbody > tr,
-        :is(.django-as-table, &):is(table) > tbody > tr > :is(th,td) {
-            display: block;
-            width: 100%;
-            box-sizing: border-box;
-        }
-    }
-}
 
 .tool-fields { table-layout: fixed; }
 .balloons #contest-clartifications :is(th, td):nth-child(n+3) { text-align: left; }
@@ -251,11 +218,6 @@ label[for=judge] { display: block; font-weight: 600; margin-bottom: 4px; }
     }
 }
 
-// A label sits on the line of the text in its field
-.form-area table:not(.table) > tbody > tr > :is(th, td) {
-    vertical-align: baseline;
-}
-
 // Import of contestants on the contest form; the page sets a white box
 body #contestant-import-modal {
     .contestant-import-dialog {
@@ -332,7 +294,68 @@ body #contestant-import-modal {
     }
 }
 
-.ui-reasons .bar-row .name {
-    overflow: visible;
-    white-space: normal;
+// Short links
+.short-url-box, .shortener-detail .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.delete-confirm .warning {
+    padding: 10px 14px;
+    border-radius: $widget_border_radius;
+    background: $color_warning25;
+    color: $color_warning100;
+}
+
+button.btn-danger, .btn-danger-bulk {
+    &:not(:disabled) {
+        background: $status_bad;
+    }
+}
+
+// Archive and storage of an organization
+.storage-table {
+    tr {
+        scroll-margin-top: 70px;
+    }
+
+    :is(td, th):is(.problem-code, .problem-name), th:nth-child(-n+3) {
+        text-align: left;
+    }
+
+    .problem-code {
+        word-break: break-all;
+    }
+}
+
+.bulk-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.btn-archive-disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+// The page draws its labels from these colours
+#content .tag-manager {
+    --tm-muted: #{$color_primary50};
+    --tm-chip-bg: #{$color_primary10};
+    --tm-chip-border: #{$color_primary25};
+    --tm-chip-text: #{$color_primary100};
+    --tm-badge-border: #{$color_primary25};
+    --tm-badge-text: #{$color_primary50};
+    --tm-unused-bg: #{$color_status_none};
+    --tm-unused-text: #{$color_status_none_on};
+    --tm-delete: #{$color_score_bad};
+    --tm-delete-hover: #{$color_score_bad};
+
+    .tm-toolbar {
+        flex-wrap: wrap;
+    }
 }

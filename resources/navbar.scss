@@ -95,6 +95,12 @@ nav {
     text-align: left;
     white-space: nowrap;
 
+    // The general max-width of pictures would leave them out of the width of the list
+    img {
+        flex: none;
+        max-width: none;
+    }
+
     &:hover, &:focus-visible {
         background: var(--dropdown-hover);
         color: var(--accent-color);
@@ -170,8 +176,16 @@ nav {
 #user-links {
     display: flex;
     align-items: center;
+    align-self: stretch;
     gap: 4px;
     flex: none;
+
+    // As high as the bar, so that what opens starts below it
+    > ul, > ul > li, .language-dropdown {
+        display: flex;
+        align-items: center;
+        height: 100%;
+    }
 
     > ul {
         margin: 0;

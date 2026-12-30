@@ -107,7 +107,7 @@
 
 {% macro tag_pill(tag) %}
     <a class="ctag" href="?tag={{ tag.id }}#past-contests"
-       style="background: color-mix(in srgb, {{ tag.color }} 13%, transparent); color: {{ tag.color }};">{{ tag.name }}</a>
+       style="{% if IS_MODERN_UI %}--tag: {{ tag.color }}{% else %}background: color-mix(in srgb, {{ tag.color }} 13%, transparent); color: {{ tag.color }};{% endif %}">{{ tag.name }}</a>
 {% endmacro %}
 
 {% macro tags_cell(contest) %}

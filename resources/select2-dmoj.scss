@@ -1,6 +1,15 @@
 @use "vars" as *;
 @use "select2/select2";
 
+// These get a width in pixels when they are made; the window may become narrower later
+.select2-search, .select2-search__field {
+    max-width: 100%;
+}
+
+.select2-container .select2-selection__placeholder {
+    color: $color_primary50 !important;
+}
+
 /* Hack to make dropdown background follow theming */
 .select2-dropdown {
     background-color: $color_primary0 !important;
@@ -22,6 +31,10 @@
 .select2-container--dmoj {
     @include select2.single;
     @include select2.multiple;
+
+    .select2-selection__rendered, .select2-selection__rendered > li {
+        list-style: none;
+    }
 
     &.select2-container--open.select2-container--above {
         .select2-selection--single, .select2-selection--multiple {

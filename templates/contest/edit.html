@@ -257,6 +257,7 @@
                 var $sel = $(select);
                 if ($sel.data('select2')) $sel.select2('destroy');
                 $sel.select2({
+                    theme: '{{ DMOJ_SELECT2_THEME }}',
                     ajax: {
                         url: function() { return _problemSrcUrls[$sel.data('problemSrc') || 'org']; },
                         delay: 300,
@@ -381,7 +382,7 @@
     <link rel="stylesheet" href="/static/vnoj/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="{{ static('vnoj/jquery-ui/jquery-ui.min.css') }}">
     {{ form.media.css }}
-    <link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">
+    {% if not IS_MODERN_UI %}<link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">{% endif %}
     <style>
         .contest-section {
             margin-bottom: 8px;

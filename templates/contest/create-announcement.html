@@ -2,7 +2,7 @@
 
 {% block media %}
     {{ form.media.css }}
-{% if not IS_MODERN_UI %}    <link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">{% endif %}
+    {% if not IS_MODERN_UI %}<link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">{% endif %}
 {% endblock %}
 
 {% block js_media %}
@@ -11,7 +11,7 @@
 {% endblock %}
 
 {% block body %}
-    <form action="" method="post" class="form-area{% if IS_MODERN_UI %} tool-form{% endif %}" style="display: flex; justify-content: center; flex-direction: column;">
+    <form action="" method="post" class="form-area" style="display: flex; justify-content: center; flex-direction: column;">
         {% csrf_token %}
         <table class="django-as-table">{{ form.as_table() }}</table>
         <hr>

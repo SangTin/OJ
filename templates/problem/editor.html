@@ -157,7 +157,7 @@
 
 {% block media %}
     {{ form.media.css }}
-{% if not IS_MODERN_UI %}    <link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">{% endif %}
+    {% if not IS_MODERN_UI %}<link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">{% endif %}
     <style>
         .hidden {
             display: none;
@@ -223,7 +223,7 @@
             <a href="{{ url('problem_update_polygon', object.code) }}">{{ _('Update problem from Codeforces Polygon package') }}</a>
         </div>
     {% endif %}
-    <form action="" method="post" class="form-area{% if IS_MODERN_UI %} tool-form{% endif %}" enctype="multipart/form-data" style="display: flex; justify-content: center; flex-direction: column;">
+    <form action="" method="post" class="form-area" enctype="multipart/form-data" style="display: flex; justify-content: center; flex-direction: column;">
         {% if form.errors or solution_formset.errors %}
             <p class="errornote"> {{ _('Please correct the error below.') }}</p>
         {% endif %}

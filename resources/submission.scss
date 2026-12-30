@@ -292,6 +292,10 @@ label[for="language"], label[for="status"], label[for="organization"] {
         border-bottom: 1px solid $color_primary25;
         text-align: center;
         &:nth-child(-n+2) { text-align: left; }
+
+        @media (max-width: 760px) {
+            padding: 8px 4px;
+        }
     }
 
     .case-row button {

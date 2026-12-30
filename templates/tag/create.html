@@ -6,7 +6,7 @@
 
 {% block media %}
     {{ form.media.css }}
-{% if not IS_MODERN_UI %}    <link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">{% endif %}
+    {% if not IS_MODERN_UI %}<link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">{% endif %}
 {% endblock %}
 
 {% block body %}
@@ -18,7 +18,7 @@
         <br>{{ _('If no problem is created after 2 to 3 minutes, please open a ticket, or contact the admin for further information.') }}
     </div>
     <div>
-        <form action="" method="post" class="form-area{% if IS_MODERN_UI %} tool-form{% endif %}" style="display: flex; justify-content: center; flex-direction: column;">
+        <form action="" method="post" class="form-area" style="display: flex; justify-content: center; flex-direction: column;">
             {% csrf_token %}
             <table class="django-as-table">{{ form.as_table() }}</table>
             <hr>

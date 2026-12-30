@@ -140,6 +140,11 @@ svg.rate-box {
     color: $color_primary100;
 }
 
+// The page title takes the colour of the band behind it
+#content > .tabs h2 .rating a::first-letter {
+    color: inherit;
+}
+
 .rate-group {
     white-space: nowrap;
     display: inline-block;

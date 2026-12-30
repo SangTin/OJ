@@ -162,7 +162,7 @@
 
     // Joining is the one thing to do here; watching is second to it
     .spectate-warning {
-        color: $color_link75;
+        color: $color_link75 !important;
         background: $color_primary10;
 
         &:hover {
@@ -277,9 +277,8 @@
     font-variant-numeric: tabular-nums;
 
     .name {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
     }
 
     .bar {
@@ -708,6 +707,13 @@ form.contest-join-pseudotab {
     right: auto;
     position: absolute;
     z-index: 1;
+    box-sizing: border-box;
+    width: 284px;
+    max-width: calc(100vw - 32px);
+
+    .select2-container {
+        width: 100% !important;
+    }
 
     button {
         margin-bottom: 5px;
@@ -726,7 +732,7 @@ form.contest-join-pseudotab {
     }
 
     .select2-selection__rendered {
-        width: 260px !important;
+        width: 100% !important;
     }
 }
 
@@ -802,22 +808,8 @@ form.contest-join-pseudotab {
     }
 
     // Filter controls
-    #org-dropdown-check-list {
-        display: block;
-        margin-bottom: 0.5em;
-    }
-
     #filter-by-organization-button {
         width: 100%;
-    }
-
-    #org-check-list-wrapper {
-        position: relative;
-        width: 100%;
-
-        .select2-selection__rendered {
-            width: 100% !important;
-        }
     }
 
 }
@@ -889,6 +881,9 @@ form.contest-join-pseudotab {
 /* contest tag pills, tinted with the tag colour */
 .ctag-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35em; }
 .ctag {
+    // Any colour an administrator picks stays readable: it only tints the text
+    color: color-mix(in srgb, var(--tag) 35%, $color_primary100);
+    background: color-mix(in srgb, var(--tag) 18%, transparent);
     display: inline-block;
     padding: 0.15em 0.6em;
     border-radius: 1em;

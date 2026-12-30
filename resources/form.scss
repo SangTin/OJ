@@ -1,0 +1,98 @@
+@use "vars" as *;
+
+// ==========================================
+// Every form that Django prints as a table: a label and its field on one row,
+// one above the other when there is no room.
+//   .form-area > table, .django-as-table, or a table in a section of the form
+// ==========================================
+
+.form-area {
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.django-as-table, .form-area:not(.auth-page .form-area) > table:not(.table), .contest-section > table, .form-table {
+    table-layout: fixed;
+    width: 100%;
+    text-align: left;
+
+    > tbody > tr > th {
+        width: 22%;
+        padding: 8px 16px 8px 0;
+        vertical-align: baseline;
+        text-align: left;
+        white-space: normal;
+        font-weight: 600;
+        font-size: 1em;
+    }
+
+    > tbody > tr > td {
+        padding: 8px 0;
+        vertical-align: baseline;
+    }
+
+    label {
+        font-weight: 600;
+        font-style: normal;
+    }
+
+    input:not([type=checkbox], [type=radio], [type=submit], [type=button], [type=file]), select, textarea {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    input[type=file] {
+        max-width: 100%;
+    }
+
+    .select2-container {
+        width: 100% !important;
+    }
+
+    @media (max-width: 760px) {
+        &, > tbody, > tbody > tr, > tbody > tr > th, > tbody > tr > td {
+            display: block;
+            width: auto;
+        }
+
+        > tbody > tr > th {
+            padding: 8px 0 0;
+        }
+
+        > tbody > tr > td {
+            padding: 4px 0 8px;
+        }
+    }
+}
+
+.form-area textarea {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.form-table td {
+    text-align: left;
+}
+
+.required th::after {
+    content: "*";
+    color: $color_score_bad;
+}
+
+.helptext, .form-area p.help {
+    display: block;
+    margin: 4px 0 0;
+    color: $color_primary50;
+    font-size: 14px;
+}
+
+.errorlist, .errornote {
+    margin: 4px 0;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: $widget_border_radius;
+    background: $color_danger25;
+    color: $color_danger100;
+    list-style: none;
+}

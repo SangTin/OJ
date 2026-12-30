@@ -1113,7 +1113,7 @@
     <form action="" method="POST" enctype="multipart/form-data">
         {% csrf_token %}
         {{ cases_formset.management_form }}
-        <table class="table{% if IS_MODERN_UI %} tool-fields{% endif %}">
+        <table class="table{% if IS_MODERN_UI %} form-table{% endif %}">
             {{ data_form.as_table() }}
         </table>
         <div class="alert alert-warning alert-dismissable" id="fill-test-case-noti" style="display: none;">

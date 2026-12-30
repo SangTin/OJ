@@ -124,7 +124,7 @@
             $('#run-code-loading').hide();
             var msg;
             try { msg = JSON.parse(xhr.responseText).error; } catch(e) {}
-            showInlineMsg(msg || {{ _('Failed to run code. Please try again.')|htmltojs }}, '#ef4444');
+            showInlineMsg(msg || {{ _('Failed to run code. Please try again.')|htmltojs }}, {% if IS_MODERN_UI %}'var(--run-fail)'{% else %}'#ef4444'{% endif %});
             $btn.prop('disabled', false);
         }
 
@@ -179,7 +179,7 @@
             var $btn = $(this);
             var source = getSourceCode();
             if (!source.trim()) {
-                showInlineMsg({{ _('Please enter your source code first.')|htmltojs }}, '#ef4444');
+                showInlineMsg({{ _('Please enter your source code first.')|htmltojs }}, {% if IS_MODERN_UI %}'var(--run-fail)'{% else %}'#ef4444'{% endif %});
                 return;
             }
 

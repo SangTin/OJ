@@ -60,9 +60,12 @@
         line-height: 1.5;
     }
 
-    &.disabled {
-        background: $color_primary33 !important;
+    &.disabled, &:disabled {
+        color: $color_primary50 !important;
+        background: $color_primary10 !important;
+        border-color: $color_primary25;
         cursor: not-allowed;
+        opacity: 1;
     }
 }
 
@@ -70,6 +73,11 @@
     display: inline;
     vertical-align: top;
     padding: 3px 6px;
+}
+
+input[type=file] {
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 input[type=file]::file-selector-button {
@@ -108,7 +116,8 @@ input[type=file]::file-selector-button {
 }
 
 input {
-    &[type=text], &[type=password], &[type=email], &[type=number], &[type=url], &[type=search] {
+    &:not([type]), &[type=text], &[type=password], &[type=email], &[type=number], &[type=url], &[type=search],
+    &[type=date], &[type=datetime-local], &[type=time] {
         @include field;
 
         // Need this explicitly because UA stylesheet for Chrome on 4k makes
@@ -139,6 +148,22 @@ input {
 
 textarea {
     @include field;
+}
+
+::placeholder {
+    color: $color_primary50;
+    opacity: 1;
+}
+
+select {
+    @include field;
+
+    font-size: $base_font_size;
+    max-width: 100%;
+}
+
+.select2-container {
+    max-width: 100%;
 }
 
 // Bootstrap-y copy button
@@ -405,6 +430,22 @@ textarea {
     }
 }
 
+// On a phone the list opens at the edge of the page, wherever its tab is
+@media (max-width: 760px) {
+    .tabs > ul:has(.tab-menu) {
+        position: relative;
+
+        > .tab-menu, > .tab-menu > details {
+            position: static;
+        }
+
+        > .tab-menu > details > ul {
+            right: 0;
+            left: auto;
+        }
+    }
+}
+
 .tabs .tab-menu.active > details > summary {
     color: $color_link75;
     background: $color_pageBg;
@@ -458,6 +499,19 @@ ul.pagination {
     align-items: center;
     flex-wrap: nowrap;
     gap: 0.75em;
+
+    @media (max-width: 760px) {
+        flex-wrap: wrap;
+    }
+
+    > div, > div > form {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    input, select {
+        max-width: 100%;
+    }
 
     ul.pagination {
         flex-shrink: 1;

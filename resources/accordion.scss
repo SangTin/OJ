@@ -1,31 +1,29 @@
-@import "vars";
+@use "vars" as *;
 
 .accordion {
     padding: 0;
-}
 
-.accordion .card {
-    margin-bottom: 0.25em;
-}
+    .card {
+        margin-bottom: 4px;
+    }
 
-.accordion .card-body {
-    display: none;
-    border: 1px solid #ccc;
-    overflow: hidden;
-    padding: 1em;
-}
+    .card-toggle {
+        display: block;
+        padding: 8px 12px;
+        border-radius: $widget_border_radius;
+        background: $color_primary10;
+        color: $color_primary100;
+        font-weight: 600;
+        text-decoration: none;
 
-.accordion .card-toggle {
-    color: $color_primary0;
-    background: $color_primary75;
-    border-radius: 4px 4px 0 0;
-    display: block;
-    font-size: 1.1em;
-    padding: 0.5em;
-    text-decoration: none;
-    transition: background 0.3s ease;
-}
+        &:hover {
+            background: $color_primary25;
+        }
+    }
 
-.accordion .card-toggle:hover {
-    background: rgba($color_primary75, 0.7);
+    .card-body {
+        display: none;
+        overflow: hidden;
+        padding: 8px 12px;
+    }
 }

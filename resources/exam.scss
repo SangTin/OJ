@@ -328,6 +328,11 @@
             &:first-child {
                 padding-left: 0;
             }
+
+            // A score like "0 / 100" stays on one line
+            &:not(:first-child) {
+                white-space: nowrap;
+            }
         }
 
         th {

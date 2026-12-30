@@ -57,9 +57,9 @@
                             <td>{{ shortener.access_count }}</td>
                             <td>
                                 {% if shortener.is_active %}
-                                    <span style="color: #155724;">{{ _('Active') }}</span>
+                                    <span{% if IS_MODERN_UI %} class="case-AC"{% else %} style="color: #155724;"{% endif %}>{{ _('Active') }}</span>
                                 {% else %}
-                                    <span style="color: #721c24;">{{ _('Inactive') }}</span>
+                                    <span{% if IS_MODERN_UI %} class="case-WA"{% else %} style="color: #721c24;"{% endif %}>{{ _('Inactive') }}</span>
                                 {% endif %}
                             </td>
                             <td>{{ shortener.created_time|date("Y-m-d H:i") }}</td>

@@ -39,7 +39,7 @@
         text-align: right;
 
         &, a {
-            color: grey !important;
+            color: $color_primary50 !important;
         }
     }
 }
@@ -74,6 +74,13 @@
 
     th a {
         color: inherit;
+    }
+
+    // Room for a few words on a phone; the table scrolls
+    @media (max-width: 760px) {
+        td.problem-name {
+            min-width: 9em;
+        }
     }
 
     td.problem-name a {
@@ -810,6 +817,10 @@ ul.problem-list {
     .bad-file input, .bad-file .select2-selection { border-color: $status_bad; }
     tr.placeholder { background: $color_danger25; }
     tr.placeholder:before { border-left-color: $status_bad; }
+
+    .type-column select {
+        min-width: 9em;
+    }
 }
 
 #content-body:has(#case-table) ul.errorlist { background: $color_danger25; color: $color_danger100; }

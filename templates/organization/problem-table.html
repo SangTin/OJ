@@ -117,7 +117,7 @@
         </tr>
         {% else %}
         <tr>
-            <td colspan="{{ 11 if archived else 8 }}" style="text-align: center; padding: 2em; color: #999;">
+            <td colspan="{{ 11 if archived else 8 }}" style="text-align: center; padding: 2em;{% if not IS_MODERN_UI %} color: #999;{% endif %}">
                 {% if archived %}
                     {% if problem_filter %}
                         {{ _('No archived problem with code "%(code)s".', code=problem_filter) }}

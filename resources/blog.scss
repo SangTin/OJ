@@ -224,48 +224,6 @@
 .form-area.post-editor {
     display: block;
 
-    .django-as-table {
-        table-layout: fixed;
-        width: 100%;
-
-        @media (min-width: 820px) {
-            tr:not(:has(.main-martor)) th { vertical-align: middle; padding-top: 0; }
-            tr:has(.helptext) th { vertical-align: top; padding-top: 12px; }
-            tr:has(input[type=checkbox]) th { vertical-align: middle; padding-top: 4px; }
-        }
-
-        th, label {
-            font-weight: 600;
-            font-style: normal;
-        }
-
-        td > input:not([type=checkbox]), td > select, td > textarea {
-            width: 100%;
-            min-height: 44px;
-            box-sizing: border-box;
-        }
-
-        .select2-container { width: 100% !important; }
-        .select2-selection { min-height: 44px; }
-        .select2-selection__rendered {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .select2-search__field { max-width: 100%; }
-        .select2-search { min-width: 0; }
-        .helptext::before { display: none; }
-
-        @media (max-width: 819px) {
-            &, tbody, tr, th, td {
-                display: block;
-                width: auto;
-                max-width: none;
-            }
-        }
-    }
-
     > div:last-child {
         display: flex;
         flex-wrap: wrap;

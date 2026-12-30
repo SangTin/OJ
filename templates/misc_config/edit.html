@@ -6,7 +6,7 @@
 
 {% block media %}
     {{ form.media.css }}
-    <link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">
+    {% if not IS_MODERN_UI %}<link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">{% endif %}
     <style>
         .misc-config-section { margin-bottom: 1.5em; }
         .misc-config-section h3 { border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 0.5em; }

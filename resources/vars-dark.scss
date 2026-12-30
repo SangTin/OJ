@@ -68,7 +68,7 @@ $color_problem_submit_bg: #15181d;
 
 $color_band: #0b3f8f; // band behind the page title
 $color_button: #1b63cf;
-$color_button_hover: #2a74e3;
+$color_button_hover: #2268d6;
 $color_status_none: #3a424e;
 $color_status_none_on: #e8ebf0;
 $color_score_good: #94eab2;
@@ -90,6 +90,7 @@ $path_to_root: '..';    // relative path from style.css to STATIC_ROOT
     --dropdown-border: #5b6675;
     --dropdown-hover: #343b46;
     --footer-bg: #15181d;
+    --run-fail: #ffb3b3;
     --text-main: #e8ebf0;
     --text-muted: #c3cbd6;
     --accent-color: #a9cbff;

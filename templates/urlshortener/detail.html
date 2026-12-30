@@ -21,7 +21,7 @@
 {% endblock %}
 
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .shortener-detail {
             max-width: 800px;
         }
@@ -53,7 +53,7 @@
         .short-url-box code {
             font-size: 1.1em;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block body %}
@@ -75,9 +75,9 @@
         <dt>{{ _('Status') }}</dt>
         <dd>
             {% if shortener.is_active %}
-                <span style="color: #155724;">{{ _('Active') }}</span>
+                <span{% if IS_MODERN_UI %} class="case-AC"{% else %} style="color: #155724;"{% endif %}>{{ _('Active') }}</span>
             {% else %}
-                <span style="color: #721c24;">{{ _('Inactive') }}</span>
+                <span{% if IS_MODERN_UI %} class="case-WA"{% else %} style="color: #721c24;"{% endif %}>{{ _('Inactive') }}</span>
             {% endif %}
         </dd>
 

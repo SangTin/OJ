@@ -5,7 +5,7 @@
     {% else %}{{ super() }}{% endif %}
 {% endblock %}
 {% block body %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         table {
             width: 100%;
             table-layout: fixed;
@@ -23,7 +23,7 @@
             overflow: visible;
             white-space: unset;
         }
-    </style>
+    </style>{% endif %}
     {% include "messages.html" %}
     {% include "organization/requests/tabs.html" %}
 

@@ -164,12 +164,47 @@
     }
 
     // The name of a row, not of a column
-    tbody th {
+    tbody tr:has(> td) > th {
         padding: 7px 10px;
         border-bottom-color: $color_primary25;
         vertical-align: middle;
         text-align: left;
         font-size: 1em;
         color: $color_primary100;
+    }
+}
+
+// Columns of text: the headings start where the text does
+.text-table {
+    th:nth-child(n+2), td:nth-child(n+2):not([colspan]) {
+        padding-left: 10px !important;
+        text-align: left;
+    }
+}
+
+// ==========================================
+// The fields of one record: name and value
+//   <table class="record"> or <dl>
+// ==========================================
+
+.record, .shortener-detail dl, .shortener-info {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 20px;
+    justify-content: start;
+    margin: 16px 0;
+    overflow-wrap: anywhere;
+
+    > tbody, > tbody > tr, > div {
+        display: contents;
+    }
+
+    th, dt {
+        text-align: left;
+        font-weight: 600;
+    }
+
+    dd, p {
+        margin: 0;
     }
 }

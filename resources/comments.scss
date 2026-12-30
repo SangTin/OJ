@@ -162,62 +162,6 @@
     outline-offset: -2px;
 }
 
-:is(.comment-submit, .post-editor) {
-
-    .ui.menu.tab-martor-menu {
-        align-items: center;
-        flex-wrap: nowrap;
-        border-color: $color_primary33;
-
-        @media (max-width: 819px) {
-            flex-wrap: wrap;
-            .martor-toolbar { width: 100%; }
-        }
-
-        > .item { align-self: center; }
-
-        > a.item {
-            padding: 10px 8px;
-            margin: 0;
-            color: $color_primary75;
-            font-size: 13px;
-
-            &.active {
-                color: $color_link75;
-                border-color: currentColor;
-            }
-        }
-
-        .martor-toolbar {
-            min-width: 0;
-            max-width: 100%;
-            padding: 0 !important;
-            margin: 0 0 0 auto !important;
-            box-sizing: border-box;
-        }
-
-        .buttons {
-            align-self: center;
-            flex-wrap: nowrap;
-            box-shadow: none;
-        }
-
-        .buttons > .button {
-            width: 32px;
-            @media (min-width: 820px) { width: clamp(20px, 6vw - 29px, 32px); }
-            padding: 9px 0;
-            color: $color_primary75 !important;
-            background: transparent !important;
-            &:hover { color: $color_link75 !important; }
-        }
-
-        .markdown-image-upload:focus-within {
-            outline: 2px solid $color_link75;
-            outline-offset: -2px;
-        }
-    }
-}
-
 .post-editor-close:focus-visible { outline: 2px solid $color_link75; }
 
 .alert .post-editor-close, .comment-submit .close {

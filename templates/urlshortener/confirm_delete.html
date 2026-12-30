@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block media %}
-    <style>
+    {% if not IS_MODERN_UI %}<style>
         .delete-confirm {
             max-width: 600px;
         }
@@ -55,7 +55,7 @@
         .btn-danger:hover {
             background: #c82333;
         }
-    </style>
+    </style>{% endif %}
 {% endblock %}
 
 {% block body %}

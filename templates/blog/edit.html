@@ -28,7 +28,7 @@
 {% block media %}
     <link rel="stylesheet" href="/static/vnoj/flatpickr/dist/flatpickr.min.css">
     {{ form.media.css }}
-    <link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">
+    {% if not IS_MODERN_UI %}<link rel="stylesheet" type="text/css" href="{{ static('ui_form.css') }}">{% endif %}
 {% endblock %}
 
 {% block body %}

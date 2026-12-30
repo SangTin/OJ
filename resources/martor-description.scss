@@ -213,16 +213,59 @@ body.overflow {
 }
 
 .section-martor .ui.tab-martor-menu {
+    font-family: inherit;
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
-    .item, .item.active, .martor-toolbar i {
-        color: $color_primary100 !important;
+    margin: 0;
+
+    > a.item, > a.item.active {
+        align-self: center;
+        margin: 0;
+        padding: 10px 8px;
+        color: $color_primary75 !important;
+        font-family: inherit !important;
+        font-size: 13px;
     }
-    .item.active { background: $color_pageBg !important; }
+
+    > a.item.active {
+        color: $color_link75 !important;
+        background: $color_pageBg !important;
+        border-color: currentColor;
+    }
+
+    // The buttons go to more lines instead of leaving the screen
     .martor-toolbar {
         min-width: 0;
         max-width: 100%;
+        margin: 0 0 0 auto !important;
+        padding: 0 !important;
+        overflow: visible;
         box-sizing: border-box;
-        padding-bottom: 0 !important;
+    }
+
+    .buttons {
+        flex-wrap: wrap;
+        box-shadow: none;
+
+        > .button {
+            width: 32px;
+            padding: 9px 0;
+            background: transparent !important;
+
+            &, i {
+                color: $color_primary75 !important;
+            }
+
+            &:hover, &:hover i {
+                color: $color_link75 !important;
+            }
+        }
+    }
+
+    .markdown-image-upload:focus-within {
+        outline: 2px solid $color_link75;
+        outline-offset: -2px;
     }
 }
+
