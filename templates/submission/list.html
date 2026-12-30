@@ -101,19 +101,24 @@
                     return;
                 }
                 {% if IS_MODERN_UI %}
-                    $('#status-list').empty().append(raw_data.categories.map(function (entry) {
-                        // The class gives the colour the same result has in the list
-                        var result = {PAC: '_AC', ERR: 'OTH'}[entry.code] || entry.code;
-                        return $('<li>').append(
-                            $('<span>', {'class': 'swatch ' + result}),
-                            $('<span>', {'class': 'name'}).text(entry.name),
-                            $('<b>').text(entry.count)
-                        );
-                    }));
-                    $('#total-submission-count').text(raw_data.total);
-                    return;
+                    // Both greys next to each other, after the coloured slices
+                    var order = ['AC', 'PAC', 'WA', 'TLE', 'CE', 'ERR'];
+                    raw_data.categories.sort(function (a, b) {
+                        return order.indexOf(a.code) - order.indexOf(b.code);
+                    });
+                    // The colours the results have in the list, but three yellow slices in a row would look like one
+                    var $swatch = $('<span class="swatch">').appendTo('#status-graph');
+                    var colors = {CE: '#a8b3bf', ERR: '#66758a'};
+                    ['AC', 'PAC', 'WA', 'TLE'].forEach(function (code) {
+                        $swatch.attr('class', 'swatch ' + (code === 'PAC' ? '_AC' : code));
+                        colors[code] = $swatch.css('background-color');
+                    });
+                    var gap_color = $swatch.attr('class', 'swatch panel').css('background-color');
+                    $swatch.remove();
+                {% else %}
+                    var colors = {{ results_colors_json }};
+                    var gap_color = '#ffffff';
                 {% endif %}
-                var colors = {{ results_colors_json }};
 
                 var ctx = $('#status-graph').find('canvas')[0].getContext('2d');
                 var font = $('body').css('font-family');
@@ -130,10 +135,10 @@
                             backgroundColor: raw_data.categories.map(function (entry) {
                                 return colors[entry.code];
                             }),
-                            borderColor: '#ffffff',
+                            borderColor: gap_color,
                             borderWidth: 2.5,
                             hoverBorderWidth: 4,
-                            hoverBorderColor: '#ffffff',
+                            hoverBorderColor: gap_color,
                         }],
                         labels: raw_data.categories.map(function (entry) {
                             return entry.name;
@@ -408,13 +413,9 @@
                     <div id="statistics-table">
                         <h3>{{ _('Statistics') }} <i class="fa fa-pie-chart"></i></h3>
                         <div class="sidebox-content">
-                            {%- if IS_MODERN_UI %}
-                            <ul id="status-list"></ul>
-                            {%- else %}
                             <div id="status-graph">
                                 <canvas width="230" height="170"></canvas>
                             </div>
-                            {%- endif %}
                             <div class="total">
                                 {{ _('Total:') }} <span id="total-submission-count"></span>
                             </div>
