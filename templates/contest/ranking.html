@@ -169,6 +169,10 @@
                     multiple: true,
                     closeOnSelect: false,
                     placeholder: {{ _('Search organizations')|htmltojs }},
+                    {% if IS_MODERN_UI %}
+                    // The results are a part of the box, see contest.scss
+                    dropdownParent: $('#org-check-list-wrapper'),
+                    {% endif %}
                 });
 
                 var selection = $('#org-check-list').data().select2.selection;
@@ -546,13 +550,13 @@
             </div>
         {% endif %}
         {% if tab != 'official_ranking' %}
-            <input id="show-personal-info-checkbox" type="checkbox" style="vertical-align: bottom">
-            <label for="show-personal-info-checkbox" style="vertical-align: bottom">{{ _('Show full name/organization') }}</label>
+            {% if IS_MODERN_UI %}<span class="ranking-option">{% endif %}<input id="show-personal-info-checkbox" type="checkbox" style="vertical-align: bottom">
+            <label for="show-personal-info-checkbox" style="vertical-align: bottom">{{ _('Show full name/organization') }}</label>{% if IS_MODERN_UI %}</span>{% endif %}
         {% endif %}
         {% if tab == 'ranking' %}
             {% if can_show_virtual %}
-                <input id="show-virtual-participations-checkbox" type="checkbox" style="vertical-align: bottom">
-                <label for="show-virtual-participations-checkbox" style="vertical-align: bottom">{{ _('Show virtual participations') }}</label>
+                {% if IS_MODERN_UI %}<span class="ranking-option">{% endif %}<input id="show-virtual-participations-checkbox" type="checkbox" style="vertical-align: bottom">
+                <label for="show-virtual-participations-checkbox" style="vertical-align: bottom">{{ _('Show virtual participations') }}</label>{% if IS_MODERN_UI %}</span>{% endif %}
             {% endif %}
             {% if has_ghosts %}
             <span id="show-ghosts-wrap">
