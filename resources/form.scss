@@ -27,6 +27,12 @@
         font-size: 1em;
     }
 
+    // The name of a tall field starts beside its first line
+    > tbody > tr:has(> td > textarea) > th {
+        padding-top: 16px;
+        vertical-align: top;
+    }
+
     > tbody > tr > td {
         padding: 8px 0;
         vertical-align: baseline;
@@ -56,7 +62,7 @@
             width: auto;
         }
 
-        > tbody > tr > th {
+        > tbody > tr > th, > tbody > tr:has(> td > textarea) > th {
             padding: 8px 0 0;
         }
 
@@ -125,4 +131,13 @@ br:has(+ .helptext) {
     padding: 0;
     background: none;
     color: inherit;
+}
+
+// The browser draws the calendar button of a date field
+input:is([type=date], [type=datetime-local], [type=time]) {
+    color-scheme: if($is_light_theme, light, dark);
+}
+
+input:is([type=checkbox], [type=radio]) {
+    flex: none;
 }

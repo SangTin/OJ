@@ -392,6 +392,7 @@ tr[id^=request-] td:nth-child(2) {
 // The problems of a contest: room to read what is picked, the table scrolls
 #form_set select[id$=-problem] + .select2 {
     min-width: 11em;
+    max-width: min(20em, 55vw);
 }
 
 :root {
@@ -400,4 +401,11 @@ tr[id^=request-] td:nth-child(2) {
 
 #preset-filter {
     flex-wrap: wrap;
+}
+
+// A column of names keeps room for a few words while the rest scrolls
+@media (max-width: 760px) {
+    .proctor-detail .table td:first-child {
+        min-width: 7em;
+    }
 }

@@ -108,6 +108,11 @@
         color: $color_primary50;
     }
 
+    // Leaves room at the end of the line for a single icon
+    .header > .time-with-rel {
+        max-width: calc(100% - 50px);
+    }
+
     .comment-operation {
         margin-left: auto;
 

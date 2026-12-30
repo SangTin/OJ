@@ -465,6 +465,14 @@ img.user-gravatar { display: block; border-radius: $widget_border_radius; }
 
 .profile-settings #edit-form {
     .sortedm2m-container ul.sortedm2m { height: auto; max-height: 160px; }
+    .selector-filter {
+        margin: 6px 0;
+        padding: 0;
+
+        // The hint in the field says the same
+        img { display: none; }
+        input { width: 100%; margin: 0; box-sizing: border-box; }
+    }
     // An organization with a long name goes to the next line
     .sortedm2m-container li, .sortedm2m-container label { width: auto; max-width: 100%; box-sizing: border-box; white-space: normal; }
     .settings table:not(.table) { table-layout: fixed; }

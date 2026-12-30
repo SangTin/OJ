@@ -133,9 +133,12 @@
         vertical-align: top;
     }
 
-    .participate-button {
+    // Wide enough for its words in any language
+    .button.participate-button {
         display: inline-block;
-        width: 90px;
+        width: auto;
+        min-width: 100px;
+        padding-inline: 14px;
     }
 
     .contest-block {
@@ -854,10 +857,6 @@ form.contest-join-pseudotab {
         .contest-tag {
             margin-right: 0.25em;
             font-size: 0.85em;
-        }
-
-        .participate-button {
-            width: 80px;
         }
 
         .contest-list-title {

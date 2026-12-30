@@ -11587,3 +11587,9 @@ msgstr "Không tải được kết quả."
 
 msgid "Other"
 msgstr "Khác"
+
+msgid "Choose items and order by drag & drop."
+msgstr "Chọn mục và kéo thả để sắp thứ tự."
+
+msgid "Type into this box to filter down the list."
+msgstr "Gõ vào đây để lọc danh sách."
